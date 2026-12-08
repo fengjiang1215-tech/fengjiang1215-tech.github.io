@@ -3,35 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>甄选好物馆 · 品质生活产品展示与在线下单</title>
-  <meta name="description" content="甄选高品质生活好物，支持在线挑选规格、购物车结算与快捷下单。" />
+  <title>噜噜AI</title>
+  <meta name="description" content="噜噜AI 专属主题小站 · 好物展示与在线下单" />
   <style>
     :root {
-      --bg: #f8f7f4;
+      --bg: #fffaf0;
+      --bg-warm: #fff3d6;
       --surface: #ffffff;
-      --surface-soft: #f2efe9;
-      --text: #1c1b18;
-      --text-muted: #6b675e;
-      --border: #e6e2d8;
-      --primary: #1c1b18;
-      --primary-hover: #33312b;
-      --accent: #b85c38;
-      --accent-soft: #f7eae4;
-      --success: #2a7b4f;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 8px 30px rgba(28, 27, 24, 0.06);
-      --shadow-lg: 0 20px 50px rgba(28, 27, 24, 0.14);
+      --surface-soft: #fff6e5;
+      --text: #4a2c16;
+      --text-muted: #8c6648;
+      --border: #f3dfc1;
+      --primary: #ff8528;
+      --primary-deep: #f06a0f;
+      --yellow: #ffd95a;
+      --mint: #89cf85;
+      --radius: 26px;
+      --radius-sm: 16px;
+      --shadow: 0 14px 36px rgba(240, 128, 36, 0.12);
+      --shadow-lg: 0 24px 60px rgba(212, 108, 24, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 224, 130, 0.45), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(255, 166, 94, 0.25), transparent 32%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+      overflow-x: hidden;
     }
 
     /* Header */
@@ -39,12 +42,12 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(248, 247, 244, 0.88);
-      backdrop-filter: blur(14px);
+      background: rgba(255, 250, 240, 0.86);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
-      max-width: 1180px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -55,60 +58,79 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 19px;
-      letter-spacing: 0.5px;
+      gap: 12px;
       text-decoration: none;
       color: var(--text);
     }
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      font-weight: 800;
+    .brand-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--yellow);
+      box-shadow: 0 4px 12px rgba(255, 133, 40, 0.2);
+      background: #fff;
+    }
+    .brand-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-text strong {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 700;
     }
     .nav-links {
       display: flex;
-      gap: 24px;
+      gap: 26px;
       align-items: center;
     }
     .nav-links a {
       text-decoration: none;
       color: var(--text-muted);
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       transition: color .2s;
     }
-    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover { color: var(--primary); }
     .cart-btn {
-      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
       color: #fff;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 20px;
       border-radius: 999px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform .15s, background .2s;
+      box-shadow: 0 8px 20px rgba(255, 133, 40, 0.3);
+      transition: transform .18s, box-shadow .18s;
     }
-    .cart-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .cart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(255, 133, 40, 0.38);
+    }
     .cart-count {
-      background: var(--accent);
-      color: #fff;
-      min-width: 20px;
-      height: 20px;
+      background: #fff;
+      color: var(--primary-deep);
+      min-width: 22px;
+      height: 22px;
       border-radius: 999px;
       font-size: 12px;
+      font-weight: 800;
       display: inline-grid;
       place-items: center;
       padding: 0 6px;
@@ -116,43 +138,50 @@
 
     /* Hero */
     .hero {
-      max-width: 1180px;
+      max-width: 1120px;
       margin: 28px auto 0;
       padding: 0 20px;
     }
     .hero-card {
-      background: linear-gradient(135deg, #1f1e1b 0%, #34302a 55%, #4a372c 100%);
-      color: #fff;
-      border-radius: 24px;
-      padding: 56px 48px;
+      background: linear-gradient(135deg, #fff6db 0%, #ffe6b8 52%, #ffd79e 100%);
+      border: 2px solid #ffe0a8;
+      border-radius: 34px;
+      padding: 46px 48px;
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.1fr 0.9fr;
       gap: 32px;
       align-items: center;
       position: relative;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
     }
-    .hero-tag {
-      display: inline-block;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 5px 14px;
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--primary-deep);
+      border: 1px solid #ffd49c;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 12px;
-      letter-spacing: 1px;
+      font-size: 13px;
+      font-weight: 700;
       margin-bottom: 18px;
     }
     .hero h1 {
-      font-size: clamp(28px, 4vw, 44px);
-      line-height: 1.22;
-      font-weight: 800;
-      margin-bottom: 16px;
+      font-size: clamp(30px, 4.2vw, 46px);
+      line-height: 1.2;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .hero h1 span {
+      color: var(--primary-deep);
     }
     .hero p {
-      color: rgba(255,255,255,0.78);
       font-size: 15px;
-      max-width: 480px;
+      color: var(--text-muted);
+      max-width: 460px;
       margin-bottom: 28px;
     }
     .hero-actions {
@@ -165,232 +194,316 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 24px;
+      padding: 13px 26px;
       border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
       border: none;
       text-decoration: none;
       transition: all .2s;
     }
-    .btn-light { background: #fff; color: var(--text); }
-    .btn-light:hover { background: #f2efe9; transform: translateY(-1px); }
-    .btn-outline-light {
-      background: transparent;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 10px 24px rgba(240, 106, 15, 0.28);
     }
-    .btn-outline-light:hover { background: rgba(255,255,255,0.1); }
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .btn-white {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border: 1px solid #f0d3a5;
     }
-    .stat-box {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .stat-box strong {
-      display: block;
-      font-size: 24px;
-      margin-bottom: 4px;
-    }
-    .stat-box span {
-      font-size: 13px;
-      color: rgba(255,255,255,0.72);
-    }
+    .btn-white:hover { background: #fff; transform: translateY(-2px); }
 
-    /* Section */
-    .section {
-      max-width: 1180px;
-      margin: 56px auto;
-      padding: 0 20px;
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 26px;
-    }
-    .section-head h2 {
-      font-size: 26px;
-      font-weight: 800;
-    }
-    .section-head p {
-      color: var(--text-muted);
-      font-size: 14px;
-      margin-top: 4px;
-    }
-
-    /* Filter & Search */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 26px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: var(--surface);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all .2s;
-    }
-    .tab-btn.active, .tab-btn:hover {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .search-input {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 14px;
-      width: 240px;
-      outline: none;
-      transition: border-color .2s;
-    }
-    .search-input:focus { border-color: var(--primary); }
-
-    /* Product Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 22px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform .22s, box-shadow .22s;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
-    }
-    .card-thumb {
-      height: 210px;
+    .hero-visual {
       position: relative;
       display: grid;
       place-items: center;
-      cursor: pointer;
-      overflow: hidden;
     }
-    .card-badge {
+    .hero-img-wrap {
+      width: min(360px, 100%);
+      aspect-ratio: 1 / 1;
+      border-radius: 32px;
+      background: #fff;
+      padding: 12px;
+      box-shadow: 0 20px 45px rgba(186, 98, 22, 0.2);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      animation: floatY 4.5s ease-in-out infinite;
+    }
+    .hero-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 22px;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .floating-tag {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(255,255,255,0.92);
+      background: #fff;
       color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .card-body {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .card-cat {
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-    .card-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-      flex: 1;
-    }
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--surface-soft);
-    }
-    .price {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .price small {
-      font-size: 13px;
-      font-weight: 600;
-      margin-right: 2px;
-    }
-    .card-actions {
-      display: flex;
-      gap: 8px;
-    }
-    .btn-sm {
       padding: 8px 14px;
-      border-radius: 10px;
+      border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: all .15s;
-    }
-    .btn-dark { background: var(--primary); color: #fff; }
-    .btn-dark:hover { background: var(--primary-hover); }
-    .btn-soft { background: var(--surface-soft); color: var(--text); }
-    .btn-soft:hover { background: #e8e3d9; }
-
-    /* Features */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-    }
-    .feature-item {
-      background: var(--surface);
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(74, 44, 22, 0.12);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
     }
-    .feature-icon {
-      font-size: 26px;
+    .tag-1 { top: 10px; left: 4px; }
+    .tag-2 { bottom: 14px; right: 4px; color: var(--primary-deep); }
+
+    /* Section */
+    .section {
+      max-width: 1120px;
+      margin: 60px auto;
+      padding: 0 20px;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .section-title .sub {
+      display: inline-block;
+      color: var(--primary-deep);
+      background: var(--bg-warm);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
       margin-bottom: 10px;
     }
-    .feature-item h3 { font-size: 16px; margin-bottom: 6px; }
-    .feature-item p { font-size: 13px; color: var(--text-muted); }
+    .section-title h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 900;
+    }
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    /* Featured Single Product Card */
+    .product-showcase {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 32px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .gallery-main {
+      background: var(--surface-soft);
+      border-radius: 24px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity .25s ease;
+    }
+    .exclusive-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(240, 106, 15, 0.3);
+    }
+    .thumb-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .thumb-btn {
+      border: 2px solid transparent;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      background: #fff;
+      padding: 0;
+      transition: all .2s;
+    }
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-btn.active, .thumb-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 133, 40, 0.22);
+    }
+
+    .product-info .cat-tag {
+      display: inline-block;
+      background: #eaf8e9;
+      color: #2f7a38;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .product-info h3 {
+      font-size: 30px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .product-info .desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .price-box {
+      background: var(--surface-soft);
+      border: 1px dashed #f0c98d;
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .price-now {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primary-deep);
+    }
+    .price-now small { font-size: 16px; margin-right: 2px; }
+    .price-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .opt-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .spec-list {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .spec-chip {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .spec-chip.active, .spec-chip:hover {
+      border-color: var(--primary);
+      background: var(--bg-warm);
+      color: var(--primary-deep);
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .qty-ctrl button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qty-ctrl span {
+      width: 42px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .buy-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-soft {
+      background: var(--bg-warm);
+      color: var(--primary-deep);
+      border: 1.5px solid #ffd599;
+    }
+    .btn-soft:hover { background: #ffe8ba; }
+
+    /* Lulu Gallery */
+    .lulu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .lulu-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      transition: transform .22s;
+    }
+    .lulu-card:hover { transform: translateY(-6px); }
+    .lulu-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 18px;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .lulu-card h4 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .lulu-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
 
     /* Drawer & Modal */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 14, 12, 0.5);
+      background: rgba(74, 44, 22, 0.42);
       backdrop-filter: blur(4px);
       z-index: 100;
       opacity: 0;
@@ -404,7 +517,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(420px, 100vw);
+      width: min(410px, 100vw);
       background: var(--surface);
       z-index: 110;
       display: flex;
@@ -421,13 +534,13 @@
       justify-content: space-between;
       align-items: center;
     }
-    .drawer-head h3 { font-size: 18px; }
     .icon-close {
       width: 34px;
       height: 34px;
       border-radius: 50%;
       border: none;
       background: var(--surface-soft);
+      color: var(--text);
       font-size: 18px;
       cursor: pointer;
     }
@@ -438,49 +551,27 @@
     }
     .cart-empty {
       text-align: center;
-      padding: 60px 20px;
+      padding: 64px 20px;
       color: var(--text-muted);
     }
     .cart-item {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       padding: 14px 0;
       border-bottom: 1px solid var(--surface-soft);
       align-items: center;
     }
-    .cart-item-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    .cart-item img {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
     .cart-item-info { flex: 1; min-width: 0; }
-    .cart-item-title { font-size: 14px; font-weight: 700; }
+    .cart-item-title { font-size: 15px; font-weight: 800; }
     .cart-item-spec { font-size: 12px; color: var(--text-muted); }
-    .cart-item-price { font-size: 14px; font-weight: 700; color: var(--accent); margin-top: 4px; }
-    .qty-ctrl {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .qty-ctrl button {
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: var(--surface-soft);
-      cursor: pointer;
-      font-weight: 700;
-    }
-    .qty-ctrl span {
-      width: 30px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .cart-item-price { font-size: 15px; font-weight: 800; color: var(--primary-deep); margin-top: 2px; }
     .drawer-foot {
       padding: 18px 22px;
       border-top: 1px solid var(--border);
@@ -492,8 +583,8 @@
       align-items: baseline;
       margin-bottom: 14px;
     }
-    .total-row strong { font-size: 22px; color: var(--accent); }
-    .btn-block { width: 100%; padding: 13px; border-radius: 12px; font-size: 15px; }
+    .total-row strong { font-size: 24px; color: var(--primary-deep); }
+    .btn-block { width: 100%; }
 
     /* Modal */
     .modal {
@@ -501,11 +592,11 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -48%) scale(0.96);
-      width: min(520px, calc(100vw - 32px));
+      width: min(500px, calc(100vw - 32px));
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
-      border-radius: 20px;
+      border-radius: 26px;
       z-index: 120;
       opacity: 0;
       pointer-events: none;
@@ -524,58 +615,38 @@
       align-items: center;
       margin-bottom: 16px;
     }
-    .spec-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 10px 0 18px;
-    }
-    .spec-chip {
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .spec-chip.active {
-      border-color: var(--primary);
-      background: var(--primary);
-      color: #fff;
-    }
     .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
     .form-group input, .form-group textarea {
       width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
       font-size: 14px;
       font-family: inherit;
       outline: none;
     }
     .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
-
     .order-summary-box {
       background: var(--surface-soft);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       font-size: 13px;
       white-space: pre-wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       margin: 14px 0;
-      border: 1px dashed var(--border);
+      border: 1px dashed #e6b87d;
     }
-    .wechat-card {
-      background: #eef8f1;
-      border: 1px solid #cce8d5;
-      color: #1f5c3a;
-      border-radius: 12px;
+    .tip-card {
+      background: #eef9ee;
+      border: 1px solid #c6e8c5;
+      color: #26652d;
+      border-radius: 14px;
       padding: 14px;
       font-size: 13px;
       margin-bottom: 14px;
@@ -584,14 +655,15 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 26px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: var(--primary);
+      background: var(--text);
       color: #fff;
-      padding: 10px 20px;
+      padding: 10px 22px;
       border-radius: 999px;
       font-size: 14px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: all .25s;
@@ -600,18 +672,19 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 20px;
       text-align: center;
+      padding: 36px 20px 48px;
       color: var(--text-muted);
       font-size: 13px;
+      border-top: 1px solid var(--border);
       margin-top: 64px;
     }
 
-    @media (max-width: 780px) {
-      .hero-card { grid-template-columns: 1fr; padding: 34px 24px; }
+    @media (max-width: 860px) {
+      .hero-card, .product-showcase { grid-template-columns: 1fr; padding: 26px 20px; }
+      .lulu-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
-      .search-input { width: 100%; }
+      .buy-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -620,16 +693,20 @@
   <header>
     <div class="nav-inner">
       <a class="brand" href="#">
-        <span class="brand-badge">甄</span>
-        <span>甄选好物馆</span>
+        <div class="brand-avatar">
+          <img src="./images/lulu-1.jpg" alt="噜噜AI" />
+        </div>
+        <div class="brand-text">
+          <strong>噜噜AI</strong>
+          <span>🍊 噜噜专属治愈小站</span>
+        </div>
       </a>
       <nav class="nav-links">
-        <a href="#products">全部商品</a>
-        <a href="#service">服务保障</a>
-        <a href="#contact">联系我们</a>
+        <a href="#exclusive">程果依专属</a>
+        <a href="#gallery">噜噜图鉴</a>
       </nav>
       <button class="cart-btn" id="openCartBtn">
-        <span>购物车</span>
+        <span>🛒 购物车</span>
         <span class="cart-count" id="cartCount">0</span>
       </button>
     </div>
@@ -638,90 +715,116 @@
   <section class="hero">
     <div class="hero-card">
       <div>
-        <span class="hero-tag">官方直营 · 示例演示站</span>
-        <h1>严选质感好物，<br />在线挑选，一键下单</h1>
-        <p>支持自由挑选商品与规格、购物车自动核算总价，提交订单即可生成专属订单明细，快速对接发货。</p>
+        <div class="hero-pill">🍊 欢迎来到噜噜AI 主题空间</div>
+        <h1>头顶小橘子的<span>噜噜</span>，<br />带来每日好心情</h1>
+        <p>软萌治愈的奶黄小橘子主题界面，专为「程果依专属」打造的定制好物展示与快捷下单体验。</p>
         <div class="hero-actions">
-          <a href="#products" class="btn btn-light">立即选购商品</a>
-          <a href="#service" class="btn btn-outline-light">了解下单流程</a>
+          <a href="#exclusive" class="btn btn-primary">查看程果依专属</a>
+          <a href="#gallery" class="btn btn-white">欣赏噜噜萌图</a>
         </div>
       </div>
-      <div class="hero-stats">
-        <div class="stat-box">
-          <strong>100%</strong>
-          <span>正品严选保障</span>
+      <div class="hero-visual">
+        <span class="floating-tag tag-1">✨ 元气满格</span>
+        <div class="hero-img-wrap">
+          <img src="./images/lulu-2.jpg" alt="元气抛橘子的噜噜" />
         </div>
-        <div class="stat-box">
-          <strong>24h</strong>
-          <span>现货极速发出</span>
+        <span class="floating-tag tag-2">🍊 程果依专属定制</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Single Exclusive Product -->
+  <section class="section" id="exclusive">
+    <div class="section-title">
+      <span class="sub">EXCLUSIVE EDITION</span>
+      <h2>独家上架商品</h2>
+      <p>点击左侧缩略图可切换不同角度的噜噜展示图</p>
+    </div>
+
+    <div class="product-showcase">
+      <div>
+        <div class="gallery-main">
+          <span class="exclusive-badge">🍊 限量专属</span>
+          <img id="mainProductImg" src="./images/lulu-1.jpg" alt="程果依专属" />
         </div>
-        <div class="stat-box">
-          <strong>7天</strong>
-          <span>无忧售后退换</span>
+        <div class="thumb-row">
+          <button class="thumb-btn active" onclick="switchImg(this, './images/lulu-1.jpg')">
+            <img src="./images/lulu-1.jpg" alt="噜噜斜挎包款" />
+          </button>
+          <button class="thumb-btn" onclick="switchImg(this, './images/lulu-2.jpg')">
+            <img src="./images/lulu-2.jpg" alt="噜噜抛橘子款" />
+          </button>
+          <button class="thumb-btn" onclick="switchImg(this, './images/lulu-3.jpg')">
+            <img src="./images/lulu-3.jpg" alt="噜噜乖巧站姿款" />
+          </button>
         </div>
-        <div class="stat-box">
-          <strong>1对1</strong>
-          <span>专属客服跟进</span>
+      </div>
+
+      <div class="product-info">
+        <span class="cat-tag">噜噜AI 特别定制</span>
+        <h3>程果依专属</h3>
+        <p class="desc">
+          以头顶小橘子的软萌噜噜为灵感打造的特别定制款！精选暖橘与奶油黄治愈配色，包含多种可爱造型可选，送自己或送重要的人都仪式感满满。
+        </p>
+
+        <div class="price-box">
+          <div class="price-now"><small>¥</small>0.90</div>
+          <div class="price-tip">专属特惠价 · 填邮箱即可购买</div>
+        </div>
+
+        <span class="opt-label">选择专属款式：</span>
+        <div class="spec-list" id="specList">
+          <button type="button" class="spec-chip active" data-spec="呆萌斜挎包版">呆萌斜挎包版</button>
+          <button type="button" class="spec-chip" data-spec="元气抛橘子版">元气抛橘子版</button>
+          <button type="button" class="spec-chip" data-spec="乖巧经典站姿版">乖巧经典站姿版</button>
+        </div>
+
+        <div class="qty-row">
+          <span class="opt-label" style="margin:0;">购买数量：</span>
+          <div class="qty-ctrl">
+            <button type="button" id="decQtyBtn">-</button>
+            <span id="buyQty">1</span>
+            <button type="button" id="incQtyBtn">+</button>
+          </div>
+        </div>
+
+        <div class="buy-actions">
+          <button type="button" class="btn btn-soft" id="addToCartBtn">加入购物车</button>
+          <button type="button" class="btn btn-primary" id="buyNowBtn">立即下单</button>
         </div>
       </div>
     </div>
   </section>
 
-  <main class="section" id="products">
-    <div class="section-head">
-      <div>
-        <h2>精选商品</h2>
-        <p>点击商品可查看详情与规格，或直接加入购物车结算</p>
-      </div>
+  <!-- Lulu 3-Photo Gallery -->
+  <section class="section" id="gallery">
+    <div class="section-title">
+      <span class="sub">LULU GALLERY</span>
+      <h2>噜噜萌图展示</h2>
+      <p>三款不同表情的噜噜，每一种都软萌治愈</p>
     </div>
-
-    <div class="toolbar">
-      <div class="tabs" id="categoryTabs">
-        <button class="tab-btn active" data-cat="all">全部</button>
-        <button class="tab-btn" data-cat="数码配件">数码配件</button>
-        <button class="tab-btn" data-cat="生活美学">生活美学</button>
-        <button class="tab-btn" data-cat="礼盒套装">礼盒套装</button>
+    <div class="lulu-grid">
+      <div class="lulu-card">
+        <img src="./images/lulu-1.jpg" alt="呆萌小包包噜噜" />
+        <h4>🍊 呆萌小包包</h4>
+        <p>背着青苹果小斜挎包，圆鼓鼓的腮红超可爱。</p>
       </div>
-      <input type="text" class="search-input" id="searchInput" placeholder="搜索商品名称..." />
-    </div>
-
-    <div class="grid" id="productGrid"></div>
-  </main>
-
-  <section class="section" id="service">
-    <div class="section-head">
-      <div>
-        <h2>下单流程与服务保障</h2>
-        <p>三步完成选购，省心透明</p>
+      <div class="lulu-card">
+        <img src="./images/lulu-2.jpg" alt="元气抛橘子噜噜" />
+        <h4>✨ 元气抛橘子</h4>
+        <p>穿上橘色背带裤，开心地玩起小橘子杂耍！</p>
       </div>
-    </div>
-    <div class="features">
-      <div class="feature-item">
-        <div class="feature-icon">🛍️</div>
-        <h3>1. 挑选商品与规格</h3>
-        <p>浏览心仪产品，自由选择颜色、款式与数量，加入购物车随时调整。</p>
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">📝</div>
-        <h3>2. 填写收货信息</h3>
-        <p>在购物车点击去结算，填写收货人、电话与地址，系统自动生成订单编号。</p>
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">💬</div>
-        <h3>3. 确认订单极速发货</h3>
-        <p>一键复制订单发给客服微信确认付款，现货当日/次日安排快递发出。</p>
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">🛡️</div>
-        <h3>售后无忧承诺</h3>
-        <p>所有商品支持签收后 7 天内质量问题免费退换，全程专人跟进。</p>
+      <div class="lulu-card">
+        <img src="./images/lulu-3.jpg" alt="乖巧站姿噜噜" />
+        <h4>💛 乖巧小可爱</h4>
+        <p>端端正正站好，头顶稳稳顶着一颗甜橘子。</p>
       </div>
     </div>
   </section>
 
-  <footer id="contact">
-    <p><strong>甄选好物馆</strong> · 客服微信：<code>your_wechat_id</code> · 工作时间：09:00 - 22:00</p>
-    <p style="margin-top:6px;">© 2026 甄选好物馆 · 当前为示例商品展示，可随时替换为您的真实商品</p>
+  <footer>
+    <p><strong>噜噜AI</strong> · 程果依专属主题展示站</p>
+    <p style="margin-top:6px;">© 2026 噜噜AI · Made with 🍊</p>
   </footer>
 
   <!-- Overlay -->
@@ -730,7 +833,7 @@
   <!-- Cart Drawer -->
   <aside class="drawer" id="cartDrawer">
     <div class="drawer-head">
-      <h3>我的购物车</h3>
+      <h3>🛒 我的购物车</h3>
       <button class="icon-close" id="closeCartBtn">×</button>
     </div>
     <div class="drawer-body" id="cartBody"></div>
@@ -739,157 +842,68 @@
         <span>合计金额</span>
         <strong id="cartTotal">¥0</strong>
       </div>
-      <button class="btn btn-dark btn-block" id="goCheckoutBtn">去结算下单</button>
+      <button class="btn btn-primary btn-block" id="goCheckoutBtn">去结算下单</button>
     </div>
   </aside>
-
-  <!-- Product Detail Modal -->
-  <div class="modal" id="detailModal">
-    <div class="modal-head">
-      <h3 id="detailTitle">商品详情</h3>
-      <button class="icon-close" onclick="closeAllModals()">×</button>
-    </div>
-    <div id="detailThumb" style="height:180px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px;"></div>
-    <p id="detailDesc" style="font-size:14px;color:var(--text-muted);margin-bottom:14px;"></p>
-    <div style="font-size:22px;font-weight:800;color:var(--accent);margin-bottom:12px;" id="detailPrice"></div>
-    <div style="font-size:13px;font-weight:600;">选择规格：</div>
-    <div class="spec-list" id="detailSpecs"></div>
-    <button class="btn btn-dark btn-block" id="detailAddBtn">加入购物车</button>
-  </div>
 
   <!-- Checkout Modal -->
   <div class="modal" id="checkoutModal">
     <div class="modal-head">
-      <h3>填写收货信息</h3>
-      <button class="icon-close" onclick="closeAllModals()">×</button>
+      <h3>📧 填写接收邮箱</h3>
+      <button class="icon-close" onclick="closeAll()">×</button>
     </div>
     <form id="checkoutForm">
       <div class="form-group">
-        <label>收货人姓名 *</label>
-        <input type="text" id="custName" required placeholder="请输入您的姓名" />
-      </div>
-      <div class="form-group">
-        <label>联系电话 *</label>
-        <input type="tel" id="custPhone" required placeholder="请输入手机号" />
-      </div>
-      <div class="form-group">
-        <label>收货地址 *</label>
-        <input type="text" id="custAddress" required placeholder="省 / 市 / 区 / 详细地址" />
+        <label>接收邮箱 *</label>
+        <input type="email" id="custEmail" required placeholder="请输入您的邮箱（如 example@qq.com）" />
       </div>
       <div class="form-group">
         <label>订单备注（选填）</label>
-        <textarea id="custNote" rows="2" placeholder="如：需要礼盒包装、指定快递等"></textarea>
+        <textarea id="custNote" rows="2" placeholder="如有特殊需求可在此留言"></textarea>
       </div>
-      <button type="submit" class="btn btn-dark btn-block">提交并生成订单</button>
+      <button type="submit" class="btn btn-primary btn-block">确认并扫码支付</button>
     </form>
   </div>
 
-  <!-- Order Result Modal -->
+  <!-- Result Modal -->
   <div class="modal" id="resultModal">
     <div class="modal-head">
-      <h3>🎉 订单已生成</h3>
-      <button class="icon-close" onclick="closeAllModals()">×</button>
+      <h3>🎉 订单已生成 · 请扫码支付</h3>
+      <button class="icon-close" onclick="closeAll()">×</button>
     </div>
-    <div class="wechat-card">
-      <strong>下一步确认发货：</strong><br />
-      请点击下方按钮复制订单明细，添加客服微信 <strong>your_wechat_id</strong> 发送订单并完成付款，我们将立即为您安排发货！
+    <div class="tip-card" style="text-align:center;">
+      <strong>请使用支付宝扫描下方二维码完成付款</strong><br />
+      <span id="payAmountTip" style="font-size:18px;font-weight:900;color:#f06a0f;"></span>
+      <div style="margin:12px auto 6px;max-width:240px;border-radius:16px;overflow:hidden;border:2px solid #c6e8c5;background:#fff;">
+        <img src="./images/pay-alipay.jpg" alt="支付宝收款码" style="width:100%;display:block;" />
+      </div>
+      <span style="font-size:12px;">付款后可复制下方订单明细发给店主核验发货</span>
     </div>
     <div class="order-summary-box" id="orderSummaryText"></div>
-    <button class="btn btn-dark btn-block" id="copyOrderBtn">一键复制订单明细</button>
+    <button class="btn btn-primary btn-block" id="copyOrderBtn">一键复制订单明细</button>
   </div>
 
   <div class="toast" id="toast">已加入购物车</div>
 
   <script>
-    const PRODUCTS = [
-      {
-        id: 1,
-        name: "极简磁吸无线充电座",
-        category: "数码配件",
-        badge: "热销推荐",
-        price: 169,
-        desc: "航空铝合金机身，支持 15W 磁吸快充，手机与耳机双充不发烫，桌面整洁利器。",
-        specs: ["曜石黑", "星光银", "钛金属灰"],
-        bg: "linear-gradient(135deg, #2b2d42, #4a4e69)",
-        emoji: "⚡"
-      },
-      {
-        id: 2,
-        name: "手工粗陶手冲咖啡杯套装",
-        category: "生活美学",
-        badge: "新品上架",
-        price: 128,
-        desc: "景德镇高温窑变釉面，320ml 黄金容量，附带实木隔热杯垫，每一只纹理皆独一无二。",
-        specs: ["窑变青釉", "暖白米釉", "焦糖褐釉"],
-        bg: "linear-gradient(135deg, #b85c38, #e09f7d)",
-        emoji: "☕"
-      },
-      {
-        id: 3,
-        name: "天然雪松香薰无火扩香礼盒",
-        category: "礼盒套装",
-        badge: "送礼首选",
-        price: 198,
-        desc: "法国进口植物精油调香，前调柑橘、中调雪松、尾调琥珀，持久留香约 90 天。",
-        specs: ["雪松与海盐 200ml", "白茶与无花果 200ml"],
-        bg: "linear-gradient(135deg, #3a5a40, #588157)",
-        emoji: "🌿"
-      },
-      {
-        id: 4,
-        name: "便携主动降噪蓝牙耳机 Pro",
-        category: "数码配件",
-        badge: "口碑爆款",
-        price: 299,
-        desc: "42dB 深度主动降噪，36 小时超长续航，佩戴轻盈无压迫感，通勤办公专注必备。",
-        specs: ["象牙白", "深空黑", "雾霾蓝"],
-        bg: "linear-gradient(135deg, #1d3557, #457b9d)",
-        emoji: "🎧"
-      },
-      {
-        id: 5,
-        name: "极简实木桌面收纳托盘",
-        category: "生活美学",
-        badge: "质感好物",
-        price: 89,
-        desc: "北美黑胡桃木整木挖制，手工木蜡油打磨，轻松收纳钥匙、手表、眼镜与日常小物。",
-        specs: ["黑胡桃木 · 中号", "黑胡桃木 · 大号", "白蜡木 · 中号"],
-        bg: "linear-gradient(135deg, #6f4e37, #a67b5b)",
-        emoji: "🪵"
-      },
-      {
-        id: 6,
-        name: "都市轻奢下午茶定制礼盒",
-        category: "礼盒套装",
-        badge: "限量发售",
-        price: 258,
-        desc: "内含挂耳精品咖啡 10 包 + 手工曲奇 + 定制随行保温杯，附赠烫金贺卡与礼袋。",
-        specs: ["经典黑金礼盒", "暖橙节日礼盒"],
-        bg: "linear-gradient(135deg, #7f4f24, #b08968)",
-        emoji: "🎁"
-      }
-    ];
+    const PRODUCT = {
+      id: 1,
+      name: "程果依专属",
+      price: 0.9,
+      img: "./images/lulu-1.jpg"
+    };
 
-    let currentCat = "all";
-    let searchKeyword = "";
-    let cart = JSON.parse(localStorage.getItem("demo_shop_cart") || "[]");
-    let activeProduct = null;
-    let activeSpec = "";
+    let selectedSpec = "呆萌斜挎包版";
+    let buyQty = 1;
+    let cart = JSON.parse(localStorage.getItem("lulu_ai_cart") || "[]");
 
-    const productGrid = document.getElementById("productGrid");
+    const overlay = document.getElementById("overlay");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const checkoutModal = document.getElementById("checkoutModal");
+    const resultModal = document.getElementById("resultModal");
     const cartCount = document.getElementById("cartCount");
     const cartBody = document.getElementById("cartBody");
     const cartTotal = document.getElementById("cartTotal");
-    const overlay = document.getElementById("overlay");
-    const cartDrawer = document.getElementById("cartDrawer");
-    const detailModal = document.getElementById("detailModal");
-    const checkoutModal = document.getElementById("checkoutModal");
-    const resultModal = document.getElementById("resultModal");
-
-    function saveCart() {
-      localStorage.setItem("demo_shop_cart", JSON.stringify(cart));
-      renderCart();
-    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -898,142 +912,118 @@
       setTimeout(() => t.classList.remove("show"), 2000);
     }
 
-    function renderProducts() {
-      const list = PRODUCTS.filter(p => {
-        const matchCat = currentCat === "all" || p.category === currentCat;
-        const matchSearch = !searchKeyword || p.name.toLowerCase().includes(searchKeyword.toLowerCase());
-        return matchCat && matchSearch;
-      });
-
-      if (!list.length) {
-        productGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted);">未找到相关商品，试试换个关键词吧</div>`;
-        return;
-      }
-
-      productGrid.innerHTML = list.map(p => `
-        <article class="card">
-          <div class="card-thumb" style="background:${p.bg}" onclick="openDetail(${p.id})">
-            <span class="card-badge">${p.badge}</span>
-            <span style="font-size:64px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.25));">${p.emoji}</span>
-          </div>
-          <div class="card-body">
-            <div class="card-cat">${p.category}</div>
-            <h3 class="card-title" onclick="openDetail(${p.id})">${p.name}</h3>
-            <p class="card-desc">${p.desc}</p>
-            <div class="card-footer">
-              <div class="price"><small>¥</small>${p.price}</div>
-              <div class="card-actions">
-                <button class="btn-sm btn-soft" onclick="openDetail(${p.id})">选规格</button>
-                <button class="btn-sm btn-dark" onclick="addToCart(${p.id}, '${p.specs[0]}')">+ 加购</button>
-              </div>
-            </div>
-          </div>
-        </article>
-      `).join("");
+    function switchImg(btn, src) {
+      document.getElementById("mainProductImg").src = src;
+      document.querySelectorAll(".thumb-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
     }
 
-    function addToCart(productId, spec) {
-      const prod = PRODUCTS.find(p => p.id === productId);
-      if (!prod) return;
-      const existing = cart.find(item => item.id === productId && item.spec === spec);
+    document.getElementById("specList").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("spec-chip")) return;
+      document.querySelectorAll(".spec-chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active");
+      selectedSpec = e.target.dataset.spec;
+
+      const map = {
+        "呆萌斜挎包版": "./images/lulu-1.jpg",
+        "元气抛橘子版": "./images/lulu-2.jpg",
+        "乖巧经典站姿版": "./images/lulu-3.jpg"
+      };
+      if (map[selectedSpec]) {
+        document.getElementById("mainProductImg").src = map[selectedSpec];
+      }
+    });
+
+    document.getElementById("decQtyBtn").addEventListener("click", () => {
+      if (buyQty > 1) {
+        buyQty--;
+        document.getElementById("buyQty").textContent = buyQty;
+      }
+    });
+    document.getElementById("incQtyBtn").addEventListener("click", () => {
+      buyQty++;
+      document.getElementById("buyQty").textContent = buyQty;
+    });
+
+    function saveCart() {
+      localStorage.setItem("lulu_ai_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addCurrentToCart() {
+      const existing = cart.find(i => i.spec === selectedSpec);
       if (existing) {
-        existing.qty += 1;
+        existing.qty += buyQty;
       } else {
         cart.push({
-          id: prod.id,
-          name: prod.name,
-          price: prod.price,
-          spec,
-          emoji: prod.emoji,
-          bg: prod.bg,
-          qty: 1
+          name: PRODUCT.name,
+          price: PRODUCT.price,
+          spec: selectedSpec,
+          img: document.getElementById("mainProductImg").getAttribute("src"),
+          qty: buyQty
         });
       }
       saveCart();
-      showToast(`已加入购物车：${prod.name}`);
     }
 
-    function updateQty(index, delta) {
-      cart[index].qty += delta;
-      if (cart[index].qty <= 0) cart.splice(index, 1);
+    document.getElementById("addToCartBtn").addEventListener("click", () => {
+      addCurrentToCart();
+      showToast(`已加入购物车：程果依专属（${selectedSpec}）`);
+    });
+
+    document.getElementById("buyNowBtn").addEventListener("click", () => {
+      addCurrentToCart();
+      overlay.classList.add("open");
+      checkoutModal.classList.add("open");
+    });
+
+    function updateCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
       saveCart();
     }
 
     function renderCart() {
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
       cartCount.textContent = totalQty;
-      cartTotal.textContent = `¥${totalPrice}`;
+      cartTotal.textContent = `¥${totalPrice.toFixed(2)}`;
 
       if (!cart.length) {
-        cartBody.innerHTML = `<div class="cart-empty">🛒 购物车还是空的<br /><span style="font-size:13px;">快去挑选心仪的好物吧</span></div>`;
+        cartBody.innerHTML = `<div class="cart-empty">🍊 购物车还是空的<br /><span style="font-size:13px;">快把「程果依专属」带回家吧</span></div>`;
         return;
       }
 
       cartBody.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
-          <div class="cart-item-icon" style="background:${item.bg};font-size:26px;">${item.emoji}</div>
+          <img src="${item.img}" alt="${item.name}" />
           <div class="cart-item-info">
             <div class="cart-item-title">${item.name}</div>
-            <div class="cart-item-spec">规格：${item.spec}</div>
-            <div class="cart-item-price">¥${item.price * item.qty}</div>
+            <div class="cart-item-spec">款式：${item.spec}</div>
+            <div class="cart-item-price">¥${(item.price * item.qty).toFixed(2)}</div>
           </div>
           <div class="qty-ctrl">
-            <button onclick="updateQty(${idx}, -1)">-</button>
+            <button onclick="updateCartQty(${idx}, -1)">-</button>
             <span>${item.qty}</span>
-            <button onclick="updateQty(${idx}, 1)">+</button>
+            <button onclick="updateCartQty(${idx}, 1)">+</button>
           </div>
         </div>
       `).join("");
     }
 
-    function openDetail(id) {
-      activeProduct = PRODUCTS.find(p => p.id === id);
-      if (!activeProduct) return;
-      activeSpec = activeProduct.specs[0];
-      document.getElementById("detailTitle").textContent = activeProduct.name;
-      const thumb = document.getElementById("detailThumb");
-      thumb.style.background = activeProduct.bg;
-      thumb.innerHTML = `<span style="font-size:72px;">${activeProduct.emoji}</span>`;
-      document.getElementById("detailDesc").textContent = activeProduct.desc;
-      document.getElementById("detailPrice").textContent = `¥${activeProduct.price}`;
-
-      const specsEl = document.getElementById("detailSpecs");
-      specsEl.innerHTML = activeProduct.specs.map(s => `
-        <button type="button" class="spec-chip ${s === activeSpec ? 'active' : ''}" onclick="selectSpec(this, '${s}')">${s}</button>
-      `).join("");
-
-      overlay.classList.add("open");
-      detailModal.classList.add("open");
-    }
-
-    function selectSpec(btn, spec) {
-      activeSpec = spec;
-      document.querySelectorAll(".spec-chip").forEach(el => el.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function closeAllModals() {
+    function closeAll() {
       overlay.classList.remove("open");
       cartDrawer.classList.remove("open");
-      detailModal.classList.remove("open");
       checkoutModal.classList.remove("open");
       resultModal.classList.remove("open");
     }
-
-    document.getElementById("detailAddBtn").addEventListener("click", () => {
-      if (activeProduct) {
-        addToCart(activeProduct.id, activeSpec);
-        closeAllModals();
-      }
-    });
 
     document.getElementById("openCartBtn").addEventListener("click", () => {
       overlay.classList.add("open");
       cartDrawer.classList.add("open");
     });
-    document.getElementById("closeCartBtn").addEventListener("click", closeAllModals);
-    overlay.addEventListener("click", closeAllModals);
+    document.getElementById("closeCartBtn").addEventListener("click", closeAll);
+    overlay.addEventListener("click", closeAll);
 
     document.getElementById("goCheckoutBtn").addEventListener("click", () => {
       if (!cart.length) {
@@ -1044,60 +1034,73 @@
       checkoutModal.classList.add("open");
     });
 
-    document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const address = document.getElementById("custAddress").value.trim();
+      const email = document.getElementById("custEmail").value.trim();
       const note = document.getElementById("custNote").value.trim();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
 
-      const orderNo = "ORD" + Date.now().toString().slice(-8);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const itemsText = cart.map(i => `• ${i.name}（${i.spec}）× ${i.qty} = ¥${i.price * i.qty}`).join("\n");
+      const orderNo = "LULU" + Date.now().toString().slice(-8);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0).toFixed(2);
+      const itemsText = cart.map(i => `• ${i.name}（${i.spec}）× ${i.qty} = ¥${(i.price * i.qty).toFixed(2)}`).join("\n");
 
       const summary = [
-        `【新订单】${orderNo}`,
+        `【噜噜AI 订单】${orderNo}`,
         `--------------------`,
         itemsText,
         `--------------------`,
-        `订单总计：¥${total}`,
-        `收货人：${name}`,
-        `联系电话：${phone}`,
-        `收货地址：${address}`,
+        `应付总计：¥${total}`,
+        `接收邮箱：${email}`,
         note ? `备注：${note}` : ""
       ].filter(Boolean).join("\n");
 
+      submitBtn.disabled = true;
+      submitBtn.textContent = "正在提交订单...";
+
+      try {
+        await fetch("https://formsubmit.co/ajax/3499313445@qq.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `【噜噜AI新订单】${orderNo} - ¥${total}`,
+            _template: "table",
+            _captcha: "false",
+            订单号: orderNo,
+            商品明细: itemsText,
+            应付金额: `¥${total}`,
+            顾客邮箱: email,
+            订单备注: note || "无"
+          })
+        });
+      } catch (err) {
+        console.warn("邮件通知发送异常：", err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "确认并扫码支付";
+      }
+
+      document.getElementById("payAmountTip").textContent = `应付金额：¥${total}`;
       document.getElementById("orderSummaryText").textContent = summary;
       checkoutModal.classList.remove("open");
       resultModal.classList.add("open");
       cart = [];
       saveCart();
+      showToast("订单已提交，请扫码付款！");
     });
 
     document.getElementById("copyOrderBtn").addEventListener("click", async () => {
       const text = document.getElementById("orderSummaryText").textContent;
       try {
         await navigator.clipboard.writeText(text);
-        showToast("订单明细已复制，快发给客服吧！");
+        showToast("订单明细已复制！");
       } catch {
-        showToast("请长按上方订单内容手动复制");
+        showToast("请手动选中复制上方订单");
       }
     });
 
-    document.getElementById("categoryTabs").addEventListener("click", (e) => {
-      if (!e.target.classList.contains("tab-btn")) return;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      currentCat = e.target.dataset.cat;
-      renderProducts();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchKeyword = e.target.value.trim();
-      renderProducts();
-    });
-
-    renderProducts();
     renderCart();
   </script>
 </body>
