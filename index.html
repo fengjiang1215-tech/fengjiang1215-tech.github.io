@@ -1249,8 +1249,14 @@
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
 
+    // 防止浏览器因输入框 focus 偷偷横向滚动 sliderViewport 导致页面错位卡死
+    viewport.addEventListener("scroll", () => {
+      if (viewport.scrollLeft !== 0) viewport.scrollLeft = 0;
+    });
+
     function goToSlide(index) {
       currentSlide = Math.max(0, Math.min(totalSlides - 1, index));
+      viewport.scrollLeft = 0;
       track.style.transform = `translateX(-${currentSlide * (100 / totalSlides)}%)`;
       try { sessionStorage.setItem("xionger_active_slide", String(currentSlide)); } catch {}
 
@@ -1268,7 +1274,6 @@
       btn.addEventListener("click", () => goToSlide(Number(btn.dataset.index)));
     });
 
-    // 刷新页面时恢复上次停留的栏目
     try {
       const savedSlide = parseInt(sessionStorage.getItem("xionger_active_slide") || "0", 10);
       if (!isNaN(savedSlide) && savedSlide >= 0 && savedSlide < totalSlides) {
@@ -1293,6 +1298,8 @@
     }, { passive: true });
 
     window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight") stepSlide(1);
       if (e.key === "ArrowLeft") stepSlide(-1);
     });
@@ -1977,7 +1984,10 @@
       goToSlide(2);
       if (lastCreatedOrder) {
         chatTextInput.value = `【已付款待发货】订单号：${lastCreatedOrder.order_no}，商品：${lastCreatedOrder.product_name}（${lastCreatedOrder.price}），信息：${lastCreatedOrder.invite_code}，凭证：${lastCreatedOrder.contact}，付款方式：${lastCreatedOrder.pay_method}（马上发付款截图）`;
-        chatTextInput.focus();
+        setTimeout(() => {
+          viewport.scrollLeft = 0;
+          try { chatTextInput.focus({ preventScroll: true }); } catch {}
+        }, 450);
       }
     }
 
@@ -2080,7 +2090,6 @@
       }).join("");
     }
 
-    // 页面刷新时自动恢复上次查询的订单，不会清零
     (function restoreLastOrders() {
       const lastContact = getLastQueryContact();
       if (lastContact) {
