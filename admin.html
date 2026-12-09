@@ -2,18 +2,19 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>熊二AI店铺 · 多客服工作台</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
       background: #1a0c0c;
       color: #fff6e0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
+    body { display: flex; flex-direction: column; }
+
     .login-mask {
       position: fixed;
       inset: 0;
@@ -26,11 +27,11 @@
       background: #2e1212;
       border: 1.5px solid #f5c156;
       border-radius: 16px;
-      padding: 32px;
+      padding: 28px 24px;
       width: min(360px, 90vw);
       text-align: center;
     }
-    .login-card h2 { color: #ffe184; margin-bottom: 16px; }
+    .login-card h2 { color: #ffe184; margin-bottom: 16px; font-size: 20px; }
     .login-card input {
       width: 100%;
       padding: 11px 14px;
@@ -39,12 +40,12 @@
       background: rgba(255,255,255,0.08);
       color: #fff;
       font-size: 15px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       outline: none;
     }
     .login-card button {
       width: 100%;
-      padding: 11px;
+      padding: 12px;
       border-radius: 10px;
       border: none;
       background: linear-gradient(135deg, #ffe184, #c28725);
@@ -55,21 +56,17 @@
     }
 
     header {
-      padding: 12px 20px;
+      flex-shrink: 0;
+      padding: 12px 16px;
       background: #2e1010;
       border-bottom: 1px solid rgba(245, 193, 86, 0.4);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
-    header h1 { font-size: 18px; color: #ffe184; }
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    header h1 { font-size: 16px; color: #ffe184; white-space: nowrap; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .sound-btn {
       background: rgba(245, 193, 86, 0.16);
       color: #ffe184;
@@ -79,20 +76,24 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
+
     .main {
       flex: 1;
       min-height: 0;
-      display: grid;
-      grid-template-columns: 290px 1fr;
+      display: flex;
+      position: relative;
     }
     .sidebar {
+      width: 310px;
+      flex-shrink: 0;
       border-right: 1px solid rgba(245, 193, 86, 0.25);
       overflow-y: auto;
       background: #240e0e;
     }
     .session-item {
-      padding: 14px 16px;
+      padding: 15px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       cursor: pointer;
       transition: background .15s;
@@ -101,9 +102,14 @@
       align-items: center;
       gap: 10px;
     }
-    .session-item:hover, .session-item.active { background: rgba(184, 29, 24, 0.45); }
+    .session-item:hover, .session-item.active { background: rgba(184, 29, 24, 0.48); }
+    .session-item.internal-group {
+      background: rgba(21, 143, 126, 0.22);
+      border-bottom: 1px solid rgba(245, 193, 86, 0.32);
+    }
+    .session-item.internal-group.active { background: rgba(21, 143, 126, 0.45); }
     .session-meta { flex: 1; min-width: 0; }
-    .session-id { font-size: 14px; font-weight: 700; color: #ffe184; }
+    .session-id { font-size: 15px; font-weight: 700; color: #ffe184; display: flex; align-items: center; gap: 6px; }
     .session-preview { font-size: 12px; color: rgba(255, 240, 204, 0.72); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .unread-badge {
       background: #ef4444;
@@ -121,74 +127,133 @@
     }
 
     .chat-area {
+      flex: 1;
       display: flex;
       flex-direction: column;
       min-height: 0;
+      min-width: 0;
+      background: #1a0c0c;
     }
     .chat-top {
-      padding: 12px 18px;
+      flex-shrink: 0;
+      padding: 10px 14px;
       background: #2a1010;
-      border-bottom: 1px solid rgba(245, 193, 86, 0.2);
-      font-size: 14px;
-      color: #ffe184;
+      border-bottom: 1px solid rgba(245, 193, 86, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
+    .chat-top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-btn {
+      display: none;
+      background: rgba(245, 193, 86, 0.18);
+      color: #ffe184;
+      border: 1px solid rgba(245, 193, 86, 0.45);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-title-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffe184;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .del-btn {
+      background: rgba(220, 38, 38, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .del-btn:hover { background: rgba(220, 38, 38, 0.5); color: #fff; }
+
     .chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .msg { max-width: 75%; display: flex; flex-direction: column; }
+    .msg { max-width: 82%; display: flex; flex-direction: column; }
     .msg.admin { align-self: flex-end; align-items: flex-end; }
     .msg.user { align-self: flex-start; align-items: flex-start; }
     .bubble {
       padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 14px;
+      border-radius: 14px;
+      font-size: 15px;
       line-height: 1.5;
       word-break: break-word;
     }
-    .msg.admin .bubble { background: linear-gradient(135deg, #ffe184, #c28725); color: #4a0a08; font-weight: 600; }
-    .msg.user .bubble { background: #3b1818; border: 1px solid rgba(245, 193, 86, 0.35); color: #fff; }
-    .bubble img { max-width: 240px; border-radius: 8px; display: block; cursor: pointer; }
+    .msg.admin .bubble { background: linear-gradient(135deg, #ffe184, #c28725); color: #4a0a08; font-weight: 600; border-bottom-right-radius: 4px; }
+    .msg.user .bubble { background: #3b1818; border: 1px solid rgba(245, 193, 86, 0.35); color: #fff; border-bottom-left-radius: 4px; }
+    .bubble img { max-width: 220px; max-height: 260px; border-radius: 8px; display: block; cursor: pointer; }
     .time { font-size: 11px; color: rgba(255, 240, 204, 0.55); margin-top: 4px; }
 
     .reply-bar {
+      flex-shrink: 0;
       display: flex;
       gap: 8px;
-      padding: 12px 16px;
+      padding: 10px 12px;
       background: #240e0e;
       border-top: 1px solid rgba(245, 193, 86, 0.25);
     }
     .reply-bar input[type="text"] {
       flex: 1;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 999px;
       border: 1px solid rgba(245, 193, 86, 0.45);
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      font-size: 14px;
+      font-size: 15px;
       outline: none;
+      min-width: 0;
     }
     .reply-bar button {
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, #ffe184, #c28725);
       color: #4f0908;
       font-weight: 800;
+      font-size: 14px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .img-btn {
       background: rgba(245, 193, 86, 0.18) !important;
       color: #ffe184 !important;
       border: 1px solid rgba(245, 193, 86, 0.45) !important;
+      padding: 10px 12px !important;
     }
-    @media (max-width: 700px) {
-      .main { grid-template-columns: 1fr; }
-      .sidebar { max-height: 34vh; border-right: none; border-bottom: 1px solid rgba(245, 193, 86, 0.25); }
+
+    @media (max-width: 760px) {
+      .sidebar { width: 100%; border-right: none; }
+      .chat-area {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        transform: translateX(100%);
+        transition: transform 0.24s ease;
+      }
+      .main.mobile-chat-open .chat-area { transform: translateX(0); }
+      .back-btn { display: inline-flex; align-items: center; }
     }
   </style>
 </head>
@@ -196,28 +261,34 @@
   <div class="login-mask" id="loginMask">
     <div class="login-card">
       <h2>🐻 客服工作台登录</h2>
+      <input type="text" id="staffNameInput" placeholder="你的客服昵称（如：熊二 / 客服A）" />
       <input type="password" id="pwdInput" placeholder="请输入客服登录密码" />
       <button onclick="doLogin()">进入多客服后台</button>
     </div>
   </div>
 
   <header>
-    <h1>🐻 熊二AI店铺 · 多客服实时工作台</h1>
+    <h1>🐻 多客服工作台</h1>
     <div class="header-right">
-      <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开启</button>
-      <span style="font-size:12px;color:#9bf6c3;">● 多人在线 · 自动刷新</span>
+      <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
     </div>
   </header>
 
-  <div class="main">
+  <div class="main" id="mainWrap">
     <aside class="sidebar" id="sessionList"></aside>
     <section class="chat-area">
-      <div class="chat-top" id="activeTitle">请在左侧选择一个客户开始回复</div>
+      <div class="chat-top">
+        <div class="chat-top-left">
+          <button class="back-btn" onclick="closeMobileChat()">← 返回</button>
+          <span class="chat-title-text" id="activeTitle">请选择一个会话</span>
+        </div>
+        <button class="del-btn" id="deleteSessionBtn" style="display:none;" onclick="deleteActiveSession()">🗑️ 完结删除</button>
+      </div>
       <div class="chat-list" id="chatList"></div>
       <div class="reply-bar">
         <input type="file" id="adminFile" accept="image/*" style="display:none;" />
         <button class="img-btn" onclick="document.getElementById('adminFile').click()">📷</button>
-        <input type="text" id="replyInput" placeholder="输入回复内容按回车发送..." />
+        <input type="text" id="replyInput" placeholder="输入回复内容..." />
         <button id="sendBtn" onclick="sendReply()">发送</button>
       </div>
     </section>
@@ -227,11 +298,15 @@
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
     const ADMIN_PWD = "fjfeng20051215";
+    const INTERNAL_SID = "staff_internal_group";
+
+    let staffName = localStorage.getItem("xionger_staff_name") || "客服";
+    document.getElementById("staffNameInput").value = staffName;
 
     let allMsgs = [];
     let activeSid = null;
     let soundEnabled = true;
-    let maxKnownUserMsgId = 0;
+    let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
 
@@ -240,8 +315,7 @@
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const now = ctx.currentTime;
-        const freqs = [880, 1174.66];
-        freqs.forEach((f, idx) => {
+        [880, 1174.66].forEach((f, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
@@ -258,7 +332,7 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔔 提示音：开启" : "🔇 提示音：静音";
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔔 提示音：开" : "🔇 提示音：关";
       if (soundEnabled) playDingDong();
     }
 
@@ -268,6 +342,11 @@
 
     function doLogin() {
       if (document.getElementById("pwdInput").value === ADMIN_PWD) {
+        const n = document.getElementById("staffNameInput").value.trim();
+        if (n) {
+          staffName = n;
+          localStorage.setItem("xionger_staff_name", staffName);
+        }
         document.getElementById("loginMask").style.display = "none";
         playDingDong();
         loadAll();
@@ -280,6 +359,12 @@
       if (e.key === "Enter") doLogin();
     });
 
+    function closeMobileChat() {
+      document.getElementById("mainWrap").classList.remove("mobile-chat-open");
+      activeSid = null;
+      renderSessions();
+    }
+
     async function loadAll() {
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?order=created_at.asc`, {
@@ -288,15 +373,16 @@
         if (!res.ok) return;
         allMsgs = await res.json();
 
-        let newestUserId = maxKnownUserMsgId;
+        let newestId = maxKnownMsgId;
         allMsgs.forEach(m => {
-          if (m.sender === "user" && m.id > newestUserId) newestUserId = m.id;
+          const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== staffName);
+          if (isIncoming && m.id > newestId) newestId = m.id;
         });
 
-        if (initialized && newestUserId > maxKnownUserMsgId) {
+        if (initialized && newestId > maxKnownMsgId) {
           playDingDong();
         }
-        maxKnownUserMsgId = newestUserId;
+        maxKnownMsgId = newestId;
         initialized = true;
 
         if (activeSid) {
@@ -319,34 +405,48 @@
       allMsgs.forEach(m => {
         latestMap.set(m.session_id, m);
         const lastReadId = readMap[m.session_id] || 0;
-        if (m.sender === "user" && m.id > lastReadId && m.session_id !== activeSid) {
+        const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== staffName);
+        if (isIncoming && m.id > lastReadId && m.session_id !== activeSid) {
           unreadMap.set(m.session_id, (unreadMap.get(m.session_id) || 0) + 1);
         }
       });
 
       let totalUnread = 0;
       unreadMap.forEach(v => totalUnread += v);
-      document.title = totalUnread > 0 ? `【${totalUnread}条未读】熊二AI店铺 · 多客服工作台` : "熊二AI店铺 · 多客服工作台";
+      document.title = totalUnread > 0 ? `【${totalUnread}条未读】多客服工作台` : "熊二AI店铺 · 多客服工作台";
 
-      const sessions = Array.from(latestMap.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-      const el = document.getElementById("sessionList");
-      if (!sessions.length) {
-        el.innerHTML = `<div style="padding:20px;font-size:13px;color:#999;">暂无访客消息</div>`;
-        return;
-      }
-      el.innerHTML = sessions.map(s => {
-        const unread = unreadMap.get(s.session_id) || 0;
-        return `
-          <div class="session-item ${s.session_id === activeSid ? 'active' : ''}" onclick="selectSession('${s.session_id}')">
-            <div class="session-meta">
-              <div class="session-id">访客 ${s.session_id.slice(-6)}</div>
-              <div class="session-preview">${s.image_url ? '[图片] ' : ''}${s.content || ''}</div>
-            </div>
-            ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+      const internalLast = latestMap.get(INTERNAL_SID);
+      const internalUnread = unreadMap.get(INTERNAL_SID) || 0;
+      const internalHtml = `
+        <div class="session-item internal-group ${activeSid === INTERNAL_SID ? 'active' : ''}" onclick="selectSession('${INTERNAL_SID}')">
+          <div class="session-meta">
+            <div class="session-id">🛡️ 客服内部群聊</div>
+            <div class="session-preview">${internalLast ? (internalLast.image_url ? '[图片] ' : '') + (internalLast.content || '') : '点击进入客服内部沟通频道'}</div>
           </div>
-        `;
-      }).join("");
+          ${internalUnread > 0 ? `<span class="unread-badge">${internalUnread}</span>` : ''}
+        </div>
+      `;
+
+      const customerSessions = Array.from(latestMap.values())
+        .filter(s => s.session_id !== INTERNAL_SID)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      const customersHtml = customerSessions.length
+        ? customerSessions.map(s => {
+            const unread = unreadMap.get(s.session_id) || 0;
+            return `
+              <div class="session-item ${s.session_id === activeSid ? 'active' : ''}" onclick="selectSession('${s.session_id}')">
+                <div class="session-meta">
+                  <div class="session-id">访客 ${s.session_id.slice(-6)}</div>
+                  <div class="session-preview">${s.image_url ? '[图片] ' : ''}${s.content || ''}</div>
+                </div>
+                ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+              </div>
+            `;
+          }).join("")
+        : `<div style="padding:24px;font-size:13px;color:#999;text-align:center;">暂无客户消息</div>`;
+
+      document.getElementById("sessionList").innerHTML = internalHtml + customersHtml;
     }
 
     function selectSession(sid) {
@@ -356,7 +456,12 @@
         readMap[sid] = lastMsg.id;
         saveReadMap();
       }
-      document.getElementById("activeTitle").textContent = `正在回复：访客 ${sid.slice(-6)}（ID: ${sid}）`;
+      const isInternal = sid === INTERNAL_SID;
+      document.getElementById("activeTitle").textContent = isInternal
+        ? "🛡️ 客服内部群聊（仅客服可见）"
+        : `访客 ${sid.slice(-6)}`;
+      document.getElementById("deleteSessionBtn").style.display = isInternal ? "none" : "inline-block";
+      document.getElementById("mainWrap").classList.add("mobile-chat-open");
       renderSessions();
       renderChat();
     }
@@ -364,20 +469,50 @@
     function renderChat() {
       const list = allMsgs.filter(m => m.session_id === activeSid);
       const box = document.getElementById("chatList");
-      box.innerHTML = list.map(m => `
-        <div class="msg ${m.sender === 'admin' ? 'admin' : 'user'}">
-          <div class="bubble">
-            ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" />` : ''}
-            ${m.content ? `<div>${m.content}</div>` : ''}
+      const isInternal = activeSid === INTERNAL_SID;
+
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;color:rgba(255,240,204,0.5);padding:40px 0;font-size:13px;">暂无消息，发一条开始聊天吧</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(m => {
+        const isMine = isInternal ? (m.sender === staffName) : (m.sender === "admin");
+        const senderLabel = isInternal ? m.sender : (m.sender === "admin" ? "客服" : "客户");
+        return `
+          <div class="msg ${isMine ? 'admin' : 'user'}">
+            <div class="bubble">
+              ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" />` : ''}
+              ${m.content ? `<div>${m.content}</div>` : ''}
+            </div>
+            <div class="time">${senderLabel} · ${new Date(m.created_at).toTimeString().slice(0,5)}</div>
           </div>
-          <div class="time">${m.sender === 'admin' ? '客服' : '客户'} · ${new Date(m.created_at).toTimeString().slice(0,5)}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
       box.scrollTop = box.scrollHeight;
     }
 
+    async function deleteActiveSession() {
+      if (!activeSid || activeSid === INTERNAL_SID) return;
+      if (!confirm(`确定要完结并彻底删除「访客 ${activeSid.slice(-6)}」的全部聊天记录吗？`)) return;
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(activeSid)}`, {
+        method: "DELETE",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      if (res.ok) {
+        delete readMap[activeSid];
+        saveReadMap();
+        closeMobileChat();
+        await loadAll();
+      } else {
+        alert("删除失败，请稍后重试。");
+      }
+    }
+
     async function postReply(content, imageUrl = null) {
-      if (!activeSid) return alert("请先在左侧选择一个客户");
+      if (!activeSid) return alert("请先选择一个会话");
+      const senderVal = activeSid === INTERNAL_SID ? staffName : "admin";
       await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
@@ -387,7 +522,7 @@
         },
         body: JSON.stringify({
           session_id: activeSid,
-          sender: "admin",
+          sender: senderVal,
           content: content || "",
           image_url: imageUrl
         })
