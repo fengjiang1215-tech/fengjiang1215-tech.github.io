@@ -225,13 +225,13 @@
       outline: none;
     }
     .stock-step-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       border: 1px solid rgba(245, 193, 86, 0.45);
       background: rgba(255, 255, 255, 0.08);
       color: #ffe184;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -697,7 +697,7 @@
         zone: "gemini",
         zoneLabel: "💎 Gemini 专区",
         name: "Gemini pro 3个月自助代订",
-        sub: "cdk直发，掉订无质保",
+        sub: "购买前请仔细阅读购买详情",
         price: "¥12.90",
         defaultStock: 4,
         icon: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/gemini-icon-v2.jpg"
@@ -713,6 +713,7 @@
     let soundEnabled = true;
     let isShopClosed = false;
     let stockConfigMap = {};
+    let draftStockMap = {};
     let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
@@ -842,6 +843,7 @@
               ${list.map(p => {
                 const remain = getProductRemaining(p);
                 const soldOut = remain <= 0;
+                const inputVal = (draftStockMap[p.id] !== undefined) ? draftStockMap[p.id] : remain;
                 return `
                   <div class="admin-prod-card ${soldOut ? 'sold-out' : ''}">
                     <div class="admin-prod-top">
@@ -858,12 +860,12 @@
                       </div>
                     </div>
                     <div class="admin-stock-controls">
-                      <button class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">-</button>
-                      <input type="number" min="0" max="9999" class="stock-num-input" id="stock_in_${p.id}" value="${remain}" />
-                      <button class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
-                      <button class="ship-btn" onclick="saveProductStockFromInput('${p.id}')">💾 保存</button>
-                      <button class="del-btn" onclick="updateProductStock('${p.id}', 0)">🚫 售罄</button>
-                      <button class="nav-mode-btn" onclick="updateProductStock('${p.id}', 4)">♻️ 4单</button>
+                      <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">-</button>
+                      <input type="number" min="0" max="9999" class="stock-num-input" id="stock_in_${p.id}" value="${inputVal}" oninput="onDraftStockInput('${p.id}', this.value)" />
+                      <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
+                      <button type="button" class="ship-btn" onclick="saveProductStockFromInput('${p.id}')">💾 保存</button>
+                      <button type="button" class="del-btn" onclick="updateProductStock('${p.id}', 0)">🚫 售罄</button>
+                      <button type="button" class="nav-mode-btn" onclick="updateProductStock('${p.id}', 4)">♻️ 4单</button>
                     </div>
                   </div>
                 `;
@@ -874,11 +876,16 @@
       }).join("");
     }
 
+    function onDraftStockInput(productId, rawVal) {
+      draftStockMap[productId] = rawVal === "" ? "" : Math.max(0, parseInt(rawVal, 10) || 0);
+    }
+
     function stepStockInput(productId, delta) {
       const el = document.getElementById(`stock_in_${productId}`);
       if (!el) return;
       const val = Math.max(0, (parseInt(el.value, 10) || 0) + delta);
       el.value = val;
+      draftStockMap[productId] = val;
     }
 
     function saveProductStockFromInput(productId) {
@@ -916,6 +923,7 @@
         return;
       }
       stockConfigMap = nextMap;
+      delete draftStockMap[productId];
       if (document.activeElement) document.activeElement.blur();
       renderProductsPanel();
       showToast(safeStock === 0 ? `✅ 已设为售罄：${p.name}` : `✅ 已保存：${p.name} → 剩余 ${safeStock} 单`);
