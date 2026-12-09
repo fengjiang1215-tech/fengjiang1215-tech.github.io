@@ -1202,27 +1202,64 @@
           } catch {}
         }
 
-        // 从云端同步多设备已移出订单与已完结会话
+        // 从云端同步多设备已移出订单与已完结会话（全量合并 + 本地历史记录自动补推云端）
         const syncMsgs = allMsgs.filter(m => m.session_id === ADMIN_SYNC_SID);
-        if (syncMsgs.length > 0) {
+        const cloudHiddenSet = new Set();
+        const cloudArchivedMap = {};
+        syncMsgs.forEach(sm => {
           try {
-            const syncData = JSON.parse(syncMsgs[syncMsgs.length - 1].content || "{}");
+            const syncData = JSON.parse(sm.content || "{}");
             if (Array.isArray(syncData.hiddenOrders)) {
-              const merged = Array.from(new Set([...hiddenOrders, ...syncData.hiddenOrders]));
-              if (merged.length !== hiddenOrders.length) {
-                hiddenOrders = merged;
-                localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
-              }
+              syncData.hiddenOrders.forEach(o => cloudHiddenSet.add(o));
             }
             if (syncData.archivedMap && typeof syncData.archivedMap === "object") {
               Object.entries(syncData.archivedMap).forEach(([sid, id]) => {
-                if (!archivedMap[sid] || id > archivedMap[sid]) {
-                  archivedMap[sid] = id;
+                if (!cloudArchivedMap[sid] || id > cloudArchivedMap[sid]) {
+                  cloudArchivedMap[sid] = id;
                 }
               });
-              localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
             }
           } catch {}
+        });
+
+        let localChanged = false;
+        cloudHiddenSet.forEach(o => {
+          if (!hiddenOrders.includes(o)) {
+            hiddenOrders.push(o);
+            localChanged = true;
+          }
+        });
+        if (localChanged) {
+          localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
+        }
+
+        let archivedChanged = false;
+        Object.entries(cloudArchivedMap).forEach(([sid, id]) => {
+          if (!archivedMap[sid] || id > archivedMap[sid]) {
+            archivedMap[sid] = id;
+            archivedChanged = true;
+          }
+        });
+        if (archivedChanged) {
+          localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
+        }
+
+        // 若本机存在云端尚未记录的已完结会话或已隐藏订单，自动补推一次到云端
+        let needPushToCloud = false;
+        for (const o of hiddenOrders) {
+          if (!cloudHiddenSet.has(o)) { needPushToCloud = true; break; }
+        }
+        if (!needPushToCloud) {
+          for (const [sid, id] of Object.entries(archivedMap)) {
+            if (!cloudArchivedMap[sid] || id > cloudArchivedMap[sid]) {
+              needPushToCloud = true;
+              break;
+            }
+          }
+        }
+        if (needPushToCloud && !window.__syncPushing) {
+          window.__syncPushing = true;
+          pushAdminSyncCloud().finally(() => { window.__syncPushing = false; });
         }
 
         if (currentAdminMode === "products") {
