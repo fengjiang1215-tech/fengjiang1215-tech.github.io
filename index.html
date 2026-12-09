@@ -26,7 +26,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      overflow: hidden; /* 页面整体固定，由各栏目内部独立上下滚动 */
+      overflow: hidden;
     }
 
     body {
@@ -40,7 +40,6 @@
       position: relative;
     }
 
-    /* 国潮动态特效层：飘落金粉 + 绯红花瓣 + 缓缓升起的孔明灯 */
     .fx-layer {
       position: fixed;
       inset: 0;
@@ -48,7 +47,6 @@
       z-index: 2;
       overflow: hidden;
     }
-    /* 晚霞流光呼吸 */
     .fx-glow {
       position: fixed;
       inset: 0;
@@ -64,7 +62,6 @@
       100% { opacity: 1; transform: scale(1.06); }
     }
 
-    /* 金色流光粒子 */
     .fx-spark {
       position: absolute;
       top: -20px;
@@ -80,7 +77,6 @@
       100% { transform: translateY(108vh) translateX(65px) scale(0.5); opacity: 0; }
     }
 
-    /* 绯红国风花瓣 */
     .fx-petal {
       position: absolute;
       top: -24px;
@@ -100,7 +96,6 @@
       100% { transform: translateY(108vh) translateX(-20px) rotate(360deg); opacity: 0; }
     }
 
-    /* 缓缓升起的金色孔明灯 */
     .fx-lantern {
       position: absolute;
       bottom: -60px;
@@ -136,14 +131,12 @@
       font-family: "STSong", "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
     }
 
-    /* 顶部鎏金红绸装饰条 */
     .top-ribbon {
       height: 5px;
       flex-shrink: 0;
       background: linear-gradient(90deg, var(--red-deep), var(--gold-bright), var(--jade), var(--gold-bright), var(--red-deep));
     }
 
-    /* 顶部导航 + 牌匾 */
     header {
       flex-shrink: 0;
       background: linear-gradient(180deg, rgba(112, 16, 14, 0.76), rgba(74, 10, 12, 0.56));
@@ -200,7 +193,6 @@
       letter-spacing: 1.5px;
     }
 
-    /* 三栏左右切换标签栏 */
     .tab-bar {
       display: flex;
       align-items: center;
@@ -235,7 +227,6 @@
       box-shadow: 0 4px 16px rgba(224, 52, 38, 0.55), inset 0 0 0 1px var(--gold);
     }
 
-    /* 主体左右滑动视口：留出四周视野，清晰透出宫殿与长城 */
     .stage-wrap {
       flex: 1;
       min-height: 0;
@@ -260,7 +251,6 @@
       box-shadow: var(--shadow-glow), inset 0 0 0 1px rgba(255, 225, 132, 0.22);
       position: relative;
     }
-    /* 四角中式鎏金回纹角饰 */
     .slider-viewport::before,
     .slider-viewport::after {
       content: "";
@@ -286,7 +276,6 @@
       border-bottom-right-radius: 8px;
     }
 
-    /* 横向滑动轨道 */
     .slider-track {
       display: flex;
       height: 100%;
@@ -295,7 +284,6 @@
       will-change: transform;
     }
 
-    /* 单个栏目：支持内部独立上下滚动 */
     .slide-panel {
       width: calc(100% / 3);
       height: 100%;
@@ -308,7 +296,6 @@
     .slide-panel::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 999px; }
     .slide-panel::-webkit-scrollbar-thumb { background: linear-gradient(var(--gold), var(--red-bright)); border-radius: 999px; }
 
-    /* 栏目标题横幅 */
     .panel-banner {
       display: flex;
       align-items: center;
@@ -356,7 +343,6 @@
       border: 1px solid rgba(245, 193, 86, 0.45);
     }
 
-    /* 空内容预留区：高通透琉璃框，清晰透出背后宫殿与长城 */
     .empty-slot {
       min-height: 300px;
       border: 1.5px dashed rgba(255, 225, 132, 0.65);
@@ -382,49 +368,123 @@
       color: rgba(255, 240, 204, 0.8);
     }
 
-    /* 客服连接栏卡片 */
-    .support-card {
-      padding: 32px;
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 430px;
       border-radius: 18px;
       border: 1.5px solid var(--gold);
-      background: linear-gradient(135deg, rgba(160, 22, 18, 0.72), rgba(21, 118, 108, 0.55));
+      background: rgba(40, 8, 8, 0.45);
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .chat-header {
+      padding: 12px 18px;
+      background: linear-gradient(90deg, rgba(160, 22, 18, 0.85), rgba(100, 14, 14, 0.78));
+      border-bottom: 1px solid rgba(245, 193, 86, 0.45);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 20px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-    }
-    .support-card h3 {
-      font-size: 22px;
-      color: var(--gold-bright);
-      letter-spacing: 2px;
-      margin-bottom: 8px;
-    }
-    .support-card p {
       font-size: 14px;
-      color: rgba(255, 245, 220, 0.9);
-      max-width: 520px;
+      color: var(--gold-bright);
+      font-weight: 700;
     }
-    .btn-gold {
+    .chat-status {
+      font-size: 12px;
+      color: #9bf6c3;
+      font-weight: 500;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 80%;
+    }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.admin { align-self: flex-start; align-items: flex-start; }
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4a0a08;
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.admin .msg-bubble {
+      background: rgba(140, 20, 18, 0.88);
+      color: #fff6e0;
+      border: 1px solid rgba(245, 193, 86, 0.5);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-bubble img {
+      max-width: 200px;
+      max-height: 220px;
+      border-radius: 10px;
+      display: block;
+      cursor: pointer;
+    }
+    .msg-time {
+      font-size: 11px;
+      color: rgba(255, 238, 196, 0.65);
+      margin-top: 4px;
+    }
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(34, 6, 6, 0.72);
+      border-top: 1px solid rgba(245, 193, 86, 0.35);
+    }
+    .chat-input-bar input[type="text"] {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(245, 193, 86, 0.45);
+      border-radius: 999px;
+      padding: 9px 16px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input-bar input[type="text"]::placeholder { color: rgba(255, 240, 204, 0.6); }
+    .chat-img-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: rgba(245, 193, 86, 0.16);
+      color: var(--gold-bright);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .chat-send-btn {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
       color: #4f0908;
       border: none;
-      padding: 14px 32px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 2px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(245, 193, 86, 0.45);
-      transition: transform .2s, filter .2s;
+      flex-shrink: 0;
     }
-    .btn-gold:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
+    .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* 底部左右切换控制条 */
     .bottom-controls {
       flex-shrink: 0;
       display: flex;
@@ -473,12 +533,14 @@
     }
 
     @media (max-width: 760px) {
-      .header-inner { justify-content: center; padding: 10px 14px; }
-      .tab-btn { padding: 7px 14px; font-size: 13px; }
+      .header-inner { justify-content: center; padding: 10px 10px; gap: 10px; }
+      .tab-bar { gap: 4px; padding: 4px; width: 100%; justify-content: space-between; }
+      .tab-btn { padding: 7px 10px; font-size: 12px; letter-spacing: 0.5px; white-space: nowrap; flex: 1; justify-content: center; }
       .stage-wrap { padding: 12px 10px 10px; }
-      .slide-panel { padding: 18px 16px 36px; }
-      .panel-banner h2 { font-size: 20px; }
+      .slide-panel { padding: 16px 12px 30px; }
+      .panel-banner h2 { font-size: 18px; }
       .swipe-tip { display: none; }
+      .chat-box { height: 380px; }
     }
   </style>
 </head>
@@ -511,7 +573,6 @@
     <div class="slider-viewport" id="sliderViewport">
       <div class="slider-track" id="sliderTrack">
 
-        <!-- 第一栏：商品栏（内部可独立往下滑动） -->
         <section class="slide-panel" id="panelProducts">
           <div class="panel-banner">
             <div class="banner-left">
@@ -525,13 +586,11 @@
           </div>
 
           <div class="empty-slot" id="productsSlot">
-            <!-- 商品列表预留区：后续上架商品后，可在此栏目内自由向下滚动浏览 -->
             <div class="slot-title serif">🏮 商品栏内容暂空</div>
             <div class="slot-desc">待后续Ai商品（支持本栏内向下滑动浏览）</div>
           </div>
         </section>
 
-        <!-- 第二栏：订单查询栏（内部可独立往下滑动） -->
         <section class="slide-panel" id="panelOrders">
           <div class="panel-banner">
             <div class="banner-left">
@@ -545,13 +604,11 @@
           </div>
 
           <div class="empty-slot" id="orderQuerySlot">
-            <!-- 订单查询预留区 -->
             <div class="slot-title serif">📜 订单查询栏内容暂空</div>
             <div class="slot-desc">待后续配置订单号 / 邮箱查询功能</div>
           </div>
         </section>
 
-        <!-- 第三栏：客服连接栏（已接入 Tawk.to 在线客服） -->
         <section class="slide-panel" id="panelSupport">
           <div class="panel-banner">
             <div class="banner-left">
@@ -564,19 +621,28 @@
             <span class="swipe-tip">← 左右滑动切换栏目 →</span>
           </div>
 
-          <div class="support-card" id="supportSlot">
-            <div>
-              <h3 class="serif">在线人工客服 · 实时聊天与发图</h3>
-              <p>点击右侧按钮立即弹出实时聊天窗口，支持直接文字咨询账号充值、Muse 账号注册，并可发送付款截图核验发货。</p>
+          <div class="chat-box" id="supportSlot">
+            <div class="chat-header">
+              <span>🐻 熊二AI店铺 · 专属在线客服</span>
+              <span class="chat-status" id="chatStatus">● 在线免代理直连</span>
             </div>
-            <button type="button" class="btn-gold" onclick="openLiveChat()">立即开启在线客服</button>
+            <div class="chat-messages" id="chatMessages">
+              <div class="msg-row admin">
+                <div class="msg-bubble">您好！欢迎来到熊二AI店铺～咨询账号充值、Muse账号注册或发送付款截图，请直接在下方发消息或点 📷 发图！</div>
+              </div>
+            </div>
+            <div class="chat-input-bar">
+              <input type="file" id="chatFileInput" accept="image/*" style="display:none;" />
+              <button type="button" class="chat-img-btn" id="chatImgBtn" title="发送照片/截图">📷</button>
+              <input type="text" id="chatTextInput" placeholder="输入消息咨询客服..." />
+              <button type="button" class="chat-send-btn" id="chatSendBtn">发送</button>
+            </div>
           </div>
         </section>
 
       </div>
     </div>
 
-    <!-- 底部左右切换按钮与指示点 -->
     <div class="bottom-controls">
       <button class="arrow-btn" id="prevBtn" onclick="stepSlide(-1)" disabled>← 上一栏</button>
       <div class="dots" id="dotsWrap">
@@ -616,7 +682,6 @@
       btn.addEventListener("click", () => goToSlide(Number(btn.dataset.index)));
     });
 
-    // 支持手机/触屏左右滑动切换栏目，同时不影响栏内上下滚动
     let startX = 0;
     let startY = 0;
     viewport.addEventListener("touchstart", (e) => {
@@ -633,18 +698,15 @@
       }
     }, { passive: true });
 
-    // 支持键盘左右方向键切换
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") stepSlide(1);
       if (e.key === "ArrowLeft") stepSlide(-1);
     });
 
-    // 动态生成丰富的国潮特效：金色流光、绯红花瓣、升空孔明灯
     (function initChinaFX() {
       const layer = document.getElementById("fxLayer");
       if (!layer) return;
 
-      // 18 个发光金粉
       for (let i = 0; i < 18; i++) {
         const el = document.createElement("span");
         el.className = "fx-spark";
@@ -657,7 +719,6 @@
         layer.appendChild(el);
       }
 
-      // 12 片旋转飘落的绯红花瓣
       for (let i = 0; i < 12; i++) {
         const el = document.createElement("span");
         el.className = "fx-petal";
@@ -667,7 +728,6 @@
         layer.appendChild(el);
       }
 
-      // 7 盏缓缓升空的金色孔明灯（集中在左右两侧视野，不挡文字）
       const lanternPos = [4, 11, 18, 82, 88, 94, 50];
       lanternPos.forEach((leftPct, idx) => {
         const el = document.createElement("span");
@@ -680,38 +740,153 @@
     })();
   </script>
 
-  <!--Start of Tawk.to Script (按需懒加载，打开网页绝不闪烁)-->
-  <script type="text/javascript">
-    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-    var tawkLoaded = false;
+  <script>
+    const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
 
-    Tawk_API.onLoad = function () {
-      Tawk_API.maximize();
-    };
-    Tawk_API.onChatMinimized = function () {
-      Tawk_API.hideWidget();
-    };
+    let sessionId = localStorage.getItem("xionger_chat_sid");
+    if (!sessionId) {
+      sessionId = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      localStorage.setItem("xionger_chat_sid", sessionId);
+    }
 
-    function openLiveChat() {
-      if (!tawkLoaded) {
-        tawkLoaded = true;
-        var btn = document.querySelector(".btn-gold");
-        if (btn) btn.textContent = "正在连接客服...";
-        var s1 = document.createElement("script");
-        s1.async = true;
-        s1.src = 'https://embed.tawk.to/6b18ebac42a8cb440231c125/1k9clh6u2';
-        s1.charset = 'UTF-8';
-        s1.setAttribute('crossorigin', '*');
-        s1.onload = function () {
-          if (btn) btn.textContent = "立即开启在线客服";
-        };
-        document.body.appendChild(s1);
-      } else if (window.Tawk_API && typeof window.Tawk_API.maximize === "function") {
-        window.Tawk_API.showWidget();
-        window.Tawk_API.maximize();
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatTextInput = document.getElementById("chatTextInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
+    const chatImgBtn = document.getElementById("chatImgBtn");
+    const chatFileInput = document.getElementById("chatFileInput");
+    const chatStatus = document.getElementById("chatStatus");
+
+    let renderedIds = new Set();
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toTimeString().slice(0, 5);
+    }
+
+    function appendMessage(msg) {
+      if (renderedIds.has(msg.id)) return;
+      renderedIds.add(msg.id);
+
+      const row = document.createElement("div");
+      row.className = "msg-row " + (msg.sender === "admin" ? "admin" : "user");
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      if (msg.image_url) {
+        const img = document.createElement("img");
+        img.src = msg.image_url;
+        img.alt = "聊天图片";
+        img.onclick = () => window.open(msg.image_url, "_blank");
+        bubble.appendChild(img);
+      }
+      if (msg.content) {
+        const txt = document.createElement("div");
+        txt.textContent = msg.content;
+        bubble.appendChild(txt);
+      }
+
+      const tm = document.createElement("div");
+      tm.className = "msg-time";
+      tm.textContent = (msg.sender === "admin" ? "客服 · " : "我 · ") + formatTime(msg.created_at);
+
+      row.appendChild(bubble);
+      row.appendChild(tm);
+      chatMessagesEl.appendChild(row);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    async function fetchMessages() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(sessionId)}&order=created_at.asc`,
+          {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`
+            }
+          }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        data.forEach(appendMessage);
+        chatStatus.textContent = "● 在线免代理直连";
+      } catch (e) {
+        chatStatus.textContent = "● 连接重连中...";
       }
     }
+
+    async function sendMessage(content, imageUrl = null) {
+      chatSendBtn.disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            session_id: sessionId,
+            sender: "user",
+            content: content || "",
+            image_url: imageUrl
+          })
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (rows && rows[0]) appendMessage(rows[0]);
+        }
+      } finally {
+        chatSendBtn.disabled = false;
+      }
+    }
+
+    chatSendBtn.addEventListener("click", () => {
+      const text = chatTextInput.value.trim();
+      if (!text) return;
+      chatTextInput.value = "";
+      sendMessage(text);
+    });
+
+    chatTextInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") chatSendBtn.click();
+    });
+
+    chatImgBtn.addEventListener("click", () => chatFileInput.click());
+    chatFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      chatSendBtn.disabled = true;
+      chatStatus.textContent = "● 正在上传图片...";
+      try {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const filePath = `${sessionId}/${Date.now()}.${ext}`;
+        const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": file.type || "image/jpeg"
+          },
+          body: file
+        });
+        if (uploadRes.ok) {
+          const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
+          await sendMessage("", publicUrl);
+        } else {
+          alert("图片上传失败，请稍后重试。");
+        }
+      } finally {
+        chatFileInput.value = "";
+        chatSendBtn.disabled = false;
+        chatStatus.textContent = "● 在线免代理直连";
+      }
+    });
+
+    fetchMessages();
+    setInterval(fetchMessages, 2500);
   </script>
-  <!--End of Tawk.to Script-->
 </body>
 </html>
