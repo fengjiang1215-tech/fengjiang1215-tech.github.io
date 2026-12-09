@@ -422,12 +422,20 @@
       border: 1.5px solid var(--gold);
       display: grid;
       place-items: center;
+      overflow: hidden;
+    }
+    .prod-icon.cover {
+      background: #050505;
+      padding: 0;
     }
     .prod-icon img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+    }
+    .prod-icon.cover img {
+      object-fit: cover;
     }
     .prod-meta { flex: 1; min-width: 0; }
     .prod-name {
@@ -577,6 +585,17 @@
       padding: 12px 14px;
       margin-bottom: 16px;
       line-height: 1.75;
+    }
+    .detail-info-list.red-box {
+      border: 2px solid #ef4444;
+      background: rgba(185, 28, 28, 0.22);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
+      color: #fff6e0;
+    }
+    .detail-info-list a {
+      color: #9bf6c3;
+      text-decoration: underline;
+      word-break: break-all;
     }
     .form-item { margin-bottom: 14px; }
     .form-item label {
@@ -985,12 +1004,18 @@
 
           <div class="zone-nav">
             <button type="button" class="zone-btn active" onclick="scrollToZone('zone-muse', this)">⚡ Muse 专区</button>
+            <button type="button" class="zone-btn" onclick="scrollToZone('zone-gemini', this)">💎 Gemini 专区</button>
             <button type="button" class="zone-btn" onclick="scrollToZone('zone-more', this)">✨ 更多专区（敬请期待）</button>
           </div>
 
           <div class="zone-block" id="zone-muse">
             <div class="zone-title serif">⚡ Muse 专区</div>
             <div class="product-grid" id="productsSlot"></div>
+          </div>
+
+          <div class="zone-block" id="zone-gemini">
+            <div class="zone-title serif">💎 Gemini 专区</div>
+            <div class="product-grid" id="geminiProductsSlot"></div>
           </div>
 
           <div class="zone-block" id="zone-more">
@@ -1014,13 +1039,13 @@
           </div>
 
           <div class="query-bar">
-            <input type="text" id="orderQueryInput" placeholder="请输入下单时填写的联系方式（QQ / 手机号）" />
+            <input type="text" id="orderQueryInput" placeholder="请输入下单时填写的联系方式或查询密码" />
             <button type="button" onclick="queryOrders()">查询订单</button>
           </div>
           <div class="order-list" id="orderQueryResult">
             <div class="empty-slot" style="min-height:200px;">
-              <div class="slot-title serif">📜 输入联系方式查询订单</div>
-              <div class="slot-desc">支持跨设备查询！无论使用哪台手机或电脑，只要输入下单时预留的联系方式即可查到全部订单</div>
+              <div class="slot-title serif">📜 输入联系方式或查询密码查单</div>
+              <div class="slot-desc">支持跨设备查询！无论使用哪台手机或电脑，输入下单时预留的联系方式/查询密码即可查到全部订单</div>
             </div>
           </div>
         </section>
@@ -1092,8 +1117,8 @@
 
       <div id="pmFormView">
         <div class="detail-hero">
-          <div class="prod-icon" style="width:60px;height:60px;">
-            <img id="pmImg" src="./images/muse-icon.png" alt="muse 10亿token" />
+          <div class="prod-icon" id="pmIconWrap" style="width:60px;height:60px;">
+            <img id="pmImg" src="./images/muse-icon.png" alt="商品图标" />
           </div>
           <div>
             <div style="font-size:18px;font-weight:800;color:var(--gold-bright);" id="pmName">muse 10亿token</div>
@@ -1108,11 +1133,11 @@
 
         <form id="productOrderForm">
           <div class="form-item" id="inviteCodeField">
-            <label>邀请码 *</label>
+            <label id="inviteCodeLabel">邀请码 *</label>
             <input type="text" id="orderInviteCode" required placeholder="请输入您的 Muse 邀请码" />
           </div>
           <div class="form-item">
-            <label>联系方式（也是查询订单的凭证）*</label>
+            <label id="contactLabel">联系方式（也是查询订单的凭证）*</label>
             <input type="text" id="orderContact" required placeholder="请输入您的 QQ号 / 手机号" />
           </div>
           <div class="form-item">
@@ -1143,7 +1168,7 @@
         <div style="font-size:13px;color:#fff6e0;background:rgba(184,29,24,0.62);border:1.5px solid #ffe184;border-radius:12px;padding:12px;margin-bottom:14px;line-height:1.65;">
           <strong>📌 必做步骤（否则无法发货）：</strong><br />
           请立即点击下方按钮前往客服聊天，点击 <strong>📷</strong> 发送您的<strong>付款截图</strong>，客服核对后极速为您发货！<br />
-          <span style="font-size:12px;color:#ffd97d;">（换手机/电脑随时可在「订单查询栏」输入预留联系方式查进度）</span>
+          <span style="font-size:12px;color:#ffd97d;">（换手机/电脑随时可在「订单查询栏」输入预留联系方式/查询密码查进度）</span>
         </div>
         <button type="button" class="submit-order-btn" onclick="goToSupportWithOrder()" style="margin-bottom:10px;">💬 立即发付款截图给客服（必做）</button>
         <button type="button" class="submit-order-btn" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="goToOrderQuery()">去订单查询栏查看进度</button>
@@ -1526,12 +1551,19 @@
     const PRODUCTS = [
       {
         id: "muse-1b",
+        zone: "muse",
         name: "muse 10亿token",
         sub: "填写邀请码 · 极速到账",
         price: "¥0.60",
-        stock: 99,
+        stock: 4,
         icon: "./images/muse-icon.png",
+        iconCover: false,
         needInviteCode: true,
+        inviteLabel: "邀请码 *",
+        invitePlaceholder: "请输入您的 Muse 邀请码",
+        contactLabel: "联系方式（也是查询订单的凭证）*",
+        contactPlaceholder: "请输入您的 QQ号 / 手机号",
+        redDescBox: false,
         descHtml: `
           <strong>📌 商品详细信息：</strong><br />
           • 业务内容：Muse 专属 10 亿 Token 额度充值/代办<br />
@@ -1546,12 +1578,19 @@
       },
       {
         id: "muse-account-1b",
+        zone: "muse",
         name: "Muse 10亿成品号",
         sub: "ic邮箱注册 · 账号+密码+2FA",
         price: "¥1.69",
-        stock: 99,
+        stock: 4,
         icon: "./images/muse-icon.png",
+        iconCover: false,
         needInviteCode: false,
+        inviteLabel: "邀请码 *",
+        invitePlaceholder: "",
+        contactLabel: "联系方式（也是查询订单的凭证）*",
+        contactPlaceholder: "请输入您的 QQ号 / 手机号",
+        redDescBox: false,
         descHtml: `
           <strong>📌 商品详细信息：</strong><br />
           账号➕密码➕2fa<br />
@@ -1564,6 +1603,40 @@
           alipay: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/pay-alipay-169.jpg",
           wechat: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/pay-wechat-169.jpg"
         }
+      },
+      {
+        id: "gemini-pro-3m",
+        zone: "gemini",
+        name: "Gemini pro 3个月自助代订",
+        sub: "cdk直发，掉订无质保",
+        price: "¥12.90",
+        stock: 4,
+        icon: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/gemini-pro-3m.jpg",
+        iconCover: true,
+        needInviteCode: true,
+        inviteLabel: "接收订单的邮箱 *",
+        invitePlaceholder: "请输入接收订单/CDKey的邮箱",
+        contactLabel: "订单查询密码（用于订单查询栏查单）*",
+        contactPlaceholder: "请设置/输入您的订单查询密码",
+        redDescBox: true,
+        descHtml: `
+          <strong style="font-size:14px;color:#ffde7a;">详细信息</strong><br />
+          <strong>📦 商品说明与售后</strong><br /><br />
+          <strong style="color:#fca5a5;">注意：现在风控严，订阅随时可能掉，用多久随缘，不质保订阅，介意的不要下单！</strong><br /><br />
+          <strong style="color:#fca5a5;">订阅成功后切记不要关闭付款资料，关闭付款资料后订阅会秒掉！！！</strong><br /><br />
+          最近平台都在接批量单，会有下单后排队的现象，通常半个小时到1个小时<br /><br />
+          一般出现的失败的问题，自己整理好之后可以重新提交。<br /><br />
+          <strong style="color:#fca5a5;">自身有订阅的，不要买！不要买！不要买！</strong><br /><br />
+          <strong>商品内容：</strong>下单后自动发cdkey，给你自己的Gemini账号 订阅 Google AI Pro 会员，非家庭组，是个人账号单独订阅。<br /><br />
+          <strong>售后政策：</strong>订阅成功即服务完成。本平台只提供认证服务，对于后续谷歌官方相关活动情况的变动和调整不做任何保证与担保。购买成功请尽快使用，谷歌活动随时可能变动，后续不担保！<br /><br />
+          <strong>发货格式：</strong>下单自动发 cdkey，自助操作订阅。<br /><br />
+          <strong>❗ 反重力（Antigravity）可用性自查：</strong>下单前请确认您的账号能正常登录反重力。⭐若无法使用，请打开 <a href="https://policies.google.com/country-association-form" target="_blank">https://policies.google.com/country-association-form</a> 将地区更改为可用地区，国区不可用⭐
+        `,
+        descImg: "",
+        payQr: {
+          alipay: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/pay-alipay-1290.jpg",
+          wechat: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/pay-wechat-1290.jpg"
+        }
       }
     ];
 
@@ -1572,21 +1645,19 @@
     let pendingOrder = null;
     let lastCreatedOrder = null;
 
-    function renderProducts() {
-      const slot = document.getElementById("productsSlot");
-      if (!slot) return;
-      slot.innerHTML = PRODUCTS.map(p => {
+    function buildProductCardsHtml(list) {
+      return list.map(p => {
         const soldOut = Number(p.stock) <= 0;
         return `
           <article class="prod-card ${soldOut ? 'sold-out' : ''}" onclick="${soldOut ? "alert('该商品当前已售罄，请联系客服补货～')" : `openProductModal('${p.id}')`}">
-            <div class="prod-icon">
+            <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
               <img src="${p.icon}" alt="${p.name}" />
             </div>
             <div class="prod-meta">
               <div class="prod-name">${p.name}</div>
               <div class="prod-sub">${p.sub}</div>
               <div>
-                <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${p.stock} 件`}</span>
+                <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${p.stock} 单`}</span>
               </div>
               <div class="prod-bottom">
                 <span class="prod-price">${p.price}</span>
@@ -1596,6 +1667,17 @@
           </article>
         `;
       }).join("");
+    }
+
+    function renderProducts() {
+      const museSlot = document.getElementById("productsSlot");
+      if (museSlot) {
+        museSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "muse"));
+      }
+      const geminiSlot = document.getElementById("geminiProductsSlot");
+      if (geminiSlot) {
+        geminiSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "gemini"));
+      }
     }
     renderProducts();
 
@@ -1607,11 +1689,16 @@
       }
       activeProduct = p;
       document.getElementById("pmTitle").textContent = p.name;
+      const iconWrap = document.getElementById("pmIconWrap");
+      iconWrap.classList.toggle("cover", Boolean(p.iconCover));
       document.getElementById("pmImg").src = p.icon;
       document.getElementById("pmImg").alt = p.name;
       document.getElementById("pmName").textContent = p.name;
       document.getElementById("pmPrice").textContent = p.price;
-      document.getElementById("pmDesc").innerHTML = p.descHtml;
+
+      const pmDesc = document.getElementById("pmDesc");
+      pmDesc.classList.toggle("red-box", Boolean(p.redDescBox));
+      pmDesc.innerHTML = p.descHtml;
 
       const descImgWrap = document.getElementById("pmDescImgWrap");
       const descImg = document.getElementById("pmDescImg");
@@ -1624,15 +1711,21 @@
       }
 
       const inviteField = document.getElementById("inviteCodeField");
+      const inviteLabel = document.getElementById("inviteCodeLabel");
       const inviteInput = document.getElementById("orderInviteCode");
       if (p.needInviteCode) {
         inviteField.style.display = "block";
+        inviteLabel.textContent = p.inviteLabel || "邀请码 *";
+        inviteInput.placeholder = p.invitePlaceholder || "请输入";
         inviteInput.required = true;
       } else {
         inviteField.style.display = "none";
         inviteInput.required = false;
         inviteInput.value = "";
       }
+
+      document.getElementById("contactLabel").textContent = p.contactLabel || "联系方式（也是查询订单的凭证）*";
+      document.getElementById("orderContact").placeholder = p.contactPlaceholder || "请输入您的 QQ号 / 手机号";
 
       document.getElementById("submitOrderBtn").textContent = `下一步：扫码付款（${p.price}）`;
       document.getElementById("pmFormView").style.display = "block";
@@ -1730,11 +1823,13 @@
         fetchMessages();
       }
 
+      const field1Name = activeProduct.id === "gemini-pro-3m" ? "接收邮箱" : "邀请码";
+      const field2Name = activeProduct.id === "gemini-pro-3m" ? "查询密码" : "联系方式";
       document.getElementById("pmOrderSummary").innerHTML =
         `订单号：<strong>${lastCreatedOrder.order_no}</strong><br />` +
         `商品：${lastCreatedOrder.product_name}（${lastCreatedOrder.price}）<br />` +
-        `邀请码：${lastCreatedOrder.invite_code}<br />` +
-        `联系方式：${lastCreatedOrder.contact}<br />` +
+        `${field1Name}：${lastCreatedOrder.invite_code}<br />` +
+        `${field2Name}：${lastCreatedOrder.contact}<br />` +
         `付款方式：${lastCreatedOrder.pay_method}<br />` +
         `当前状态：<strong style="color:#9bf6c3;">${lastCreatedOrder.status}</strong>`;
 
@@ -1755,7 +1850,7 @@
       closeProductModal();
       goToSlide(2);
       if (lastCreatedOrder) {
-        chatTextInput.value = `【已付款待发货】订单号：${lastCreatedOrder.order_no}，商品：${lastCreatedOrder.product_name}（${lastCreatedOrder.price}），邀请码：${lastCreatedOrder.invite_code}，联系方式：${lastCreatedOrder.contact}，付款方式：${lastCreatedOrder.pay_method}（马上发付款截图）`;
+        chatTextInput.value = `【已付款待发货】订单号：${lastCreatedOrder.order_no}，商品：${lastCreatedOrder.product_name}（${lastCreatedOrder.price}），信息：${lastCreatedOrder.invite_code}，凭证：${lastCreatedOrder.contact}，付款方式：${lastCreatedOrder.pay_method}（马上发付款截图）`;
         chatTextInput.focus();
       }
     }
@@ -1764,7 +1859,7 @@
       const contact = document.getElementById("orderQueryInput").value.trim();
       const box = document.getElementById("orderQueryResult");
       if (!contact) {
-        alert("请输入下单时填写的联系方式！");
+        alert("请输入下单时填写的联系方式或查询密码！");
         return;
       }
       box.innerHTML = `<div style="text-align:center;padding:24px;color:#ffe184;">正在查询订单...</div>`;
@@ -1784,7 +1879,7 @@
       localOrders.forEach(o => { if (!seen.has(o.order_no)) results.push(o); });
 
       if (!results.length) {
-        box.innerHTML = `<div class="empty-slot" style="min-height:180px;"><div class="slot-title serif">未查到相关订单</div><div class="slot-desc">请核对联系方式「${contact}」是否与下单时一致</div></div>`;
+        box.innerHTML = `<div class="empty-slot" style="min-height:180px;"><div class="slot-title serif">未查到相关订单</div><div class="slot-desc">请核对「${contact}」是否与下单时一致</div></div>`;
         return;
       }
 
@@ -1803,8 +1898,8 @@
             <span class="order-status">${o.status || '待确认付款'}</span>
           </div>
           <div>商品：${o.product_name}（${o.price || ''}）</div>
-          <div>邀请码：${o.invite_code}</div>
-          <div>付款方式：${o.pay_method} · 联系方式：${o.contact}</div>
+          <div>邀请码 / 邮箱：${o.invite_code}</div>
+          <div>付款方式：${o.pay_method} · 联系方式 / 查询密码：${o.contact}</div>
           <div style="font-size:11px;color:rgba(255,240,204,0.6);margin-top:4px;">下单时间：${new Date(o.created_at).toLocaleString()}</div>
           ${delivHtml}
         </div>
