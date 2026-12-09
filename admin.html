@@ -31,7 +31,8 @@
       width: min(360px, 90vw);
       text-align: center;
     }
-    .login-card h2 { color: #ffe184; margin-bottom: 16px; font-size: 20px; }
+    .login-card h2 { color: #ffe184; margin-bottom: 8px; font-size: 20px; }
+    .login-card p { font-size: 12px; color: rgba(255, 240, 204, 0.72); margin-bottom: 16px; }
     .login-card input {
       width: 100%;
       padding: 11px 14px;
@@ -67,6 +68,15 @@
     }
     header h1 { font-size: 16px; color: #ffe184; white-space: nowrap; }
     .header-right { display: flex; align-items: center; gap: 8px; }
+    .staff-tag {
+      font-size: 12px;
+      color: #9bf6c3;
+      background: rgba(21, 143, 126, 0.25);
+      border: 1px solid rgba(155, 246, 195, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
     .sound-btn {
       background: rgba(245, 193, 86, 0.16);
       color: #ffe184;
@@ -189,11 +199,17 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
     .msg { max-width: 82%; display: flex; flex-direction: column; }
     .msg.admin { align-self: flex-end; align-items: flex-end; }
     .msg.user { align-self: flex-start; align-items: flex-start; }
+    .sender-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd97d;
+      margin-bottom: 4px;
+    }
     .bubble {
       padding: 10px 14px;
       border-radius: 14px;
@@ -254,22 +270,25 @@
       }
       .main.mobile-chat-open .chat-area { transform: translateX(0); }
       .back-btn { display: inline-flex; align-items: center; }
+      .staff-tag { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="login-mask" id="loginMask">
     <div class="login-card">
-      <h2>🐻 客服工作台登录</h2>
-      <input type="text" id="staffNameInput" placeholder="你的客服昵称（如：熊二 / 客服A）" />
+      <h2>🐻 多客服平台登录</h2>
+      <p>请输入你的 QQ 账号与客服登录密码进入工作台</p>
+      <input type="text" id="qqInput" placeholder="请输入你的 QQ 账号（必填）" />
       <input type="password" id="pwdInput" placeholder="请输入客服登录密码" />
-      <button onclick="doLogin()">进入多客服后台</button>
+      <button onclick="doLogin()">登录 / 注册进入</button>
     </div>
   </div>
 
   <header>
     <h1>🐻 多客服工作台</h1>
     <div class="header-right">
+      <span class="staff-tag" id="staffTag"></span>
       <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
     </div>
   </header>
@@ -282,7 +301,7 @@
           <button class="back-btn" onclick="closeMobileChat()">← 返回</button>
           <span class="chat-title-text" id="activeTitle">请选择一个会话</span>
         </div>
-        <button class="del-btn" id="deleteSessionBtn" style="display:none;" onclick="deleteActiveSession()">🗑️ 完结删除</button>
+        <button class="del-btn" id="deleteSessionBtn" style="display:none;" onclick="archiveActiveSession()">✅ 完结移出</button>
       </div>
       <div class="chat-list" id="chatList"></div>
       <div class="reply-bar">
@@ -300,8 +319,8 @@
     const ADMIN_PWD = "fjfeng20051215";
     const INTERNAL_SID = "staff_internal_group";
 
-    let staffName = localStorage.getItem("xionger_staff_name") || "客服";
-    document.getElementById("staffNameInput").value = staffName;
+    let staffQQ = localStorage.getItem("xionger_staff_qq") || "";
+    document.getElementById("qqInput").value = staffQQ;
 
     let allMsgs = [];
     let activeSid = null;
@@ -309,6 +328,7 @@
     let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
+    let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
 
     function playDingDong() {
       if (!soundEnabled) return;
@@ -339,21 +359,28 @@
     function saveReadMap() {
       localStorage.setItem("xionger_admin_read_map", JSON.stringify(readMap));
     }
+    function saveArchivedMap() {
+      localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
+    }
 
     function doLogin() {
-      if (document.getElementById("pwdInput").value === ADMIN_PWD) {
-        const n = document.getElementById("staffNameInput").value.trim();
-        if (n) {
-          staffName = n;
-          localStorage.setItem("xionger_staff_name", staffName);
-        }
-        document.getElementById("loginMask").style.display = "none";
-        playDingDong();
-        loadAll();
-        setInterval(loadAll, 2500);
-      } else {
-        alert("密码错误！");
+      const qq = document.getElementById("qqInput").value.trim();
+      const pwd = document.getElementById("pwdInput").value;
+      if (!qq) {
+        alert("请先输入你的 QQ 账号！");
+        return;
       }
+      if (pwd !== ADMIN_PWD) {
+        alert("登录密码错误！");
+        return;
+      }
+      staffQQ = qq;
+      localStorage.setItem("xionger_staff_qq", staffQQ);
+      document.getElementById("staffTag").textContent = `客服 QQ: ${staffQQ}`;
+      document.getElementById("loginMask").style.display = "none";
+      playDingDong();
+      loadAll();
+      setInterval(loadAll, 2500);
     }
     document.getElementById("pwdInput").addEventListener("keydown", e => {
       if (e.key === "Enter") doLogin();
@@ -373,9 +400,10 @@
         if (!res.ok) return;
         allMsgs = await res.json();
 
+        const myInternalSender = `QQ:${staffQQ}`;
         let newestId = maxKnownMsgId;
         allMsgs.forEach(m => {
-          const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== staffName);
+          const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
           if (isIncoming && m.id > newestId) newestId = m.id;
         });
 
@@ -401,18 +429,25 @@
     function renderSessions() {
       const latestMap = new Map();
       const unreadMap = new Map();
+      const myInternalSender = `QQ:${staffQQ}`;
 
       allMsgs.forEach(m => {
         latestMap.set(m.session_id, m);
         const lastReadId = readMap[m.session_id] || 0;
-        const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== staffName);
+        const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
         if (isIncoming && m.id > lastReadId && m.session_id !== activeSid) {
           unreadMap.set(m.session_id, (unreadMap.get(m.session_id) || 0) + 1);
         }
       });
 
       let totalUnread = 0;
-      unreadMap.forEach(v => totalUnread += v);
+      unreadMap.forEach((v, sid) => {
+        const latest = latestMap.get(sid);
+        const archId = archivedMap[sid] || 0;
+        if (sid === INTERNAL_SID || (latest && latest.id > archId)) {
+          totalUnread += v;
+        }
+      });
       document.title = totalUnread > 0 ? `【${totalUnread}条未读】多客服工作台` : "熊二AI店铺 · 多客服工作台";
 
       const internalLast = latestMap.get(INTERNAL_SID);
@@ -421,14 +456,18 @@
         <div class="session-item internal-group ${activeSid === INTERNAL_SID ? 'active' : ''}" onclick="selectSession('${INTERNAL_SID}')">
           <div class="session-meta">
             <div class="session-id">🛡️ 客服内部群聊</div>
-            <div class="session-preview">${internalLast ? (internalLast.image_url ? '[图片] ' : '') + (internalLast.content || '') : '点击进入客服内部沟通频道'}</div>
+            <div class="session-preview">${internalLast ? `${internalLast.sender}: ${internalLast.image_url ? '[图片] ' : ''}${internalLast.content || ''}` : '点击进入客服内部沟通频道'}</div>
           </div>
           ${internalUnread > 0 ? `<span class="unread-badge">${internalUnread}</span>` : ''}
         </div>
       `;
 
       const customerSessions = Array.from(latestMap.values())
-        .filter(s => s.session_id !== INTERNAL_SID)
+        .filter(s => {
+          if (s.session_id === INTERNAL_SID || s.session_id === "sys_check") return false;
+          const archId = archivedMap[s.session_id] || 0;
+          return s.id > archId;
+        })
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
       const customersHtml = customerSessions.length
@@ -444,7 +483,7 @@
               </div>
             `;
           }).join("")
-        : `<div style="padding:24px;font-size:13px;color:#999;text-align:center;">暂无客户消息</div>`;
+        : `<div style="padding:24px;font-size:13px;color:#999;text-align:center;">暂无待处理客户消息</div>`;
 
       document.getElementById("sessionList").innerHTML = internalHtml + customersHtml;
     }
@@ -470,6 +509,7 @@
       const list = allMsgs.filter(m => m.session_id === activeSid);
       const box = document.getElementById("chatList");
       const isInternal = activeSid === INTERNAL_SID;
+      const myInternalSender = `QQ:${staffQQ}`;
 
       if (!list.length) {
         box.innerHTML = `<div style="text-align:center;color:rgba(255,240,204,0.5);padding:40px 0;font-size:13px;">暂无消息，发一条开始聊天吧</div>`;
@@ -477,42 +517,40 @@
       }
 
       box.innerHTML = list.map(m => {
-        const isMine = isInternal ? (m.sender === staffName) : (m.sender === "admin");
-        const senderLabel = isInternal ? m.sender : (m.sender === "admin" ? "客服" : "客户");
+        const isMine = isInternal ? (m.sender === myInternalSender) : (m.sender === "admin");
+        const senderLabel = isInternal ? `客服 ${m.sender}` : (m.sender === "admin" ? "客服" : "客户");
         return `
           <div class="msg ${isMine ? 'admin' : 'user'}">
+            ${isInternal ? `<div class="sender-name">${senderLabel}</div>` : ''}
             <div class="bubble">
               ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" />` : ''}
               ${m.content ? `<div>${m.content}</div>` : ''}
             </div>
-            <div class="time">${senderLabel} · ${new Date(m.created_at).toTimeString().slice(0,5)}</div>
+            <div class="time">${isInternal ? '' : senderLabel + ' · '}${new Date(m.created_at).toTimeString().slice(0,5)}</div>
           </div>
         `;
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    async function deleteActiveSession() {
+    function archiveActiveSession() {
       if (!activeSid || activeSid === INTERNAL_SID) return;
-      if (!confirm(`确定要完结并彻底删除「访客 ${activeSid.slice(-6)}」的全部聊天记录吗？`)) return;
+      if (!confirm(`确定将「访客 ${activeSid.slice(-6)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
 
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(activeSid)}`, {
-        method: "DELETE",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      });
-      if (res.ok) {
-        delete readMap[activeSid];
+      const lastMsg = [...allMsgs].reverse().find(m => m.session_id === activeSid);
+      if (lastMsg) {
+        archivedMap[activeSid] = lastMsg.id;
+        readMap[activeSid] = lastMsg.id;
+        saveArchivedMap();
         saveReadMap();
-        closeMobileChat();
-        await loadAll();
-      } else {
-        alert("删除失败，请稍后重试。");
       }
+      closeMobileChat();
+      renderSessions();
     }
 
     async function postReply(content, imageUrl = null) {
       if (!activeSid) return alert("请先选择一个会话");
-      const senderVal = activeSid === INTERNAL_SID ? staffName : "admin";
+      const senderVal = activeSid === INTERNAL_SID ? `QQ:${staffQQ}` : "admin";
       await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
