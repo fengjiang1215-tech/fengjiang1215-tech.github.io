@@ -670,17 +670,20 @@
           </div>
 
           <div class="chat-box" id="supportSlot">
-            <div class="chat-gate" id="chatGate">
-              <h3 class="serif">🔐 锁定专属聊天身份</h3>
-              <p>输入您的 <strong>QQ号 / 手机号 / 专属昵称</strong>，下次打开或换手机输入同一个号码，即可永久找回全部历史聊天记录！</p>
+            <div class="chat-gate" id="chatGate" style="display:none;">
+              <h3 class="serif">🔄 换机同步聊天记录</h3>
+              <p>如果您换了新手机或新浏览器，输入之前用过的 <strong>QQ号 / 手机号 / 专属昵称</strong> 即可同步历史聊天记录。</p>
               <input type="text" id="guestIdInput" placeholder="请输入 QQ号 / 手机号 / 昵称" />
-              <button type="button" id="enterChatBtn">进入专属客服聊天</button>
+              <div style="display:flex;gap:10px;">
+                <button type="button" id="cancelGateBtn" style="background:rgba(255,255,255,0.16);color:#fff;">取消</button>
+                <button type="button" id="enterChatBtn">确认同步</button>
+              </div>
             </div>
             <div class="chat-header">
               <span>🐻 熊二AI店铺 · <span id="guestLabel">专属在线客服</span></span>
               <div>
                 <span class="chat-status" id="chatStatus">● 在线免代理直连</span>
-                <button type="button" class="switch-id-btn" id="switchIdBtn">切换账号</button>
+                <button type="button" class="switch-id-btn" id="switchIdBtn">换机同步</button>
               </div>
             </div>
             <div class="chat-messages" id="chatMessages">
@@ -808,13 +811,37 @@
       const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
       return m ? decodeURIComponent(m[2]) : "";
     }
+    function idbGet(key) {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open("xionger_store", 1);
+          req.onupgradeneeded = () => req.result.createObjectStore("kv");
+          req.onsuccess = () => {
+            const tx = req.result.transaction("kv", "readonly");
+            const g = tx.objectStore("kv").get(key);
+            g.onsuccess = () => resolve(g.result || "");
+            g.onerror = () => resolve("");
+          };
+          req.onerror = () => resolve("");
+        } catch { resolve(""); }
+      });
+    }
+    function idbSet(key, val) {
+      try {
+        const req = indexedDB.open("xionger_store", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onsuccess = () => {
+          const tx = req.result.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(val, key);
+        };
+      } catch {}
+    }
 
-    let guestKey = localStorage.getItem("xionger_guest_key") || getCookie("xionger_guest_key") || "";
-    let sessionId = guestKey ? `user_${guestKey}` : "";
-
+    let sessionId = "";
     const chatGate = document.getElementById("chatGate");
     const guestIdInput = document.getElementById("guestIdInput");
     const enterChatBtn = document.getElementById("enterChatBtn");
+    const cancelGateBtn = document.getElementById("cancelGateBtn");
     const guestLabel = document.getElementById("guestLabel");
     const switchIdBtn = document.getElementById("switchIdBtn");
     const chatMessagesEl = document.getElementById("chatMessages");
@@ -826,38 +853,51 @@
 
     let renderedIds = new Set();
 
-    function activateGuest(key) {
-      guestKey = key.trim();
-      sessionId = `user_${guestKey}`;
-      localStorage.setItem("xionger_guest_key", guestKey);
-      setCookie("xionger_guest_key", guestKey);
-      guestLabel.textContent = `客户 ${guestKey}`;
-      chatGate.style.display = "none";
-      renderedIds.clear();
-      chatMessagesEl.innerHTML = `
-        <div class="msg-row admin">
-          <div class="msg-bubble">您好 ${guestKey}！欢迎回到熊二AI店铺～咨询账号充值、Muse账号注册或发送付款截图，请直接在下方发消息或点 📷 发图！</div>
-        </div>
-      `;
+    function persistSession(sid) {
+      sessionId = sid;
+      try { localStorage.setItem("xionger_sid_v2", sid); } catch {}
+      setCookie("xionger_sid_v2", sid);
+      idbSet("xionger_sid_v2", sid);
+      guestLabel.textContent = sid.startsWith("user_") ? `客户 ${sid.slice(5)}` : "专属在线客服";
+    }
+
+    async function initGuestSession() {
+      let saved = "";
+      try { saved = localStorage.getItem("xionger_sid_v2") || ""; } catch {}
+      if (!saved) saved = getCookie("xionger_sid_v2");
+      if (!saved) saved = await idbGet("xionger_sid_v2");
+      if (!saved) {
+        saved = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+      persistSession(saved);
       fetchMessages();
     }
 
     enterChatBtn.addEventListener("click", () => {
       const val = guestIdInput.value.trim();
       if (!val) return alert("请输入您的 QQ号、手机号或专属昵称！");
-      activateGuest(val);
+      persistSession(`user_${val}`);
+      chatGate.style.display = "none";
+      renderedIds.clear();
+      chatMessagesEl.innerHTML = `
+        <div class="msg-row admin">
+          <div class="msg-bubble">已同步身份「${val}」！正在为您加载历史聊天记录...</div>
+        </div>
+      `;
+      fetchMessages();
     });
     guestIdInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") enterChatBtn.click();
     });
+    cancelGateBtn.addEventListener("click", () => {
+      chatGate.style.display = "none";
+    });
     switchIdBtn.addEventListener("click", () => {
-      guestIdInput.value = guestKey;
+      guestIdInput.value = sessionId.startsWith("user_") ? sessionId.slice(5) : "";
       chatGate.style.display = "flex";
     });
 
-    if (guestKey) {
-      activateGuest(guestKey);
-    }
+    initGuestSession();
 
     function formatTime(iso) {
       const d = new Date(iso);
@@ -987,7 +1027,6 @@
       }
     });
 
-    fetchMessages();
     setInterval(fetchMessages, 2500);
   </script>
 </body>
