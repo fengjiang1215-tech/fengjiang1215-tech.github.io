@@ -111,6 +111,12 @@
       padding: 14px 16px;
       font-size: 13px;
       line-height: 1.75;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .admin-order-card:hover {
+      border-color: #ffe184;
+      background: #341515;
     }
     .admin-order-head {
       display: flex;
@@ -122,25 +128,107 @@
       margin-bottom: 8px;
       border-bottom: 1px dashed rgba(245, 193, 86, 0.3);
     }
-    .delivery-box {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .delivery-input {
-      flex: 1;
-      min-width: 220px;
+    .delivery-preview {
+      margin-top: 8px;
       padding: 8px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(245, 193, 86, 0.45);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(245, 193, 86, 0.35);
+      font-size: 12px;
+      color: rgba(255, 240, 204, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 订单详情与发货弹窗 */
+    .order-modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      place-items: center;
+      z-index: 120;
+      padding: 16px;
+    }
+    .order-modal-mask.open { display: grid; }
+    .order-modal-card {
+      background: #2b1111;
+      border: 1.5px solid #f5c156;
+      border-radius: 16px;
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .order-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(245, 193, 86, 0.35);
+    }
+    .order-modal-head h3 {
+      font-size: 16px;
+      color: #ffe184;
+    }
+    .order-modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffe184;
+      border: 1px solid rgba(245, 193, 86, 0.4);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .order-modal-close:hover {
+      background: rgba(245, 193, 86, 0.25);
+    }
+    .order-detail-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(245, 193, 86, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.85;
+      margin-bottom: 14px;
+    }
+    .order-modal-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffe184;
+      margin-bottom: 8px;
+    }
+    .order-modal-textarea {
+      width: 100%;
+      min-height: 135px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 193, 86, 0.55);
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      font-size: 13px;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: vertical;
       outline: none;
+      font-family: inherit;
     }
-    .delivery-input:focus { border-color: #ffe184; }
+    .order-modal-textarea:focus {
+      border-color: #ffe184;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .order-modal-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .ship-btn {
       background: linear-gradient(135deg, #34d399, #059669);
@@ -381,6 +469,25 @@
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
   </div>
 
+  <!-- 订单详情与发货弹窗 -->
+  <div class="order-modal-mask" id="orderModalMask" onclick="if(event.target===this) closeOrderModal()">
+    <div class="order-modal-card">
+      <div class="order-modal-head">
+        <h3 id="orderModalTitle">📦 订单详情与发货</h3>
+        <button class="order-modal-close" onclick="closeOrderModal()" title="关闭">✕</button>
+      </div>
+      <div class="order-detail-box" id="orderModalDetail"></div>
+      <div class="order-modal-field">
+        <label for="orderModalDeliveryInput">发货内容 / 链接 / 卡密（客户查单可见）：</label>
+        <textarea id="orderModalDeliveryInput" class="order-modal-textarea" placeholder="在此输入或粘贴发货链接、卡密或收货说明（支持多行）..."></textarea>
+      </div>
+      <div class="order-modal-actions">
+        <button class="nav-mode-btn" onclick="closeOrderModal()">关闭</button>
+        <button class="ship-btn" id="orderModalSubmitBtn" onclick="submitOrderModalDelivery()">📦 确认发货并发送</button>
+      </div>
+    </div>
+  </div>
+
   <div class="main" id="mainWrap">
     <aside class="sidebar" id="sessionList"></aside>
     <section class="chat-area">
@@ -421,9 +528,19 @@
     let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
     // 已发货订单从后台隐藏列表（仅隐藏后台显示，不影响客户在订单查询栏查到已发货）
     let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
+    let cachedOrders = [];
+    let activeModalOrderNo = null;
 
     function saveHiddenOrders() {
       localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function playDingDong() {
@@ -495,6 +612,7 @@
         });
         if (!res.ok) return;
         const orders = await res.json();
+        cachedOrders = orders;
         const visibleOrders = orders.filter(o => !hiddenOrders.includes(o.order_no));
         const pending = visibleOrders.filter(o => o.status !== "已发货").length;
         document.getElementById("pendingOrderBadge").textContent = pending > 0 ? `(${pending})` : "";
@@ -517,35 +635,76 @@
         panel.innerHTML = toolbarHtml + visibleOrders.map(o => {
           const shipped = o.status === "已发货";
           const timeStr = new Date(o.created_at).toLocaleString();
+          const hasDelivery = Boolean(o.delivery_info && o.delivery_info.trim());
           return `
-            <div class="admin-order-card">
+            <div class="admin-order-card" onclick="openOrderModal('${o.order_no}')">
               <div class="admin-order-head">
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <strong style="color:#ffe184;">订单号：${o.order_no}</strong>
+                  <strong style="color:#ffe184;">订单号：${escapeHtml(o.order_no)}</strong>
                   <span style="font-size:12px;color:#ffd97d;background:rgba(245,193,86,0.16);border:1px solid rgba(245,193,86,0.4);padding:2px 10px;border-radius:999px;">🕒 ${timeStr}</span>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal('${o.order_no}')">${shipped ? '✏️ 详情 / 修改发货' : '📦 详情 / 发货'}</button>
                   ${shipped
-                    ? `<button class="ship-btn done" disabled>✅ 已发货</button>
-                       <button class="del-btn" style="background:rgba(245,193,86,0.18);color:#ffe184;border-color:#f5c156;" onclick="hideShippedOrder('${o.order_no}')">🧹 移出列表</button>`
-                    : `<button class="ship-btn" onclick="markOrderShipped('${o.order_no}')">📦 确认发货</button>`
+                    ? `<button class="del-btn" style="background:rgba(245,193,86,0.18);color:#ffe184;border-color:#f5c156;" onclick="event.stopPropagation(); hideShippedOrder('${o.order_no}')">🧹 移出列表</button>`
+                    : ``
                   }
-                  <button class="del-btn" onclick="deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>
+                  <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>
                 </div>
               </div>
-              <div>商品：<strong>${o.product_name}</strong>（${o.price || ''}） · 付款方式：<strong>${o.pay_method}</strong></div>
-              <div>邀请码：<strong style="color:#9bf6c3;user-select:all;">${o.invite_code}</strong></div>
-              <div>联系方式：<strong style="color:#ffd97d;user-select:all;">${o.contact}</strong></div>
-              <div style="font-size:12px;color:rgba(255,240,204,0.75);margin-top:4px;">状态：<strong>${o.status}</strong></div>
-              <div class="delivery-box">
-                <input type="text" class="delivery-input" id="deliv_${o.order_no}" value="${(o.delivery_info || '').replace(/"/g, '&quot;')}" placeholder="填写发货链接、卡密或收货说明（客户查单可见）..." />
-                <button class="ship-btn" onclick="markOrderShipped('${o.order_no}')">${shipped ? '💾 更新发货内容' : '📦 发货并发送'}</button>
-              </div>
+              <div>商品：<strong>${escapeHtml(o.product_name)}</strong>（${escapeHtml(o.price || '')}） · 付款方式：<strong>${escapeHtml(o.pay_method)}</strong></div>
+              <div>邀请码：<strong style="color:#9bf6c3;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.invite_code)}</strong></div>
+              <div>联系方式：<strong style="color:#ffd97d;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.contact)}</strong></div>
+              <div style="font-size:12px;color:rgba(255,240,204,0.75);margin-top:4px;">状态：<strong>${escapeHtml(o.status)}</strong></div>
+              <div class="delivery-preview">${hasDelivery ? `📄 发货内容：${escapeHtml(o.delivery_info)}` : '💡 点击此订单卡片打开弹窗，查看详情并填写发货内容/链接'}</div>
             </div>
           `;
         }).join("");
       } catch {}
     }
+
+    function openOrderModal(orderNo) {
+      const o = cachedOrders.find(item => item.order_no === orderNo);
+      if (!o) return;
+      activeModalOrderNo = orderNo;
+      const shipped = o.status === "已发货";
+      const timeStr = new Date(o.created_at).toLocaleString();
+
+      document.getElementById("orderModalTitle").textContent = `📦 订单详情 · ${o.order_no}`;
+      document.getElementById("orderModalDetail").innerHTML = `
+        <div><strong>订单号：</strong><span style="color:#ffe184;user-select:all;">${escapeHtml(o.order_no)}</span></div>
+        <div><strong>下单时间：</strong>${timeStr}</div>
+        <div><strong>商品：</strong>${escapeHtml(o.product_name)}（${escapeHtml(o.price || '')}）</div>
+        <div><strong>付款方式：</strong>${escapeHtml(o.pay_method)}</div>
+        <div><strong>邀请码：</strong><strong style="color:#9bf6c3;user-select:all;">${escapeHtml(o.invite_code)}</strong></div>
+        <div><strong>联系方式：</strong><strong style="color:#ffd97d;user-select:all;">${escapeHtml(o.contact)}</strong></div>
+        <div><strong>当前状态：</strong><strong style="color:${shipped ? '#9bf6c3' : '#ffd97d'};">${escapeHtml(o.status)}</strong></div>
+      `;
+
+      const textarea = document.getElementById("orderModalDeliveryInput");
+      textarea.value = o.delivery_info || "";
+      document.getElementById("orderModalSubmitBtn").textContent = shipped ? "💾 更新发货内容" : "📦 确认发货并发送";
+      document.getElementById("orderModalMask").classList.add("open");
+      setTimeout(() => textarea.focus(), 50);
+    }
+
+    function closeOrderModal() {
+      activeModalOrderNo = null;
+      document.getElementById("orderModalMask").classList.remove("open");
+    }
+
+    async function submitOrderModalDelivery() {
+      if (!activeModalOrderNo) return;
+      const deliveryInfo = document.getElementById("orderModalDeliveryInput").value.trim();
+      const ok = await markOrderShipped(activeModalOrderNo, deliveryInfo);
+      if (ok) closeOrderModal();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && activeModalOrderNo) {
+        closeOrderModal();
+      }
+    });
 
     function hideShippedOrder(orderNo) {
       if (!hiddenOrders.includes(orderNo)) {
@@ -570,10 +729,8 @@
       } catch {}
     }
 
-    async function markOrderShipped(orderNo) {
-      const inputEl = document.getElementById(`deliv_${orderNo}`);
-      const deliveryInfo = inputEl ? inputEl.value.trim() : "";
-      if (!confirm(`确认将订单 ${orderNo} 标记为【已发货】并同步发货内容给客户吗？`)) return;
+    async function markOrderShipped(orderNo, deliveryInfo = "") {
+      if (!confirm(`确认将订单 ${orderNo} 标记为【已发货】并同步发货内容给客户吗？`)) return false;
       const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?order_no=eq.${encodeURIComponent(orderNo)}`, {
         method: "PATCH",
         headers: {
@@ -585,8 +742,10 @@
       });
       if (!res.ok) {
         alert("保存发货内容失败，请确认已在 Supabase 执行添加 delivery_info 字段的 SQL。");
+        return false;
       }
       await loadOrders();
+      return true;
     }
 
     async function deleteFakeOrder(orderNo) {
