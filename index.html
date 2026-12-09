@@ -1239,6 +1239,15 @@
     </div>
   </div>
 
+  <!-- 黑名单全屏封禁遮罩 -->
+  <div class="shop-closed-mask" id="bannedMask" style="z-index:99999;background:rgba(12,4,4,0.99);">
+    <div class="shop-closed-card" style="border-color:#f87171;">
+      <div style="font-size:48px;margin-bottom:10px;">🚫</div>
+      <h2 class="serif" style="color:#fca5a5;">访问已被限制</h2>
+      <p>由于违规操作或恶意骚扰，您的访问权限已被系统永久限制。<br />当前无法浏览商品、下单或联系客服。</p>
+    </div>
+  </div>
+
   <script>
     let currentSlide = 0;
     const totalSlides = 3;
@@ -1555,7 +1564,44 @@
       }
     }
 
+    let isUserBanned = localStorage.getItem("xionger_is_banned") === "1";
+    let lastChatSendAt = 0;
+    let chatSendTimestamps = [];
+    let lastImgUploadAt = 0;
+    let lastOrderSubmitAt = 0;
+
+    function enforceBanLock() {
+      isUserBanned = true;
+      try { localStorage.setItem("xionger_is_banned", "1"); } catch {}
+      const mask = document.getElementById("bannedMask");
+      if (mask) mask.classList.add("open");
+      if (typeof chatSendBtn !== "undefined" && chatSendBtn) chatSendBtn.disabled = true;
+      if (typeof chatTextInput !== "undefined" && chatTextInput) chatTextInput.disabled = true;
+    }
+    if (isUserBanned) {
+      enforceBanLock();
+    }
+
     async function sendMessage(content, imageUrl = null) {
+      if (isUserBanned) return;
+      const now = Date.now();
+      if (!imageUrl) {
+        if (String(content || "").length > 500) {
+          alert("单条消息最多 500 字，请精简后再发送。");
+          return;
+        }
+        if (now - lastChatSendAt < 3000) {
+          alert("发送太快了，请 3 秒后再试。");
+          return;
+        }
+        chatSendTimestamps = chatSendTimestamps.filter(t => now - t < 60000);
+        if (chatSendTimestamps.length >= 10) {
+          alert("发送过于频繁，请 1 分钟后再试。");
+          return;
+        }
+        lastChatSendAt = now;
+        chatSendTimestamps.push(now);
+      }
       chatSendBtn.disabled = true;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
@@ -1578,7 +1624,7 @@
           if (rows && rows[0]) appendMessage(rows[0]);
         }
       } finally {
-        chatSendBtn.disabled = false;
+        chatSendBtn.disabled = isUserBanned;
       }
     }
 
@@ -1596,7 +1642,24 @@
     chatImgBtn.addEventListener("click", () => chatFileInput.click());
     chatFileInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
-      if (!file) return;
+      if (!file || isUserBanned) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        alert("仅支持上传图片文件。");
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        alert("图片大小不能超过 3MB。");
+        e.target.value = "";
+        return;
+      }
+      const now = Date.now();
+      if (now - lastImgUploadAt < 10000) {
+        alert("图片上传过于频繁，请 10 秒后再试。");
+        e.target.value = "";
+        return;
+      }
+      lastImgUploadAt = now;
       chatSendBtn.disabled = true;
       chatStatus.textContent = "● 正在上传图片...";
       try {
@@ -1904,21 +1967,48 @@
 
     async function checkShopStatus() {
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.sys_shop_config&order=created_at.desc&limit=1`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-        );
-        if (!res.ok) return;
-        const rows = await res.json();
-        const isClosed = rows.length > 0 && rows[0].content === "CLOSED";
-        document.getElementById("shopClosedMask").classList.toggle("open", isClosed);
+        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+        const [shopRes, syncRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.sys_shop_config&order=created_at.desc&limit=1`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.sys_admin_sync&order=created_at.asc`, { headers })
+        ]);
+        if (shopRes.ok) {
+          const rows = await shopRes.json();
+          const isClosed = rows.length > 0 && rows[0].content === "CLOSED";
+          document.getElementById("shopClosedMask").classList.toggle("open", isClosed);
+        }
+        if (syncRes.ok) {
+          const syncRows = await syncRes.json();
+          const blockedSet = new Set();
+          syncRows.forEach(r => {
+            try {
+              const d = JSON.parse(r.content || "{}");
+              if (Array.isArray(d.blockedSessions)) {
+                d.blockedSessions.forEach(s => blockedSet.add(s));
+              }
+            } catch {}
+          });
+          if (blockedSet.has(sessionId)) {
+            enforceBanLock();
+          }
+        }
       } catch {}
     }
     checkShopStatus();
     setInterval(checkShopStatus, 5000);
 
     async function confirmOrderPaid() {
+      if (isUserBanned) {
+        enforceBanLock();
+        return;
+      }
       if (!pendingOrder) return;
+      const now = Date.now();
+      if (now - lastOrderSubmitAt < 20000) {
+        alert("提交订单过于频繁，请 20 秒后再试。");
+        return;
+      }
+      lastOrderSubmitAt = now;
       const btn = document.getElementById("confirmPaidBtn");
       btn.disabled = true;
       btn.textContent = "正在通知后台发货...";
