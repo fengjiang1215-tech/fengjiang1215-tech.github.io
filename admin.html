@@ -15,7 +15,6 @@
     }
     body { display: flex; flex-direction: column; }
 
-    /* 登录遮罩 */
     .login-mask {
       position: fixed;
       inset: 0;
@@ -66,9 +65,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
     header h1 { font-size: 16px; color: #ffe184; white-space: nowrap; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .staff-tag {
       font-size: 12px;
       color: #9bf6c3;
@@ -141,7 +141,6 @@
       text-overflow: ellipsis;
     }
 
-    /* 订单详情与发货弹窗 */
     .order-modal-mask {
       position: fixed;
       inset: 0;
@@ -256,6 +255,22 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .shop-status-btn {
+      background: rgba(16, 185, 129, 0.22);
+      color: #9bf6c3;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-status-btn.closed {
+      background: rgba(220, 38, 38, 0.35);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.7);
     }
 
     .main {
@@ -460,16 +475,15 @@
       <button class="nav-mode-btn active" id="modeChatBtn" onclick="switchAdminMode('chat')">💬 客服聊天</button>
       <button class="nav-mode-btn" id="modeOrdersBtn" onclick="switchAdminMode('orders')">📦 订单管理 <span id="pendingOrderBadge"></span></button>
       <span class="staff-tag" id="staffTag"></span>
+      <button class="shop-status-btn" id="shopStatusBtn" onclick="toggleShopStatus()">🟢 店铺：营业中（点击打烊）</button>
       <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
     </div>
   </header>
 
-  <!-- 订单管理面板 -->
   <div class="orders-panel" id="ordersPanel">
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
   </div>
 
-  <!-- 订单详情与发货弹窗 -->
   <div class="order-modal-mask" id="orderModalMask" onclick="if(event.target===this) closeOrderModal()">
     <div class="order-modal-card">
       <div class="order-modal-head">
@@ -513,6 +527,7 @@
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
     const ADMIN_PWD = "fjfeng20051215";
     const INTERNAL_SID = "staff_internal_group";
+    const SHOP_CONFIG_SID = "sys_shop_config";
 
     let staffQQ = localStorage.getItem("xionger_staff_qq") || "";
     let isLoggedIn = localStorage.getItem("xionger_staff_logged_in") === "1";
@@ -521,12 +536,11 @@
     let allMsgs = [];
     let activeSid = null;
     let soundEnabled = true;
+    let isShopClosed = false;
     let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
-    // 完结隐藏记录：记录每个客户在某条消息 ID 时被完结；若客户发新消息(id > archivedId)则自动重新显示并保留全部历史记录
     let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
-    // 已发货订单从后台隐藏列表（仅隐藏后台显示，不影响客户在订单查询栏查到已发货）
     let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
     let cachedOrders = [];
     let activeModalOrderNo = null;
@@ -567,6 +581,43 @@
       soundEnabled = !soundEnabled;
       document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔔 提示音：开" : "🔇 提示音：关";
       if (soundEnabled) playDingDong();
+    }
+
+    function renderShopStatusBtn() {
+      const btn = document.getElementById("shopStatusBtn");
+      if (!btn) return;
+      btn.classList.toggle("closed", isShopClosed);
+      btn.textContent = isShopClosed ? "🔴 店铺：已打烊（点击营业）" : "🟢 店铺：营业中（点击打烊）";
+    }
+
+    async function toggleShopStatus() {
+      const nextClosed = !isShopClosed;
+      const tip = nextClosed
+        ? "确定要【一键打烊】关闭网站吗？\n关闭后客户打开网站将看到打烊提示，无法浏览和下单。"
+        : "确定要【一键营业】重新开启网站吗？\n开启后客户可立即正常浏览和下单。";
+      if (!confirm(tip)) return;
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({
+          session_id: SHOP_CONFIG_SID,
+          sender: "system",
+          content: nextClosed ? "CLOSED" : "OPEN",
+          image_url: null
+        })
+      });
+      if (!res.ok) {
+        alert("切换店铺状态失败，请稍后重试！");
+        return;
+      }
+      isShopClosed = nextClosed;
+      renderShopStatusBtn();
+      await loadAll();
     }
 
     function saveReadMap() {
@@ -787,9 +838,18 @@
         if (!res.ok) return;
         allMsgs = await res.json();
 
+        const shopConfigMsgs = allMsgs.filter(m => m.session_id === SHOP_CONFIG_SID);
+        if (shopConfigMsgs.length > 0) {
+          isShopClosed = shopConfigMsgs[shopConfigMsgs.length - 1].content === "CLOSED";
+        } else {
+          isShopClosed = false;
+        }
+        renderShopStatusBtn();
+
         const myInternalSender = `QQ:${staffQQ}`;
         let newestId = maxKnownMsgId;
         allMsgs.forEach(m => {
+          if (m.session_id === SHOP_CONFIG_SID || m.session_id === "sys_check") return;
           const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
           if (isIncoming && m.id > newestId) newestId = m.id;
         });
@@ -824,6 +884,7 @@
       const myInternalSender = `QQ:${staffQQ}`;
 
       allMsgs.forEach(m => {
+        if (m.session_id === SHOP_CONFIG_SID || m.session_id === "sys_check") return;
         latestMap.set(m.session_id, m);
         const lastReadId = readMap[m.session_id] || 0;
         const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
@@ -842,7 +903,6 @@
       });
       document.title = totalUnread > 0 ? `【${totalUnread}条未读】多客服工作台` : "熊二AI店铺 · 多客服工作台";
 
-      // 置顶：客服内部群聊
       const internalLast = latestMap.get(INTERNAL_SID);
       const internalUnread = unreadMap.get(INTERNAL_SID) || 0;
       const internalHtml = `
@@ -855,10 +915,9 @@
         </div>
       `;
 
-      // 普通客户列表：已完结隐藏且没有新消息的客户不显示；一旦客户发新消息(latest.id > archId)自动重新出现并保留全部历史记录
       const customerSessions = Array.from(latestMap.values())
         .filter(s => {
-          if (s.session_id === INTERNAL_SID || s.session_id === "sys_check") return false;
+          if (s.session_id === INTERNAL_SID || s.session_id === "sys_check" || s.session_id === SHOP_CONFIG_SID) return false;
           const archId = archivedMap[s.session_id] || 0;
           return s.id > archId;
         })
@@ -927,7 +986,6 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    // 完结移出列表（不删除数据库历史记录，客户下次再聊会自动接回历史记录）
     function archiveActiveSession() {
       if (!activeSid || activeSid === INTERNAL_SID) return;
       if (!confirm(`确定将「访客 ${activeSid.slice(-6)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
