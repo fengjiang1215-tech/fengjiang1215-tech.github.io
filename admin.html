@@ -669,6 +669,7 @@
     const INTERNAL_SID = "staff_internal_group";
     const SHOP_CONFIG_SID = "sys_shop_config";
     const STOCK_CONFIG_SID = "sys_stock_config";
+    const ADMIN_SYNC_SID = "sys_admin_sync";
     const DEFAULT_STOCK_START_AT = "2026-12-09T13:37:00Z";
 
     const SHOP_PRODUCTS = [
@@ -733,8 +734,28 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
+    async function pushAdminSyncCloud() {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          body: JSON.stringify({
+            session_id: ADMIN_SYNC_SID,
+            sender: "system",
+            content: JSON.stringify({ hiddenOrders, archivedMap }),
+            image_url: null
+          })
+        });
+      } catch {}
+    }
+
     function saveHiddenOrders() {
       localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
+      pushAdminSyncCloud();
     }
 
     function escapeHtml(str) {
@@ -935,6 +956,7 @@
     }
     function saveArchivedMap() {
       localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
+      pushAdminSyncCloud();
     }
 
     function doLogin() {
@@ -1081,11 +1103,12 @@
         hiddenOrders.push(orderNo);
         saveHiddenOrders();
       }
+      showToast(`🧹 已移出订单 ${orderNo}（全设备同步）`);
       loadOrders();
     }
 
     async function hideAllShippedOrders() {
-      if (!confirm("确定将当前所有「已发货」订单从后台列表移出吗？（客户查单不受影响）")) return;
+      if (!confirm("确定将当前所有「已发货」订单从后台列表移出吗？（客户查单不受影响，电脑手机同步生效）")) return;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.${encodeURIComponent('已发货')}`, {
           headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
@@ -1094,6 +1117,7 @@
           const list = await res.json();
           list.forEach(o => { if (!hiddenOrders.includes(o.order_no)) hiddenOrders.push(o.order_no); });
           saveHiddenOrders();
+          showToast("🧹 已一键移出全部已发货订单（全设备同步）");
           loadOrders();
         }
       } catch {}
@@ -1152,7 +1176,7 @@
     }
 
     function isSystemSid(sid) {
-      return sid === "sys_check" || sid === SHOP_CONFIG_SID || sid === STOCK_CONFIG_SID;
+      return sid === "sys_check" || sid === SHOP_CONFIG_SID || sid === STOCK_CONFIG_SID || sid === ADMIN_SYNC_SID;
     }
 
     async function loadAll() {
@@ -1177,6 +1201,30 @@
             stockConfigMap = JSON.parse(stockConfigMsgs[stockConfigMsgs.length - 1].content || "{}");
           } catch {}
         }
+
+        // 从云端同步多设备已移出订单与已完结会话
+        const syncMsgs = allMsgs.filter(m => m.session_id === ADMIN_SYNC_SID);
+        if (syncMsgs.length > 0) {
+          try {
+            const syncData = JSON.parse(syncMsgs[syncMsgs.length - 1].content || "{}");
+            if (Array.isArray(syncData.hiddenOrders)) {
+              const merged = Array.from(new Set([...hiddenOrders, ...syncData.hiddenOrders]));
+              if (merged.length !== hiddenOrders.length) {
+                hiddenOrders = merged;
+                localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
+              }
+            }
+            if (syncData.archivedMap && typeof syncData.archivedMap === "object") {
+              Object.entries(syncData.archivedMap).forEach(([sid, id]) => {
+                if (!archivedMap[sid] || id > archivedMap[sid]) {
+                  archivedMap[sid] = id;
+                }
+              });
+              localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
+            }
+          } catch {}
+        }
+
         if (currentAdminMode === "products") {
           renderProductsPanel();
         }
@@ -1332,6 +1380,7 @@
         saveArchivedMap();
         saveReadMap();
       }
+      showToast("✅ 已完结移出（全设备同步）");
       closeMobileChat();
       renderSessions();
     }
