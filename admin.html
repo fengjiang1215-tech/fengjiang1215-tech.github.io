@@ -15,6 +15,30 @@
     }
     body { display: flex; flex-direction: column; }
 
+    .admin-toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(155, 246, 195, 0.65);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .admin-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .login-mask {
       position: fixed;
       inset: 0;
@@ -106,7 +130,6 @@
     }
     .orders-panel.active, .products-panel.active { display: flex; }
 
-    /* 后台商品管理卡片 */
     .admin-zone-title {
       font-size: 15px;
       font-weight: 800;
@@ -569,6 +592,8 @@
   </style>
 </head>
 <body>
+  <div class="admin-toast" id="adminToast"></div>
+
   <div class="login-mask" id="loginMask">
     <div class="login-card">
       <h2>🐻 多客服平台登录</h2>
@@ -595,7 +620,6 @@
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
   </div>
 
-  <!-- 商品库存管理面板 -->
   <div class="products-panel" id="productsPanel">
     <div style="text-align:center;color:#999;padding:30px;">正在加载商品列表...</div>
   </div>
@@ -697,6 +721,16 @@
     let cachedOrders = [];
     let activeModalOrderNo = null;
     let currentAdminMode = "chat";
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("adminToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
 
     function saveHiddenOrders() {
       localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
@@ -770,6 +804,7 @@
       }
       isShopClosed = nextClosed;
       renderShopStatusBtn();
+      showToast(nextClosed ? "✅ 已一键打烊，客户页面将自动显示打烊提示" : "✅ 已一键恢复营业");
       await loadAll();
     }
 
@@ -787,7 +822,6 @@
     function renderProductsPanel() {
       const panel = document.getElementById("productsPanel");
       if (!panel) return;
-      // 如果管理员正在输入框里改数字，不要打断焦点
       if (document.activeElement && document.activeElement.classList.contains("stock-num-input")) {
         return;
       }
@@ -857,9 +891,10 @@
     async function updateProductStock(productId, newStock) {
       const p = SHOP_PRODUCTS.find(item => item.id === productId);
       if (!p) return;
+      const safeStock = Math.max(0, Number(newStock) || 0);
       const nextMap = { ...stockConfigMap };
       nextMap[productId] = {
-        stock: Math.max(0, Number(newStock) || 0),
+        stock: safeStock,
         since: new Date().toISOString()
       };
       const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
@@ -883,6 +918,7 @@
       stockConfigMap = nextMap;
       if (document.activeElement) document.activeElement.blur();
       renderProductsPanel();
+      showToast(safeStock === 0 ? `✅ 已设为售罄：${p.name}` : `✅ 已保存：${p.name} → 剩余 ${safeStock} 单`);
       await loadAll();
     }
 
@@ -1070,6 +1106,7 @@
         alert("保存发货内容失败，请确认已在 Supabase 执行添加 delivery_info 字段的 SQL。");
         return false;
       }
+      showToast(`✅ 订单 ${orderNo} 发货内容已保存`);
       await loadOrders();
       return true;
     }
@@ -1080,6 +1117,7 @@
         method: "DELETE",
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
       });
+      showToast(`🗑️ 已删除假单 ${orderNo}`);
       await loadOrders();
     }
 
