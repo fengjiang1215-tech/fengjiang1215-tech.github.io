@@ -15,7 +15,6 @@
     }
     body { display: flex; flex-direction: column; }
 
-    /* 登录遮罩 */
     .login-mask {
       position: fixed;
       inset: 0;
@@ -356,7 +355,6 @@
     </div>
   </header>
 
-  <!-- 订单管理面板 -->
   <div class="orders-panel" id="ordersPanel">
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
   </div>
@@ -397,8 +395,12 @@
     let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
-    // 完结隐藏记录：记录每个客户在某条消息 ID 时被完结；若客户发新消息(id > archivedId)则自动重新显示并保留全部历史记录
     let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
+    let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
+
+    function saveHiddenOrders() {
+      localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
+    }
 
     function playDingDong() {
       if (!soundEnabled) return;
@@ -469,7 +471,8 @@
         });
         if (!res.ok) return;
         const orders = await res.json();
-        const pending = orders.filter(o => o.status !== "已发货").length;
+        const visibleOrders = orders.filter(o => !hiddenOrders.includes(o.order_no));
+        const pending = visibleOrders.filter(o => o.status !== "已发货").length;
         document.getElementById("pendingOrderBadge").textContent = pending > 0 ? `(${pending})` : "";
 
         if (knownOrderCount !== -1 && orders.length > knownOrderCount) {
@@ -478,30 +481,65 @@
         knownOrderCount = orders.length;
 
         const panel = document.getElementById("ordersPanel");
-        if (!orders.length) {
-          panel.innerHTML = `<div style="text-align:center;color:#999;padding:40px;">暂无订单记录</div>`;
+        const shippedVisible = visibleOrders.filter(o => o.status === "已发货");
+        const toolbarHtml = shippedVisible.length > 0
+          ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button class="del-btn" onclick="hideAllShippedOrders()">🧹 一键移出全部已发货 (${shippedVisible.length})</button></div>`
+          : "";
+
+        if (!visibleOrders.length) {
+          panel.innerHTML = `<div style="text-align:center;color:#999;padding:40px;">暂无待处理订单</div>`;
           return;
         }
-        panel.innerHTML = orders.map(o => {
+        panel.innerHTML = toolbarHtml + visibleOrders.map(o => {
           const shipped = o.status === "已发货";
+          const timeStr = new Date(o.created_at).toLocaleString();
           return `
             <div class="admin-order-card">
               <div class="admin-order-head">
-                <strong style="color:#ffe184;">订单号：${o.order_no}</strong>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong style="color:#ffe184;">订单号：${o.order_no}</strong>
+                  <span style="font-size:12px;color:#ffd97d;background:rgba(245,193,86,0.16);border:1px solid rgba(245,193,86,0.4);padding:2px 10px;border-radius:999px;">🕒 ${timeStr}</span>
+                </div>
                 <div style="display:flex;gap:8px;align-items:center;">
                   <button class="ship-btn ${shipped ? 'done' : ''}" ${shipped ? 'disabled' : `onclick="markOrderShipped('${o.order_no}')"`}>
                     ${shipped ? '✅ 已发货' : '📦 标记已发货'}
                   </button>
-                  <button class="del-btn" onclick="deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>
+                  ${shipped
+                    ? `<button class="del-btn" onclick="hideShippedOrder('${o.order_no}')">🗑️ 移出已发货</button>`
+                    : `<button class="del-btn" onclick="deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>`
+                  }
                 </div>
               </div>
               <div>商品：<strong>${o.product_name}</strong>（${o.price || ''}） · 付款方式：<strong>${o.pay_method}</strong></div>
               <div>邀请码：<strong style="color:#9bf6c3;user-select:all;">${o.invite_code}</strong></div>
               <div>联系方式：<strong style="color:#ffd97d;user-select:all;">${o.contact}</strong></div>
-              <div style="font-size:11px;color:rgba(255,240,204,0.6);margin-top:4px;">下单时间：${new Date(o.created_at).toLocaleString()} · 状态：${o.status}</div>
+              <div style="font-size:12px;color:rgba(255,240,204,0.75);margin-top:4px;">状态：<strong>${o.status}</strong></div>
             </div>
           `;
         }).join("");
+      } catch {}
+    }
+
+    function hideShippedOrder(orderNo) {
+      if (!hiddenOrders.includes(orderNo)) {
+        hiddenOrders.push(orderNo);
+        saveHiddenOrders();
+      }
+      loadOrders();
+    }
+
+    async function hideAllShippedOrders() {
+      if (!confirm("确定将当前所有「已发货」订单从后台列表移出吗？（客户查单不受影响）")) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.${encodeURIComponent('已发货')}`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        if (res.ok) {
+          const list = await res.json();
+          list.forEach(o => { if (!hiddenOrders.includes(o.order_no)) hiddenOrders.push(o.order_no); });
+          saveHiddenOrders();
+          loadOrders();
+        }
       } catch {}
     }
 
@@ -613,7 +651,6 @@
       });
       document.title = totalUnread > 0 ? `【${totalUnread}条未读】多客服工作台` : "熊二AI店铺 · 多客服工作台";
 
-      // 置顶：客服内部群聊
       const internalLast = latestMap.get(INTERNAL_SID);
       const internalUnread = unreadMap.get(INTERNAL_SID) || 0;
       const internalHtml = `
@@ -626,7 +663,6 @@
         </div>
       `;
 
-      // 普通客户列表：已完结隐藏且没有新消息的客户不显示；一旦客户发新消息(latest.id > archId)自动重新出现并保留全部历史记录
       const customerSessions = Array.from(latestMap.values())
         .filter(s => {
           if (s.session_id === INTERNAL_SID || s.session_id === "sys_check") return false;
@@ -698,10 +734,9 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    // 完结移出列表（不删除数据库历史记录，客户下次再聊会自动接回历史记录）
     function archiveActiveSession() {
       if (!activeSid || activeSid === INTERNAL_SID) return;
-      if (!confirm(`确定将「访客 ${activeSid.slice(-6)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
+      if (!confirm(`确定将「${formatCustomerName(activeSid)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
 
       const lastMsg = [...allMsgs].reverse().find(m => m.session_id === activeSid);
       if (lastMsg) {
