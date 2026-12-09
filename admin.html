@@ -15,6 +15,7 @@
     }
     body { display: flex; flex-direction: column; }
 
+    /* 登录遮罩 */
     .login-mask {
       position: fixed;
       inset: 0;
@@ -355,6 +356,7 @@
     </div>
   </header>
 
+  <!-- 订单管理面板 -->
   <div class="orders-panel" id="ordersPanel">
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
   </div>
@@ -395,6 +397,7 @@
     let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
+    // 完结隐藏记录：记录每个客户在某条消息 ID 时被完结；若客户发新消息(id > archivedId)则自动重新显示并保留全部历史记录
     let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
 
     function playDingDong() {
@@ -610,6 +613,7 @@
       });
       document.title = totalUnread > 0 ? `【${totalUnread}条未读】多客服工作台` : "熊二AI店铺 · 多客服工作台";
 
+      // 置顶：客服内部群聊
       const internalLast = latestMap.get(INTERNAL_SID);
       const internalUnread = unreadMap.get(INTERNAL_SID) || 0;
       const internalHtml = `
@@ -622,6 +626,7 @@
         </div>
       `;
 
+      // 普通客户列表：已完结隐藏且没有新消息的客户不显示；一旦客户发新消息(latest.id > archId)自动重新出现并保留全部历史记录
       const customerSessions = Array.from(latestMap.values())
         .filter(s => {
           if (s.session_id === INTERNAL_SID || s.session_id === "sys_check") return false;
@@ -693,9 +698,10 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    // 完结移出列表（不删除数据库历史记录，客户下次再聊会自动接回历史记录）
     function archiveActiveSession() {
       if (!activeSid || activeSid === INTERNAL_SID) return;
-      if (!confirm(`确定将「${formatCustomerName(activeSid)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
+      if (!confirm(`确定将「访客 ${activeSid.slice(-6)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
 
       const lastMsg = [...allMsgs].reverse().find(m => m.session_id === activeSid);
       if (lastMsg) {

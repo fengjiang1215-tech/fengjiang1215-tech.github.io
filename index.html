@@ -26,7 +26,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      overflow: hidden;
+      overflow: hidden; /* 页面整体固定，由各栏目内部独立上下滚动 */
     }
 
     body {
@@ -40,6 +40,7 @@
       position: relative;
     }
 
+    /* 国潮动态特效层：飘落金粉 + 绯红花瓣 + 缓缓升起的孔明灯 */
     .fx-layer {
       position: fixed;
       inset: 0;
@@ -47,6 +48,7 @@
       z-index: 2;
       overflow: hidden;
     }
+    /* 晚霞流光呼吸 */
     .fx-glow {
       position: fixed;
       inset: 0;
@@ -62,6 +64,7 @@
       100% { opacity: 1; transform: scale(1.06); }
     }
 
+    /* 金色流光粒子 */
     .fx-spark {
       position: absolute;
       top: -20px;
@@ -77,6 +80,7 @@
       100% { transform: translateY(108vh) translateX(65px) scale(0.5); opacity: 0; }
     }
 
+    /* 绯红国风花瓣 */
     .fx-petal {
       position: absolute;
       top: -24px;
@@ -96,6 +100,7 @@
       100% { transform: translateY(108vh) translateX(-20px) rotate(360deg); opacity: 0; }
     }
 
+    /* 缓缓升起的金色孔明灯 */
     .fx-lantern {
       position: absolute;
       bottom: -60px;
@@ -131,12 +136,14 @@
       font-family: "STSong", "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
     }
 
+    /* 顶部鎏金红绸装饰条 */
     .top-ribbon {
       height: 5px;
       flex-shrink: 0;
       background: linear-gradient(90deg, var(--red-deep), var(--gold-bright), var(--jade), var(--gold-bright), var(--red-deep));
     }
 
+    /* 顶部导航 + 牌匾 */
     header {
       flex-shrink: 0;
       background: linear-gradient(180deg, rgba(112, 16, 14, 0.76), rgba(74, 10, 12, 0.56));
@@ -193,6 +200,7 @@
       letter-spacing: 1.5px;
     }
 
+    /* 三栏左右切换标签栏 */
     .tab-bar {
       display: flex;
       align-items: center;
@@ -227,6 +235,7 @@
       box-shadow: 0 4px 16px rgba(224, 52, 38, 0.55), inset 0 0 0 1px var(--gold);
     }
 
+    /* 主体左右滑动视口：留出四周视野，清晰透出宫殿与长城 */
     .stage-wrap {
       flex: 1;
       min-height: 0;
@@ -251,6 +260,7 @@
       box-shadow: var(--shadow-glow), inset 0 0 0 1px rgba(255, 225, 132, 0.22);
       position: relative;
     }
+    /* 四角中式鎏金回纹角饰 */
     .slider-viewport::before,
     .slider-viewport::after {
       content: "";
@@ -276,6 +286,7 @@
       border-bottom-right-radius: 8px;
     }
 
+    /* 横向滑动轨道 */
     .slider-track {
       display: flex;
       height: 100%;
@@ -284,6 +295,7 @@
       will-change: transform;
     }
 
+    /* 单个栏目：支持内部独立上下滚动 */
     .slide-panel {
       width: calc(100% / 3);
       height: 100%;
@@ -296,6 +308,7 @@
     .slide-panel::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 999px; }
     .slide-panel::-webkit-scrollbar-thumb { background: linear-gradient(var(--gold), var(--red-bright)); border-radius: 999px; }
 
+    /* 栏目标题横幅 */
     .panel-banner {
       display: flex;
       align-items: center;
@@ -343,6 +356,300 @@
       border: 1px solid rgba(245, 193, 86, 0.45);
     }
 
+    /* 商品专区快捷跳转按钮 */
+    .zone-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .zone-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 215, 110, 0.55);
+      background: rgba(66, 12, 12, 0.65);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .zone-btn.active, .zone-btn:hover {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4f0908;
+      border-color: var(--gold-bright);
+    }
+    .zone-block { margin-bottom: 22px; }
+    .zone-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+      padding-left: 10px;
+      border-left: 3px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pay-qr-wrap {
+      margin: 12px auto 14px;
+      max-width: 230px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--gold-bright);
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .pay-qr-wrap img { width: 100%; display: block; }
+
+    /* 商品栏：紧凑精致卡片网格（不占过多空间，适合多商品上下滑动） */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .prod-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 215, 110, 0.55);
+      background: linear-gradient(135deg, rgba(96, 16, 16, 0.72), rgba(46, 10, 12, 0.68));
+      cursor: pointer;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .prod-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 10px 26px rgba(245, 193, 86, 0.25);
+    }
+    .prod-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 6px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+    }
+    .prod-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .prod-meta { flex: 1; min-width: 0; }
+    .prod-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prod-sub {
+      font-size: 12px;
+      color: rgba(255, 240, 204, 0.76);
+      margin-top: 2px;
+    }
+    .prod-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .prod-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffde7a;
+    }
+    .prod-cta {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4f0908;
+      font-weight: 800;
+    }
+
+    /* 订单查询栏 */
+    .query-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .query-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(34, 6, 6, 0.65);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .query-bar button {
+      padding: 11px 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4f0908;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .order-list { display: flex; flex-direction: column; gap: 12px; }
+    .order-item {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 215, 110, 0.45);
+      background: rgba(52, 10, 10, 0.65);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .order-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(245, 193, 86, 0.3);
+    }
+    .order-status {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(245, 193, 86, 0.2);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 193, 86, 0.5);
+    }
+
+    /* 商品详情与下单弹窗（支持上下滑动） */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 4, 4, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      width: min(500px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #3a0c0c 0%, #240708 100%);
+      border: 2px solid var(--gold-bright);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(245, 193, 86, 0.35);
+    }
+    .modal-head h3 { font-size: 20px; color: var(--gold-bright); letter-spacing: 1px; }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .detail-hero {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 193, 86, 0.3);
+      margin-bottom: 16px;
+    }
+    .detail-info-list {
+      font-size: 13px;
+      color: rgba(255, 240, 204, 0.88);
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      line-height: 1.75;
+    }
+    .form-item { margin-bottom: 14px; }
+    .form-item label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+    .form-item input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 193, 86, 0.5);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-item input:focus { border-color: var(--gold-bright); }
+    .pay-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .pay-opt {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(245, 193, 86, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all .2s;
+    }
+    .pay-opt.active {
+      border-color: var(--gold-bright);
+      background: rgba(245, 193, 86, 0.22);
+      color: var(--gold-bright);
+    }
+    .submit-order-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4f0908;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* 空内容预留区：高通透琉璃框，清晰透出背后宫殿与长城 */
     .empty-slot {
       min-height: 300px;
       border: 1.5px dashed rgba(255, 225, 132, 0.65);
@@ -368,6 +675,7 @@
       color: rgba(255, 240, 204, 0.8);
     }
 
+    /* 客服连接栏：内置国潮实时聊天室 */
     .chat-box {
       display: flex;
       flex-direction: column;
@@ -533,6 +841,7 @@
     }
     .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    /* 底部左右切换控制条 */
     .bottom-controls {
       flex-shrink: 0;
       display: flex;
@@ -621,6 +930,7 @@
     <div class="slider-viewport" id="sliderViewport">
       <div class="slider-track" id="sliderTrack">
 
+        <!-- 第一栏：商品栏（内部可独立往下滑动） -->
         <section class="slide-panel" id="panelProducts">
           <div class="panel-banner">
             <div class="banner-left">
@@ -633,30 +943,67 @@
             <span class="swipe-tip">← 左右滑动切换栏目 →</span>
           </div>
 
-          <div class="empty-slot" id="productsSlot">
-            <div class="slot-title serif">🏮 商品栏内容暂空</div>
-            <div class="slot-desc">待后续Ai商品（支持本栏内向下滑动浏览）</div>
+          <!-- 专区快捷跳转小按钮 -->
+          <div class="zone-nav">
+            <button type="button" class="zone-btn active" onclick="scrollToZone('zone-muse', this)">⚡ Muse 专区</button>
+            <button type="button" class="zone-btn" onclick="scrollToZone('zone-more', this)">✨ 更多专区（敬请期待）</button>
+          </div>
+
+          <!-- Muse 专区 -->
+          <div class="zone-block" id="zone-muse">
+            <div class="zone-title serif">⚡ Muse 专区</div>
+            <div class="product-grid" id="productsSlot">
+              <article class="prod-card" onclick="openProductModal('muse-1b')">
+                <div class="prod-icon">
+                  <img src="./images/muse-icon.png" alt="muse 10亿token" />
+                </div>
+                <div class="prod-meta">
+                  <div class="prod-name">muse 10亿token</div>
+                  <div class="prod-sub">填写邀请码 · 极速到账</div>
+                  <div class="prod-bottom">
+                    <span class="prod-price">¥0.10</span>
+                    <span class="prod-cta">立即下单</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 后续新专区预留 -->
+          <div class="zone-block" id="zone-more">
+            <div class="zone-title serif">✨ 更多专区</div>
+            <div style="padding:18px;border-radius:14px;border:1px dashed rgba(255,215,110,0.4);background:rgba(46,10,10,0.22);font-size:13px;color:rgba(255,240,204,0.72);text-align:center;">
+              更多 AI 热门商品专区即将上架，敬请期待～
+            </div>
           </div>
         </section>
 
+        <!-- 第二栏：订单查询栏（内部可独立往下滑动） -->
         <section class="slide-panel" id="panelOrders">
           <div class="panel-banner">
             <div class="banner-left">
               <div class="banner-badge serif">贰</div>
               <div>
                 <h2 class="serif">订单查询栏</h2>
-                <p>查询您的充值进度、账号交付状态与历史订单记录</p>
+                <p>支持跨设备查询！换手机或电脑，输入下单时预留的联系方式均可随时查单</p>
               </div>
             </div>
             <span class="swipe-tip">← 左右滑动切换栏目 →</span>
           </div>
 
-          <div class="empty-slot" id="orderQuerySlot">
-            <div class="slot-title serif">📜 订单查询栏内容暂空</div>
-            <div class="slot-desc">待后续配置订单号 / 邮箱查询功能</div>
+          <div class="query-bar">
+            <input type="text" id="orderQueryInput" placeholder="请输入下单时填写的联系方式（QQ / 手机号）" />
+            <button type="button" onclick="queryOrders()">查询订单</button>
+          </div>
+          <div class="order-list" id="orderQueryResult">
+            <div class="empty-slot" style="min-height:200px;">
+              <div class="slot-title serif">📜 输入联系方式查询订单</div>
+              <div class="slot-desc">支持跨设备查询！无论使用哪台手机或电脑，只要输入下单时预留的联系方式即可查到全部订单</div>
+            </div>
           </div>
         </section>
 
+        <!-- 第三栏：客服连接栏（已接入 Tawk.to 在线客服） -->
         <section class="slide-panel" id="panelSupport">
           <div class="panel-banner">
             <div class="banner-left">
@@ -704,6 +1051,7 @@
       </div>
     </div>
 
+    <!-- 底部左右切换按钮与指示点 -->
     <div class="bottom-controls">
       <button class="arrow-btn" id="prevBtn" onclick="stepSlide(-1)" disabled>← 上一栏</button>
       <div class="dots" id="dotsWrap">
@@ -712,6 +1060,79 @@
         <button class="dot" onclick="goToSlide(2)" aria-label="客服连接栏"></button>
       </div>
       <button class="arrow-btn" id="nextBtn" onclick="stepSlide(1)">下一栏 →</button>
+    </div>
+  </div>
+
+  <!-- 商品详情与下单弹窗（支持上下滑动） -->
+  <div class="modal-mask" id="productModal" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="serif" id="pmTitle">muse 10亿token</h3>
+        <button class="modal-close" onclick="closeProductModal()">×</button>
+      </div>
+
+      <div id="pmFormView">
+        <div class="detail-hero">
+          <div class="prod-icon" style="width:60px;height:60px;">
+            <img id="pmImg" src="./images/muse-icon.png" alt="muse 10亿token" />
+          </div>
+          <div>
+            <div style="font-size:18px;font-weight:800;color:var(--gold-bright);" id="pmName">muse 10亿token</div>
+            <div style="font-size:20px;font-weight:900;color:#ffde7a;margin-top:4px;" id="pmPrice">¥0.10</div>
+          </div>
+        </div>
+
+        <div class="detail-info-list">
+          <strong>📌 商品详细信息：</strong><br />
+          • 业务内容：Muse 专属 10 亿 Token 额度充值/代办<br />
+          • 交付方式：提交邀请码与联系方式并付款后，人工极速处理<br />
+          • 订单查询：下单时填写的<strong>联系方式</strong>即为「订单查询栏」的查询凭证
+        </div>
+
+        <form id="productOrderForm">
+          <div class="form-item">
+            <label>邀请码 *</label>
+            <input type="text" id="orderInviteCode" required placeholder="请输入您的 Muse 邀请码" />
+          </div>
+          <div class="form-item">
+            <label>联系方式（也是查询订单的凭证）*</label>
+            <input type="text" id="orderContact" required placeholder="请输入您的 QQ号 / 手机号" />
+          </div>
+          <div class="form-item">
+            <label>选择付款方式 *</label>
+            <div class="pay-options">
+              <div class="pay-opt active" data-pay="支付宝" onclick="selectPayMethod(this)">💙 支付宝</div>
+              <div class="pay-opt" data-pay="微信" onclick="selectPayMethod(this)">💚 微信支付</div>
+            </div>
+          </div>
+          <button type="submit" class="submit-order-btn" id="submitOrderBtn">下一步：扫码付款（¥0.10）</button>
+        </form>
+      </div>
+
+      <!-- 扫码支付视图 -->
+      <div id="pmPayView" style="display:none;text-align:center;">
+        <div style="font-size:16px;font-weight:800;color:var(--gold-bright);margin-bottom:6px;" id="pmPayTitle">请使用支付宝扫码支付 ¥0.10</div>
+        <div class="pay-qr-wrap">
+          <img id="pmPayQrImg" src="./images/pay-alipay.jpg" alt="收款码" />
+        </div>
+        <div style="font-size:13px;color:#ffd97d;background:rgba(184,29,24,0.45);border:1px solid #f5c156;border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.6;">
+          <strong>⚠️ 重要提示：</strong>扫码付款后请保留<strong>付款截图</strong>，点击下方按钮并把付款截图发给客服，<strong>客服核验截图后立即发货！</strong>
+        </div>
+        <button type="button" class="submit-order-btn" id="confirmPaidBtn" onclick="confirmOrderPaid()">✅ 我已付款，下一步发截图给客服</button>
+      </div>
+
+      <!-- 下单完成视图（明显必做提示：发付款截图给客服） -->
+      <div id="pmSuccessView" style="display:none;text-align:center;">
+        <div style="font-size:18px;font-weight:800;color:#9bf6c3;margin-bottom:10px;">🎉 订单已提交！还差最后一步</div>
+        <div id="pmOrderSummary" class="detail-info-list" style="text-align:left;"></div>
+        <div style="font-size:13px;color:#fff6e0;background:rgba(184,29,24,0.62);border:1.5px solid #ffe184;border-radius:12px;padding:12px;margin-bottom:14px;line-height:1.65;">
+          <strong>📌 必做步骤（否则无法发货）：</strong><br />
+          请立即点击下方按钮前往客服聊天，点击 <strong>📷</strong> 发送您的<strong>付款截图</strong>，客服核对后极速为您发货！<br />
+          <span style="font-size:12px;color:#ffd97d;">（换手机/电脑随时可在「订单查询栏」输入预留联系方式查进度）</span>
+        </div>
+        <button type="button" class="submit-order-btn" onclick="goToSupportWithOrder()" style="margin-bottom:10px;">💬 立即发付款截图给客服（必做）</button>
+        <button type="button" class="submit-order-btn" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="goToOrderQuery()">去订单查询栏查看进度</button>
+      </div>
     </div>
   </div>
 
@@ -743,6 +1164,7 @@
       btn.addEventListener("click", () => goToSlide(Number(btn.dataset.index)));
     });
 
+    // 支持手机/触屏左右滑动切换栏目，同时不影响栏内上下滚动
     let startX = 0;
     let startY = 0;
     viewport.addEventListener("touchstart", (e) => {
@@ -759,15 +1181,18 @@
       }
     }, { passive: true });
 
+    // 支持键盘左右方向键切换
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") stepSlide(1);
       if (e.key === "ArrowLeft") stepSlide(-1);
     });
 
+    // 动态生成丰富的国潮特效：金色流光、绯红花瓣、升空孔明灯
     (function initChinaFX() {
       const layer = document.getElementById("fxLayer");
       if (!layer) return;
 
+      // 18 个发光金粉
       for (let i = 0; i < 18; i++) {
         const el = document.createElement("span");
         el.className = "fx-spark";
@@ -780,6 +1205,7 @@
         layer.appendChild(el);
       }
 
+      // 12 片旋转飘落的绯红花瓣
       for (let i = 0; i < 12; i++) {
         const el = document.createElement("span");
         el.className = "fx-petal";
@@ -789,6 +1215,7 @@
         layer.appendChild(el);
       }
 
+      // 7 盏缓缓升空的金色孔明灯（集中在左右两侧视野，不挡文字）
       const lanternPos = [4, 11, 18, 82, 88, 94, 50];
       lanternPos.forEach((leftPct, idx) => {
         const el = document.createElement("span");
@@ -801,10 +1228,12 @@
     })();
   </script>
 
+  <!-- Supabase 专属免代理实时客服系统 -->
   <script>
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
 
+    // 三重防丢存储：localStorage + 365天 Cookie + IndexedDB
     function setCookie(name, val) {
       document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
     }
@@ -999,7 +1428,6 @@
     }
 
     async function sendMessage(content, imageUrl = null) {
-      if (!sessionId) return;
       chatSendBtn.disabled = true;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
@@ -1040,7 +1468,7 @@
     chatImgBtn.addEventListener("click", () => chatFileInput.click());
     chatFileInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
-      if (!file || !sessionId) return;
+      if (!file) return;
       chatSendBtn.disabled = true;
       chatStatus.textContent = "● 正在上传图片...";
       try {
@@ -1059,7 +1487,7 @@
           const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
           await sendMessage("", publicUrl);
         } else {
-          alert("图片上传失败，请稍后重试。");
+          alert("图片上传失败，请确认已在 Supabase 运行初始化 SQL。");
         }
       } finally {
         chatFileInput.value = "";
@@ -1068,7 +1496,171 @@
       }
     });
 
+    fetchMessages();
     setInterval(fetchMessages, 2500);
+
+    // ===== 商品专区跳转、无感扫码下单与订单查询逻辑 =====
+    function scrollToZone(zoneId, btn) {
+      document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const target = document.getElementById(zoneId);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    let selectedPayMethod = "支付宝";
+    let pendingOrder = null;
+    let lastCreatedOrder = null;
+
+    function openProductModal() {
+      document.getElementById("pmFormView").style.display = "block";
+      document.getElementById("pmPayView").style.display = "none";
+      document.getElementById("pmSuccessView").style.display = "none";
+      document.getElementById("productModal").classList.add("open");
+    }
+    function closeProductModal() {
+      document.getElementById("productModal").classList.remove("open");
+    }
+    function selectPayMethod(el) {
+      document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("active"));
+      el.classList.add("active");
+      selectedPayMethod = el.dataset.pay;
+    }
+
+    document.getElementById("productOrderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inviteCode = document.getElementById("orderInviteCode").value.trim();
+      const contact = document.getElementById("orderContact").value.trim();
+
+      pendingOrder = {
+        order_no: "XE" + Date.now().toString().slice(-8),
+        product_name: "muse 10亿token",
+        price: "¥0.10",
+        invite_code: inviteCode,
+        contact: contact,
+        pay_method: selectedPayMethod,
+        status: "已付款·待发货",
+        created_at: new Date().toISOString()
+      };
+
+      const isWechat = selectedPayMethod === "微信";
+      document.getElementById("pmPayTitle").textContent = `请使用${isWechat ? '微信' : '支付宝'}扫码支付 ¥0.10`;
+      document.getElementById("pmPayQrImg").src = isWechat ? "./images/pay-wechat.jpg" : "./images/pay-alipay.jpg";
+
+      document.getElementById("pmFormView").style.display = "none";
+      document.getElementById("pmPayView").style.display = "block";
+    });
+
+    async function confirmOrderPaid() {
+      if (!pendingOrder) return;
+      const btn = document.getElementById("confirmPaidBtn");
+      btn.disabled = true;
+      btn.textContent = "正在通知后台发货...";
+
+      const localOrders = JSON.parse(localStorage.getItem("xionger_orders") || "[]");
+      localOrders.unshift(pendingOrder);
+      localStorage.setItem("xionger_orders", JSON.stringify(localOrders));
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          body: JSON.stringify(pendingOrder)
+        });
+      } catch {}
+
+      btn.disabled = false;
+      btn.textContent = "✅ 我已付款，下一步发截图给客服";
+      lastCreatedOrder = pendingOrder;
+
+      // 下单自动把客服聊天身份绑定为客户预留的联系方式，方便跨设备找回聊天记录并与订单一一对应
+      if (lastCreatedOrder.contact) {
+        persistSession(`user_${lastCreatedOrder.contact}`);
+        renderedIds.clear();
+        chatInited = false;
+        maxAdminMsgId = 0;
+        chatMessagesEl.innerHTML = `
+          <div class="msg-row admin">
+            <div class="msg-bubble">您好 ${lastCreatedOrder.contact}！已自动为您绑定专属身份，点击下方 📷 发送付款截图即可安排发货！</div>
+          </div>
+        `;
+        fetchMessages();
+      }
+
+      document.getElementById("pmOrderSummary").innerHTML =
+        `订单号：<strong>${lastCreatedOrder.order_no}</strong><br />` +
+        `商品：${lastCreatedOrder.product_name}（${lastCreatedOrder.price}）<br />` +
+        `邀请码：${lastCreatedOrder.invite_code}<br />` +
+        `联系方式：${lastCreatedOrder.contact}<br />` +
+        `付款方式：${lastCreatedOrder.pay_method}<br />` +
+        `当前状态：<strong style="color:#9bf6c3;">${lastCreatedOrder.status}</strong>`;
+
+      document.getElementById("pmPayView").style.display = "none";
+      document.getElementById("pmSuccessView").style.display = "block";
+    }
+
+    function goToOrderQuery() {
+      closeProductModal();
+      goToSlide(1);
+      if (lastCreatedOrder) {
+        document.getElementById("orderQueryInput").value = lastCreatedOrder.contact;
+        queryOrders();
+      }
+    }
+
+    function goToSupportWithOrder() {
+      closeProductModal();
+      goToSlide(2);
+      if (lastCreatedOrder) {
+        chatTextInput.value = `【已付款待发货】订单号：${lastCreatedOrder.order_no}，商品：${lastCreatedOrder.product_name}（${lastCreatedOrder.price}），邀请码：${lastCreatedOrder.invite_code}，联系方式：${lastCreatedOrder.contact}，付款方式：${lastCreatedOrder.pay_method}（马上发付款截图）`;
+        chatTextInput.focus();
+      }
+    }
+
+    async function queryOrders() {
+      const contact = document.getElementById("orderQueryInput").value.trim();
+      const box = document.getElementById("orderQueryResult");
+      if (!contact) {
+        alert("请输入下单时填写的联系方式！");
+        return;
+      }
+      box.innerHTML = `<div style="text-align:center;padding:24px;color:#ffe184;">正在查询订单...</div>`;
+
+      let results = [];
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/orders?contact=eq.${encodeURIComponent(contact)}&order=created_at.desc`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        );
+        if (res.ok) results = await res.json();
+      } catch {}
+
+      const localOrders = JSON.parse(localStorage.getItem("xionger_orders") || "[]")
+        .filter(o => o.contact === contact);
+      const seen = new Set(results.map(r => r.order_no));
+      localOrders.forEach(o => { if (!seen.has(o.order_no)) results.push(o); });
+
+      if (!results.length) {
+        box.innerHTML = `<div class="empty-slot" style="min-height:180px;"><div class="slot-title serif">未查到相关订单</div><div class="slot-desc">请核对联系方式「${contact}」是否与下单时一致</div></div>`;
+        return;
+      }
+
+      box.innerHTML = results.map(o => `
+        <div class="order-item">
+          <div class="order-item-head">
+            <strong style="color:var(--gold-bright);">订单号：${o.order_no}</strong>
+            <span class="order-status">${o.status || '待确认付款'}</span>
+          </div>
+          <div>商品：${o.product_name}（${o.price || ''}）</div>
+          <div>邀请码：${o.invite_code}</div>
+          <div>付款方式：${o.pay_method} · 联系方式：${o.contact}</div>
+          <div style="font-size:11px;color:rgba(255,240,204,0.6);margin-top:4px;">下单时间：${new Date(o.created_at).toLocaleString()}</div>
+        </div>
+      `).join("");
+    }
   </script>
 </body>
 </html>
