@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>熊二AI店铺 · 国潮盛世数字馆</title>
+  <meta name="description" content="熊二AI店铺 · 专属数字服务" />
+  <style>
+    :root {
+      --red-main: #b81d18;
+      --red-deep: #7a0e0c;
+      --red-bright: #e03426;
+      --gold: #f5c156;
+      --gold-bright: #ffe184;
+      --gold-dark: #c28725;
+      --jade: #158f7e;
+      --blue: #1e4b8f;
+      --glass-dark: rgba(46, 10, 10, 0.22);
+      --glass-card: rgba(78, 16, 14, 0.34);
+      --text-light: #fff8e7;
+      --text-gold: #ffe082;
+      --border-gold: rgba(255, 215, 110, 0.72);
+      --shadow-glow: 0 18px 46px rgba(32, 6, 6, 0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overflow: hidden; /* 页面整体固定，由各栏目内部独立上下滚动 */
+    }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-light);
+      background:
+        linear-gradient(180deg, rgba(60, 10, 10, 0.14) 0%, rgba(20, 6, 8, 0.08) 50%, rgba(28, 6, 8, 0.26) 100%),
+        url("./images/bg-china.jpg") center center / cover no-repeat fixed;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 国潮动态特效层：飘落金粉 + 绯红花瓣 + 缓缓升起的孔明灯 */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    /* 晚霞流光呼吸 */
+    .fx-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(255, 200, 80, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(255, 90, 50, 0.24), transparent 45%);
+      animation: glowPulse 6s ease-in-out infinite alternate;
+    }
+    @keyframes glowPulse {
+      0% { opacity: 0.45; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* 金色流光粒子 */
+    .fx-spark {
+      position: absolute;
+      top: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffe680 45%, #ff9d2e 80%, transparent 100%);
+      box-shadow: 0 0 14px 4px rgba(255, 220, 100, 0.85);
+      animation: sparkFall linear infinite;
+    }
+    @keyframes sparkFall {
+      0% { transform: translateY(-20px) translateX(0) scale(0.8); opacity: 0; }
+      10% { opacity: 1; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(108vh) translateX(65px) scale(0.5); opacity: 0; }
+    }
+
+    /* 绯红国风花瓣 */
+    .fx-petal {
+      position: absolute;
+      top: -24px;
+      width: 14px;
+      height: 10px;
+      background: linear-gradient(135deg, #ff5e62, #ffb86c);
+      border-radius: 80% 0 80% 0;
+      box-shadow: 0 0 10px rgba(255, 94, 98, 0.65);
+      opacity: 0.9;
+      animation: petalFall linear infinite;
+    }
+    @keyframes petalFall {
+      0% { transform: translateY(-24px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translateY(52vh) translateX(48px) rotate(180deg); }
+      88% { opacity: 0.85; }
+      100% { transform: translateY(108vh) translateX(-20px) rotate(360deg); opacity: 0; }
+    }
+
+    /* 缓缓升起的金色孔明灯 */
+    .fx-lantern {
+      position: absolute;
+      bottom: -60px;
+      width: 26px;
+      height: 34px;
+      border-radius: 50% 50% 35% 35% / 60% 60% 30% 30%;
+      background: radial-gradient(circle at 50% 65%, #fff9d6 0%, #ffbe3b 45%, #d9381e 95%);
+      box-shadow: 0 0 22px 6px rgba(255, 180, 50, 0.75);
+      opacity: 0.9;
+      animation: lanternRise linear infinite;
+    }
+    .fx-lantern::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 4px;
+      background: #fff5b8;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #ffd000;
+    }
+    @keyframes lanternRise {
+      0% { transform: translateY(0) translateX(0) scale(0.75); opacity: 0; }
+      15% { opacity: 0.92; }
+      50% { transform: translateY(-55vh) translateX(22px) scale(0.95); }
+      85% { opacity: 0.8; }
+      100% { transform: translateY(-115vh) translateX(-18px) scale(0.65); opacity: 0; }
+    }
+
+    .serif {
+      font-family: "STSong", "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
+    }
+
+    /* 顶部鎏金红绸装饰条 */
+    .top-ribbon {
+      height: 5px;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, var(--red-deep), var(--gold-bright), var(--jade), var(--gold-bright), var(--red-deep));
+    }
+
+    /* 顶部导航 + 牌匾 */
+    header {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(112, 16, 14, 0.76), rgba(74, 10, 12, 0.56));
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border-gold);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-light);
+    }
+    .seal {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--red-bright), var(--red-deep));
+      border: 2px solid var(--gold-bright);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(245, 193, 86, 0.45);
+    }
+    .seal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-info strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: 3px;
+      background: linear-gradient(180deg, #fff5cf 0%, #f5c156 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-info span {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 232, 179, 0.85);
+      letter-spacing: 1.5px;
+    }
+
+    /* 三栏左右切换标签栏 */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 5, 6, 0.55);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-gold);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 240, 204, 0.85);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: all .25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(245, 193, 86, 0.16);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #d9261c 0%, #a3130f 100%);
+      color: var(--gold-bright);
+      box-shadow: 0 4px 16px rgba(224, 52, 38, 0.55), inset 0 0 0 1px var(--gold);
+    }
+
+    /* 主体左右滑动视口：留出四周视野，清晰透出宫殿与长城 */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      z-index: 5;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slider-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 2px solid var(--border-gold);
+      background: var(--glass-dark);
+      backdrop-filter: blur(4px);
+      box-shadow: var(--shadow-glow), inset 0 0 0 1px rgba(255, 225, 132, 0.22);
+      position: relative;
+    }
+    /* 四角中式鎏金回纹角饰 */
+    .slider-viewport::before,
+    .slider-viewport::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--gold-bright);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .slider-viewport::before {
+      top: 10px;
+      left: 10px;
+      border-right: none;
+      border-bottom: none;
+      border-top-left-radius: 8px;
+    }
+    .slider-viewport::after {
+      bottom: 10px;
+      right: 10px;
+      border-left: none;
+      border-top: none;
+      border-bottom-right-radius: 8px;
+    }
+
+    /* 横向滑动轨道 */
+    .slider-track {
+      display: flex;
+      height: 100%;
+      width: 300%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* 单个栏目：支持内部独立上下滚动 */
+    .slide-panel {
+      width: calc(100% / 3);
+      height: 100%;
+      overflow-y: auto;
+      padding: 28px 34px 48px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-dark) rgba(0, 0, 0, 0.25);
+    }
+    .slide-panel::-webkit-scrollbar { width: 8px; }
+    .slide-panel::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 999px; }
+    .slide-panel::-webkit-scrollbar-thumb { background: linear-gradient(var(--gold), var(--red-bright)); border-radius: 999px; }
+
+    /* 栏目标题横幅 */
+    .panel-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 22px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, rgba(184, 29, 24, 0.72) 0%, rgba(132, 18, 16, 0.62) 60%, rgba(21, 143, 126, 0.42) 100%);
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .banner-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #540908;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .panel-banner h2 {
+      font-size: 24px;
+      letter-spacing: 3px;
+      color: var(--gold-bright);
+    }
+    .panel-banner p {
+      font-size: 13px;
+      color: rgba(255, 244, 214, 0.86);
+    }
+    .swipe-tip {
+      font-size: 12px;
+      color: var(--gold-bright);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 193, 86, 0.45);
+    }
+
+    /* 空内容预留区：高通透琉璃框，清晰透出背后宫殿与长城 */
+    .empty-slot {
+      min-height: 300px;
+      border: 1.5px dashed rgba(255, 225, 132, 0.65);
+      border-radius: 18px;
+      background: rgba(58, 12, 12, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      gap: 10px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    .empty-slot .slot-title {
+      font-size: 19px;
+      color: var(--gold-bright);
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .empty-slot .slot-desc {
+      font-size: 14px;
+      color: rgba(255, 240, 204, 0.8);
+    }
+
+    /* 客服连接栏卡片 */
+    .support-card {
+      padding: 32px;
+      border-radius: 18px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, rgba(160, 22, 18, 0.72), rgba(21, 118, 108, 0.55));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .support-card h3 {
+      font-size: 22px;
+      color: var(--gold-bright);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .support-card p {
+      font-size: 14px;
+      color: rgba(255, 245, 220, 0.9);
+      max-width: 520px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4f0908;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 193, 86, 0.45);
+      transition: transform .2s, filter .2s;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    /* 底部左右切换控制条 */
+    .bottom-controls {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+    .arrow-btn {
+      background: rgba(84, 12, 12, 0.82);
+      color: var(--gold-bright);
+      border: 1.5px solid var(--border-gold);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .arrow-btn:hover:not(:disabled) {
+      background: var(--red-main);
+      transform: translateY(-1px);
+    }
+    .arrow-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .dots {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 225, 132, 0.35);
+      border: none;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .dot.active {
+      width: 28px;
+      background: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(255, 225, 132, 0.8);
+    }
+
+    @media (max-width: 760px) {
+      .header-inner { justify-content: center; padding: 10px 14px; }
+      .tab-btn { padding: 7px 14px; font-size: 13px; }
+      .stage-wrap { padding: 12px 10px 10px; }
+      .slide-panel { padding: 18px 16px 36px; }
+      .panel-banner h2 { font-size: 20px; }
+      .swipe-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fx-glow" aria-hidden="true"></div>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+  <div class="top-ribbon"></div>
+
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="javascript:goToSlide(0)">
+        <div class="seal">
+          <img src="./images/logo-xionger.jpg" alt="熊二AI店铺" />
+        </div>
+        <div class="brand-info">
+          <strong class="serif">熊二AI店铺</strong>
+          <span>AI商品 盛世国潮馆</span>
+        </div>
+      </a>
+
+      <nav class="tab-bar" id="tabBar">
+        <button class="tab-btn active" data-index="0">🏮 商品栏</button>
+        <button class="tab-btn" data-index="1">📜 订单查询栏</button>
+        <button class="tab-btn" data-index="2">💬 客服连接栏</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="slider-viewport" id="sliderViewport">
+      <div class="slider-track" id="sliderTrack">
+
+        <!-- 第一栏：商品栏（内部可独立往下滑动） -->
+        <section class="slide-panel" id="panelProducts">
+          <div class="panel-banner">
+            <div class="banner-left">
+              <div class="banner-badge serif">壹</div>
+              <div>
+                <h2 class="serif">商品栏</h2>
+                <p>Ai商品热门数字服务，本栏支持向下滑动浏览全部商品</p>
+              </div>
+            </div>
+            <span class="swipe-tip">← 左右滑动切换栏目 →</span>
+          </div>
+
+          <div class="empty-slot" id="productsSlot">
+            <!-- 商品列表预留区：后续上架商品后，可在此栏目内自由向下滚动浏览 -->
+            <div class="slot-title serif">🏮 商品栏内容暂空</div>
+            <div class="slot-desc">待后续Ai商品（支持本栏内向下滑动浏览）</div>
+          </div>
+        </section>
+
+        <!-- 第二栏：订单查询栏（内部可独立往下滑动） -->
+        <section class="slide-panel" id="panelOrders">
+          <div class="panel-banner">
+            <div class="banner-left">
+              <div class="banner-badge serif">贰</div>
+              <div>
+                <h2 class="serif">订单查询栏</h2>
+                <p>查询您的充值进度、账号交付状态与历史订单记录</p>
+              </div>
+            </div>
+            <span class="swipe-tip">← 左右滑动切换栏目 →</span>
+          </div>
+
+          <div class="empty-slot" id="orderQuerySlot">
+            <!-- 订单查询预留区 -->
+            <div class="slot-title serif">📜 订单查询栏内容暂空</div>
+            <div class="slot-desc">待后续配置订单号 / 邮箱查询功能</div>
+          </div>
+        </section>
+
+        <!-- 第三栏：客服连接栏（已接入 Tawk.to 在线客服） -->
+        <section class="slide-panel" id="panelSupport">
+          <div class="panel-banner">
+            <div class="banner-left">
+              <div class="banner-badge serif">叁</div>
+              <div>
+                <h2 class="serif">客服连接栏</h2>
+                <p>实时在线人工答疑、发送付款截图与极速发货对接</p>
+              </div>
+            </div>
+            <span class="swipe-tip">← 左右滑动切换栏目 →</span>
+          </div>
+
+          <div class="support-card" id="supportSlot">
+            <div>
+              <h3 class="serif">在线人工客服 · 实时聊天与发图</h3>
+              <p>点击右侧按钮立即弹出实时聊天窗口，支持直接文字咨询账号充值、Muse 账号注册，并可发送付款截图核验发货。</p>
+            </div>
+            <button type="button" class="btn-gold" onclick="openLiveChat()">立即开启在线客服</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- 底部左右切换按钮与指示点 -->
+    <div class="bottom-controls">
+      <button class="arrow-btn" id="prevBtn" onclick="stepSlide(-1)" disabled>← 上一栏</button>
+      <div class="dots" id="dotsWrap">
+        <button class="dot active" onclick="goToSlide(0)" aria-label="商品栏"></button>
+        <button class="dot" onclick="goToSlide(1)" aria-label="订单查询栏"></button>
+        <button class="dot" onclick="goToSlide(2)" aria-label="客服连接栏"></button>
+      </div>
+      <button class="arrow-btn" id="nextBtn" onclick="stepSlide(1)">下一栏 →</button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 3;
+    const track = document.getElementById("sliderTrack");
+    const viewport = document.getElementById("sliderViewport");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const dots = document.querySelectorAll(".dot");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function goToSlide(index) {
+      currentSlide = Math.max(0, Math.min(totalSlides - 1, index));
+      track.style.transform = `translateX(-${currentSlide * (100 / totalSlides)}%)`;
+
+      tabBtns.forEach((b, i) => b.classList.toggle("active", i === currentSlide));
+      dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function stepSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => goToSlide(Number(btn.dataset.index)));
+    });
+
+    // 支持手机/触屏左右滑动切换栏目，同时不影响栏内上下滚动
+    let startX = 0;
+    let startY = 0;
+    viewport.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) stepSlide(1);
+        else stepSlide(-1);
+      }
+    }, { passive: true });
+
+    // 支持键盘左右方向键切换
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") stepSlide(1);
+      if (e.key === "ArrowLeft") stepSlide(-1);
+    });
+
+    // 动态生成丰富的国潮特效：金色流光、绯红花瓣、升空孔明灯
+    (function initChinaFX() {
+      const layer = document.getElementById("fxLayer");
+      if (!layer) return;
+
+      // 18 个发光金粉
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("span");
+        el.className = "fx-spark";
+        const size = 5 + Math.random() * 6;
+        el.style.width = size + "px";
+        el.style.height = size + "px";
+        el.style.left = (Math.random() * 100) + "%";
+        el.style.animationDuration = (6 + Math.random() * 6) + "s";
+        el.style.animationDelay = (-Math.random() * 10) + "s";
+        layer.appendChild(el);
+      }
+
+      // 12 片旋转飘落的绯红花瓣
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement("span");
+        el.className = "fx-petal";
+        el.style.left = (Math.random() * 100) + "%";
+        el.style.animationDuration = (7 + Math.random() * 6) + "s";
+        el.style.animationDelay = (-Math.random() * 10) + "s";
+        layer.appendChild(el);
+      }
+
+      // 7 盏缓缓升空的金色孔明灯（集中在左右两侧视野，不挡文字）
+      const lanternPos = [4, 11, 18, 82, 88, 94, 50];
+      lanternPos.forEach((leftPct, idx) => {
+        const el = document.createElement("span");
+        el.className = "fx-lantern";
+        el.style.left = leftPct + "%";
+        el.style.animationDuration = (11 + idx * 1.6) + "s";
+        el.style.animationDelay = (-idx * 2.3) + "s";
+        layer.appendChild(el);
+      });
+    })();
+  </script>
+
+  <!--Start of Tawk.to Script (按需懒加载，打开网页绝不闪烁)-->
+  <script type="text/javascript">
+    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+    var tawkLoaded = false;
+
+    Tawk_API.onLoad = function () {
+      Tawk_API.maximize();
+    };
+    Tawk_API.onChatMinimized = function () {
+      Tawk_API.hideWidget();
+    };
+
+    function openLiveChat() {
+      if (!tawkLoaded) {
+        tawkLoaded = true;
+        var btn = document.querySelector(".btn-gold");
+        if (btn) btn.textContent = "正在连接客服...";
+        var s1 = document.createElement("script");
+        s1.async = true;
+        s1.src = 'https://embed.tawk.to/6b18ebac42a8cb440231c125/1k9clh6u2';
+        s1.charset = 'UTF-8';
+        s1.setAttribute('crossorigin', '*');
+        s1.onload = function () {
+          if (btn) btn.textContent = "立即开启在线客服";
+        };
+        document.body.appendChild(s1);
+      } else if (window.Tawk_API && typeof window.Tawk_API.maximize === "function") {
+        window.Tawk_API.showWidget();
+        window.Tawk_API.maximize();
+      }
+    }
+  </script>
+  <!--End of Tawk.to Script-->
+</body>
+</html>
