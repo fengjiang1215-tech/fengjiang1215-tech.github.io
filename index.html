@@ -672,8 +672,9 @@
           <div class="chat-box" id="supportSlot">
             <div class="chat-gate" id="chatGate" style="display:none;">
               <h3 class="serif">🔄 换机同步聊天记录</h3>
-              <p>如果您换了新手机或新浏览器，输入之前用过的 <strong>QQ号 / 手机号 / 专属昵称</strong> 即可同步历史聊天记录。</p>
-              <input type="text" id="guestIdInput" placeholder="请输入 QQ号 / 手机号 / 昵称" />
+              <p>当前设备专属凭证：<strong id="currentSidShow" style="color:#ffe184;user-select:all;"></strong> <a href="javascript:copyCurrentSid()" style="color:#9bf6c3;text-decoration:underline;margin-left:4px;">复制</a></p>
+              <p style="font-size:12px;">换新手机时，输入上面保存的凭证（或您绑定的 QQ / 手机号）即可找回全部历史记录。</p>
+              <input type="text" id="guestIdInput" placeholder="输入凭证 / QQ号 / 手机号" />
               <div style="display:flex;gap:10px;">
                 <button type="button" id="cancelGateBtn" style="background:rgba(255,255,255,0.16);color:#fff;">取消</button>
                 <button type="button" id="enterChatBtn">确认同步</button>
@@ -852,6 +853,32 @@
     const chatStatus = document.getElementById("chatStatus");
 
     let renderedIds = new Set();
+    let maxAdminMsgId = 0;
+    let chatInited = false;
+
+    function playDingDong() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.3);
+        });
+      } catch {}
+    }
+
+    function copyCurrentSid() {
+      const code = sessionId.startsWith("user_") ? sessionId.slice(5) : sessionId;
+      navigator.clipboard?.writeText(code).then(() => alert("已复制专属凭证：" + code));
+    }
 
     function persistSession(sid) {
       sessionId = sid;
@@ -859,6 +886,8 @@
       setCookie("xionger_sid_v2", sid);
       idbSet("xionger_sid_v2", sid);
       guestLabel.textContent = sid.startsWith("user_") ? `客户 ${sid.slice(5)}` : "专属在线客服";
+      const showEl = document.getElementById("currentSidShow");
+      if (showEl) showEl.textContent = sid.startsWith("user_") ? sid.slice(5) : sid;
     }
 
     async function initGuestSession() {
@@ -875,10 +904,13 @@
 
     enterChatBtn.addEventListener("click", () => {
       const val = guestIdInput.value.trim();
-      if (!val) return alert("请输入您的 QQ号、手机号或专属昵称！");
-      persistSession(`user_${val}`);
+      if (!val) return alert("请输入凭证、QQ号或手机号！");
+      const targetSid = val.startsWith("guest_") || val.startsWith("user_") ? val : `user_${val}`;
+      persistSession(targetSid);
       chatGate.style.display = "none";
       renderedIds.clear();
+      chatInited = false;
+      maxAdminMsgId = 0;
       chatMessagesEl.innerHTML = `
         <div class="msg-row admin">
           <div class="msg-bubble">已同步身份「${val}」！正在为您加载历史聊天记录...</div>
@@ -950,7 +982,16 @@
         );
         if (!res.ok) return;
         const data = await res.json();
-        data.forEach(appendMessage);
+        let newestAdminId = maxAdminMsgId;
+        data.forEach(m => {
+          if (m.sender === "admin" && m.id > newestAdminId) newestAdminId = m.id;
+          appendMessage(m);
+        });
+        if (chatInited && newestAdminId > maxAdminMsgId) {
+          playDingDong();
+        }
+        maxAdminMsgId = newestAdminId;
+        chatInited = true;
         chatStatus.textContent = "● 在线免代理直连";
       } catch (e) {
         chatStatus.textContent = "● 连接重连中...";
