@@ -82,41 +82,66 @@
 
     header {
       flex-shrink: 0;
-      padding: 12px 16px;
+      padding: 10px 16px;
       background: #2e1010;
-      border-bottom: 1px solid rgba(245, 193, 86, 0.4);
+      border-bottom: 1px solid rgba(245, 193, 86, 0.38);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
     header h1 { font-size: 16px; color: #ffe184; white-space: nowrap; }
-    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(245, 193, 86, 0.32);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
     .staff-tag {
-      font-size: 12px;
+      font-size: 11px;
       color: #9bf6c3;
-      background: rgba(21, 143, 126, 0.25);
-      border: 1px solid rgba(155, 246, 195, 0.35);
-      padding: 5px 10px;
+      background: rgba(21, 143, 126, 0.22);
+      border: 1px solid rgba(155, 246, 195, 0.32);
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
     .nav-mode-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff6e0;
-      border: 1px solid rgba(245, 193, 86, 0.4);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
+      background: transparent;
+      color: rgba(255, 246, 224, 0.8);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.16s, color 0.16s;
+    }
+    .nav-mode-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
     }
     .nav-mode-btn.active {
       background: linear-gradient(135deg, #ffe184, #c28725);
       color: #4f0908;
-      border-color: #ffe184;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
 
     .orders-panel, .products-panel {
@@ -577,6 +602,27 @@
     }
 
     @media (max-width: 760px) {
+      header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .header-brand { flex: 1; }
+      header h1 { font-size: 15px; }
+      .header-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .nav-mode-btn {
+        padding: 8px 6px;
+        font-size: 12px;
+        text-align: center;
+      }
+      .sound-btn, .shop-status-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
       .sidebar { width: 100%; border-right: none; }
       .chat-area {
         position: absolute;
@@ -605,16 +651,34 @@
   </div>
 
   <header>
-    <h1>🐻 多客服工作台</h1>
-    <div class="header-right">
+    <div class="header-brand">
+      <h1>🐻 多客服工作台</h1>
+      <span class="staff-tag" id="staffTag"></span>
+    </div>
+    <div class="header-tabs">
       <button class="nav-mode-btn active" id="modeChatBtn" onclick="switchAdminMode('chat')">💬 客服聊天</button>
       <button class="nav-mode-btn" id="modeOrdersBtn" onclick="switchAdminMode('orders')">📦 订单管理 <span id="pendingOrderBadge"></span></button>
       <button class="nav-mode-btn" id="modeProductsBtn" onclick="switchAdminMode('products')">🛍️ 商品管理</button>
-      <span class="staff-tag" id="staffTag"></span>
-      <button class="shop-status-btn" id="shopStatusBtn" onclick="toggleShopStatus()">🟢 店铺：营业中（点击打烊）</button>
+    </div>
+    <div class="header-actions">
       <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
+      <button class="shop-status-btn" id="shopStatusBtn" onclick="openShopStatusConfirm()">🟢 营业中</button>
     </div>
   </header>
+
+  <div class="order-modal-mask" id="shopConfirmMask" onclick="if(event.target===this) closeShopConfirmModal()">
+    <div class="order-modal-card" style="width:min(420px, 100%);">
+      <div class="order-modal-head">
+        <h3 id="shopConfirmTitle">⚠️ 确认店铺打烊？</h3>
+        <button class="order-modal-close" onclick="closeShopConfirmModal()" title="取消">✕</button>
+      </div>
+      <div class="order-detail-box" id="shopConfirmDesc" style="margin-bottom:16px;"></div>
+      <div class="order-modal-actions">
+        <button class="nav-mode-btn" style="border:1px solid rgba(245,193,86,0.4);" onclick="closeShopConfirmModal()">取消</button>
+        <button class="del-btn" id="shopConfirmActionBtn" style="padding:8px 18px;font-size:13px;" onclick="confirmToggleShopStatus()">🔴 再次确认：立即打烊</button>
+      </div>
+    </div>
+  </div>
 
   <div class="orders-panel" id="ordersPanel">
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
@@ -796,16 +860,37 @@
       const btn = document.getElementById("shopStatusBtn");
       if (!btn) return;
       btn.classList.toggle("closed", isShopClosed);
-      btn.textContent = isShopClosed ? "🔴 店铺：已打烊（点击营业）" : "🟢 店铺：营业中（点击打烊）";
+      btn.textContent = isShopClosed ? "🔴 已打烊" : "🟢 营业中";
     }
 
-    async function toggleShopStatus() {
+    function openShopStatusConfirm() {
       const nextClosed = !isShopClosed;
-      const tip = nextClosed
-        ? "确定要【一键打烊】关闭网站吗？\n关闭后客户打开网站将看到打烊提示，无法浏览和下单。"
-        : "确定要【一键营业】重新开启网站吗？\n开启后客户可立即正常浏览和下单。";
-      if (!confirm(tip)) return;
+      const titleEl = document.getElementById("shopConfirmTitle");
+      const descEl = document.getElementById("shopConfirmDesc");
+      const actionBtn = document.getElementById("shopConfirmActionBtn");
+      if (nextClosed) {
+        titleEl.textContent = "⚠️ 确认要【一键打烊】吗？";
+        descEl.innerHTML = "为防止误触，请再次确认：<br/>打烊后客户打开网站将看到<strong>打烊提示</strong>，暂时无法浏览商品和下单。";
+        actionBtn.className = "del-btn";
+        actionBtn.style.cssText = "padding:8px 18px;font-size:13px;background:rgba(220,38,38,0.45);color:#fff;border-color:#f87171;";
+        actionBtn.textContent = "🔴 再次确认：立即打烊";
+      } else {
+        titleEl.textContent = "🟢 确认要【恢复营业】吗？";
+        descEl.innerHTML = "请再次确认：<br/>恢复营业后，客户将可以立即正常浏览商品并下单购买。";
+        actionBtn.className = "ship-btn";
+        actionBtn.style.cssText = "padding:8px 18px;font-size:13px;";
+        actionBtn.textContent = "🟢 再次确认：恢复营业";
+      }
+      document.getElementById("shopConfirmMask").classList.add("open");
+    }
 
+    function closeShopConfirmModal() {
+      document.getElementById("shopConfirmMask").classList.remove("open");
+    }
+
+    async function confirmToggleShopStatus() {
+      const nextClosed = !isShopClosed;
+      closeShopConfirmModal();
       const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
@@ -1093,8 +1178,9 @@
     }
 
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && activeModalOrderNo) {
-        closeOrderModal();
+      if (e.key === "Escape") {
+        if (activeModalOrderNo) closeOrderModal();
+        closeShopConfirmModal();
       }
     });
 
