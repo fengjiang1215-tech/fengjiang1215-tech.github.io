@@ -714,7 +714,10 @@
           <button class="back-btn" onclick="closeMobileChat()">← 返回</button>
           <span class="chat-title-text" id="activeTitle">请选择一个会话</span>
         </div>
-        <button class="del-btn" id="deleteSessionBtn" style="display:none;" onclick="archiveActiveSession()">✅ 完结移出</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button class="del-btn" id="blockSessionBtn" style="display:none;background:rgba(127,29,29,0.55);color:#fecaca;border-color:#f87171;" onclick="blockActiveSession()">🚫 拉黑</button>
+          <button class="del-btn" id="deleteSessionBtn" style="display:none;" onclick="archiveActiveSession()">✅ 完结移出</button>
+        </div>
       </div>
       <div class="chat-list" id="chatList"></div>
       <div class="reply-bar">
@@ -784,6 +787,7 @@
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
     let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
     let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
+    let blockedSessions = JSON.parse(localStorage.getItem("xionger_blocked_sessions") || "[]");
     let cachedOrders = [];
     let activeModalOrderNo = null;
     let currentAdminMode = "chat";
@@ -810,7 +814,7 @@
           body: JSON.stringify({
             session_id: ADMIN_SYNC_SID,
             sender: "system",
-            content: JSON.stringify({ hiddenOrders, archivedMap }),
+            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions }),
             image_url: null
           })
         });
@@ -1041,6 +1045,10 @@
     }
     function saveArchivedMap() {
       localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
+      pushAdminSyncCloud();
+    }
+    function saveBlockedSessions() {
+      localStorage.setItem("xionger_blocked_sessions", JSON.stringify(blockedSessions));
       pushAdminSyncCloud();
     }
 
@@ -1288,15 +1296,19 @@
           } catch {}
         }
 
-        // 从云端同步多设备已移出订单与已完结会话（全量合并 + 本地历史记录自动补推云端）
+        // 从云端同步多设备已移出订单、已完结会话与黑名单（全量合并 + 本地历史记录自动补推云端）
         const syncMsgs = allMsgs.filter(m => m.session_id === ADMIN_SYNC_SID);
         const cloudHiddenSet = new Set();
+        const cloudBlockedSet = new Set();
         const cloudArchivedMap = {};
         syncMsgs.forEach(sm => {
           try {
             const syncData = JSON.parse(sm.content || "{}");
             if (Array.isArray(syncData.hiddenOrders)) {
               syncData.hiddenOrders.forEach(o => cloudHiddenSet.add(o));
+            }
+            if (Array.isArray(syncData.blockedSessions)) {
+              syncData.blockedSessions.forEach(sid => cloudBlockedSet.add(sid));
             }
             if (syncData.archivedMap && typeof syncData.archivedMap === "object") {
               Object.entries(syncData.archivedMap).forEach(([sid, id]) => {
@@ -1319,6 +1331,17 @@
           localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
         }
 
+        let blockedChanged = false;
+        cloudBlockedSet.forEach(sid => {
+          if (!blockedSessions.includes(sid)) {
+            blockedSessions.push(sid);
+            blockedChanged = true;
+          }
+        });
+        if (blockedChanged) {
+          localStorage.setItem("xionger_blocked_sessions", JSON.stringify(blockedSessions));
+        }
+
         let archivedChanged = false;
         Object.entries(cloudArchivedMap).forEach(([sid, id]) => {
           if (!archivedMap[sid] || id > archivedMap[sid]) {
@@ -1330,10 +1353,15 @@
           localStorage.setItem("xionger_admin_archived_map", JSON.stringify(archivedMap));
         }
 
-        // 若本机存在云端尚未记录的已完结会话或已隐藏订单，自动补推一次到云端
+        // 若本机存在云端尚未记录的已完结会话、已隐藏订单或黑名单，自动补推一次到云端
         let needPushToCloud = false;
         for (const o of hiddenOrders) {
           if (!cloudHiddenSet.has(o)) { needPushToCloud = true; break; }
+        }
+        if (!needPushToCloud) {
+          for (const sid of blockedSessions) {
+            if (!cloudBlockedSet.has(sid)) { needPushToCloud = true; break; }
+          }
         }
         if (!needPushToCloud) {
           for (const [sid, id] of Object.entries(archivedMap)) {
@@ -1355,7 +1383,7 @@
         const myInternalSender = `QQ:${staffQQ}`;
         let newestId = maxKnownMsgId;
         allMsgs.forEach(m => {
-          if (isSystemSid(m.session_id)) return;
+          if (isSystemSid(m.session_id) || blockedSessions.includes(m.session_id)) return;
           const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
           if (isIncoming && m.id > newestId) newestId = m.id;
         });
@@ -1390,7 +1418,7 @@
       const myInternalSender = `QQ:${staffQQ}`;
 
       allMsgs.forEach(m => {
-        if (isSystemSid(m.session_id)) return;
+        if (isSystemSid(m.session_id) || blockedSessions.includes(m.session_id)) return;
         latestMap.set(m.session_id, m);
         const lastReadId = readMap[m.session_id] || 0;
         const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
@@ -1423,7 +1451,7 @@
 
       const customerSessions = Array.from(latestMap.values())
         .filter(s => {
-          if (s.session_id === INTERNAL_SID || isSystemSid(s.session_id)) return false;
+          if (s.session_id === INTERNAL_SID || isSystemSid(s.session_id) || blockedSessions.includes(s.session_id)) return false;
           const archId = archivedMap[s.session_id] || 0;
           return s.id > archId;
         })
@@ -1458,6 +1486,7 @@
       document.getElementById("activeTitle").textContent = isInternal
         ? "🛡️ 客服内部群聊（仅客服可见）"
         : formatCustomerName(sid);
+      document.getElementById("blockSessionBtn").style.display = isInternal ? "none" : "inline-block";
       document.getElementById("deleteSessionBtn").style.display = isInternal ? "none" : "inline-block";
       document.getElementById("mainWrap").classList.add("mobile-chat-open");
       renderSessions();
@@ -1490,6 +1519,19 @@
         `;
       }).join("");
       box.scrollTop = box.scrollHeight;
+    }
+
+    function blockActiveSession() {
+      if (!activeSid || activeSid === INTERNAL_SID) return;
+      const name = formatCustomerName(activeSid);
+      if (!confirm(`确定永久拉黑「${name}」吗？\n拉黑后全设备同步生效：该客户将被静默屏蔽，今后发任何消息都不会再弹出、不响提示音、不显示红点。`)) return;
+      if (!blockedSessions.includes(activeSid)) {
+        blockedSessions.push(activeSid);
+        saveBlockedSessions();
+      }
+      showToast(`🚫 已永久拉黑 ${name}（全设备同步）`);
+      closeMobileChat();
+      renderSessions();
     }
 
     function archiveActiveSession() {
