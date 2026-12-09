@@ -1648,7 +1648,15 @@
         return;
       }
 
-      box.innerHTML = results.map(o => `
+      box.innerHTML = results.map(o => {
+        const deliv = (o.delivery_info || "").trim();
+        const delivHtml = deliv
+          ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(21,143,126,0.25);border:1px solid #9bf6c3;color:#e6fff2;word-break:break-all;">
+               <strong style="color:#ffe184;">📦 发货详情 / 收货地址：</strong><br />
+               <span>${deliv.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#9bf6c3;text-decoration:underline;">$1</a>')}</span>
+             </div>`
+          : "";
+        return `
         <div class="order-item">
           <div class="order-item-head">
             <strong style="color:var(--gold-bright);">订单号：${o.order_no}</strong>
@@ -1658,8 +1666,10 @@
           <div>邀请码：${o.invite_code}</div>
           <div>付款方式：${o.pay_method} · 联系方式：${o.contact}</div>
           <div style="font-size:11px;color:rgba(255,240,204,0.6);margin-top:4px;">下单时间：${new Date(o.created_at).toLocaleString()}</div>
+          ${delivHtml}
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
   </script>
 </body>
