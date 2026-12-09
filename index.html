@@ -1274,7 +1274,6 @@
   <script>
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
-    // 从该时间点起的新订单自动计入已售并扣减库存（删假单会自动恢复库存）
     const STOCK_START_AT = "2026-12-09T13:37:00Z";
 
     function setCookie(name, val) {
@@ -1549,7 +1548,7 @@
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ===== 商品配置（每个商品最多可拍 stock 单，拍满自动变为「已售罄」禁止下单） =====
+    // ===== 商品配置（支持后台「商品管理」实时修改数量与一键售罄） =====
     const PRODUCTS = [
       {
         id: "muse-1b",
@@ -1642,31 +1641,40 @@
       }
     ];
 
-    let soldCountMap = {};
+    let stockConfigMap = {};
+    let recentOrderRows = [];
     let activeProduct = PRODUCTS[0];
     let selectedPayMethod = "支付宝";
     let pendingOrder = null;
     let lastCreatedOrder = null;
 
     function getRemainingStock(p) {
-      const sold = soldCountMap[p.name] || 0;
-      return Math.max(0, Number(p.stock) - sold);
+      const cfg = stockConfigMap[p.id];
+      const baseStock = cfg ? Number(cfg.stock) : Number(p.stock);
+      const since = (cfg && cfg.since) ? cfg.since : STOCK_START_AT;
+      const sinceMs = new Date(since).getTime();
+      const sold = recentOrderRows.filter(o =>
+        o.product_name === p.name && new Date(o.created_at).getTime() >= sinceMs
+      ).length;
+      return Math.max(0, baseStock - sold);
     }
 
     async function syncProductStocks() {
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/orders?select=product_name,created_at&created_at=gte.${encodeURIComponent(STOCK_START_AT)}`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-        );
-        if (!res.ok) return;
-        const rows = await res.json();
-        const nextMap = {};
-        rows.forEach(r => {
-          if (!r.product_name) return;
-          nextMap[r.product_name] = (nextMap[r.product_name] || 0) + 1;
-        });
-        soldCountMap = nextMap;
+        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+        const [cfgRes, ordRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.sys_stock_config&order=created_at.desc&limit=1`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/orders?select=product_name,created_at&created_at=gte.${encodeURIComponent(STOCK_START_AT)}`, { headers })
+        ]);
+        if (cfgRes.ok) {
+          const cfgRows = await cfgRes.json();
+          if (cfgRows.length > 0) {
+            try { stockConfigMap = JSON.parse(cfgRows[0].content || "{}"); } catch {}
+          }
+        }
+        if (ordRes.ok) {
+          recentOrderRows = await ordRes.json();
+        }
         renderProducts();
       } catch {}
     }
