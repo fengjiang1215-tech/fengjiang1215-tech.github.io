@@ -320,6 +320,7 @@
     const INTERNAL_SID = "staff_internal_group";
 
     let staffQQ = localStorage.getItem("xionger_staff_qq") || "";
+    let isLoggedIn = localStorage.getItem("xionger_staff_logged_in") === "1";
     document.getElementById("qqInput").value = staffQQ;
 
     let allMsgs = [];
@@ -376,11 +377,21 @@
       }
       staffQQ = qq;
       localStorage.setItem("xionger_staff_qq", staffQQ);
+      localStorage.setItem("xionger_staff_logged_in", "1");
+      enterDashboard();
+    }
+
+    let pollTimer = null;
+    function enterDashboard() {
       document.getElementById("staffTag").textContent = `客服 QQ: ${staffQQ}`;
       document.getElementById("loginMask").style.display = "none";
       playDingDong();
       loadAll();
-      setInterval(loadAll, 2500);
+      if (!pollTimer) pollTimer = setInterval(loadAll, 2500);
+    }
+
+    if (isLoggedIn && staffQQ) {
+      enterDashboard();
     }
     document.getElementById("pwdInput").addEventListener("keydown", e => {
       if (e.key === "Enter") doLogin();
@@ -424,6 +435,11 @@
         renderSessions();
         if (activeSid) renderChat();
       } catch {}
+    }
+
+    function formatCustomerName(sid) {
+      if (sid.startsWith("user_")) return `客户 ${sid.slice(5)}`;
+      return `访客 ${sid.slice(-6)}`;
     }
 
     function renderSessions() {
@@ -476,7 +492,7 @@
             return `
               <div class="session-item ${s.session_id === activeSid ? 'active' : ''}" onclick="selectSession('${s.session_id}')">
                 <div class="session-meta">
-                  <div class="session-id">访客 ${s.session_id.slice(-6)}</div>
+                  <div class="session-id">${formatCustomerName(s.session_id)}</div>
                   <div class="session-preview">${s.image_url ? '[图片] ' : ''}${s.content || ''}</div>
                 </div>
                 ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
@@ -498,7 +514,7 @@
       const isInternal = sid === INTERNAL_SID;
       document.getElementById("activeTitle").textContent = isInternal
         ? "🛡️ 客服内部群聊（仅客服可见）"
-        : `访客 ${sid.slice(-6)}`;
+        : formatCustomerName(sid);
       document.getElementById("deleteSessionBtn").style.display = isInternal ? "none" : "inline-block";
       document.getElementById("mainWrap").classList.add("mobile-chat-open");
       renderSessions();
@@ -535,7 +551,7 @@
 
     function archiveActiveSession() {
       if (!activeSid || activeSid === INTERNAL_SID) return;
-      if (!confirm(`确定将「访客 ${activeSid.slice(-6)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
+      if (!confirm(`确定将「${formatCustomerName(activeSid)}」标记为已完结并移出列表吗？\n（聊天记录会保留，客户下次发消息会自动重新弹出并接回历史记录）`)) return;
 
       const lastMsg = [...allMsgs].reverse().find(m => m.session_id === activeSid);
       if (lastMsg) {

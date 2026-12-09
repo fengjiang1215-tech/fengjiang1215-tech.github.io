@@ -377,6 +377,54 @@
       background: rgba(40, 8, 8, 0.45);
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      position: relative;
+    }
+    .chat-gate {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: rgba(42, 8, 8, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+      gap: 12px;
+    }
+    .chat-gate h3 { color: var(--gold-bright); font-size: 18px; letter-spacing: 1.5px; }
+    .chat-gate p { font-size: 13px; color: rgba(255, 240, 204, 0.8); max-width: 340px; }
+    .chat-gate input {
+      width: min(300px, 100%);
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+    }
+    .chat-gate button {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+      color: #4f0908;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .switch-id-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffe184;
+      border: 1px solid rgba(245, 193, 86, 0.45);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      margin-left: 8px;
     }
     .chat-header {
       padding: 12px 18px;
@@ -622,9 +670,18 @@
           </div>
 
           <div class="chat-box" id="supportSlot">
+            <div class="chat-gate" id="chatGate">
+              <h3 class="serif">🔐 锁定专属聊天身份</h3>
+              <p>输入您的 <strong>QQ号 / 手机号 / 专属昵称</strong>，下次打开或换手机输入同一个号码，即可永久找回全部历史聊天记录！</p>
+              <input type="text" id="guestIdInput" placeholder="请输入 QQ号 / 手机号 / 昵称" />
+              <button type="button" id="enterChatBtn">进入专属客服聊天</button>
+            </div>
             <div class="chat-header">
-              <span>🐻 熊二AI店铺 · 专属在线客服</span>
-              <span class="chat-status" id="chatStatus">● 在线免代理直连</span>
+              <span>🐻 熊二AI店铺 · <span id="guestLabel">专属在线客服</span></span>
+              <div>
+                <span class="chat-status" id="chatStatus">● 在线免代理直连</span>
+                <button type="button" class="switch-id-btn" id="switchIdBtn">切换账号</button>
+              </div>
             </div>
             <div class="chat-messages" id="chatMessages">
               <div class="msg-row admin">
@@ -744,12 +801,22 @@
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
 
-    let sessionId = localStorage.getItem("xionger_chat_sid");
-    if (!sessionId) {
-      sessionId = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
-      localStorage.setItem("xionger_chat_sid", sessionId);
+    function setCookie(name, val) {
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
+    }
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+      return m ? decodeURIComponent(m[2]) : "";
     }
 
+    let guestKey = localStorage.getItem("xionger_guest_key") || getCookie("xionger_guest_key") || "";
+    let sessionId = guestKey ? `user_${guestKey}` : "";
+
+    const chatGate = document.getElementById("chatGate");
+    const guestIdInput = document.getElementById("guestIdInput");
+    const enterChatBtn = document.getElementById("enterChatBtn");
+    const guestLabel = document.getElementById("guestLabel");
+    const switchIdBtn = document.getElementById("switchIdBtn");
     const chatMessagesEl = document.getElementById("chatMessages");
     const chatTextInput = document.getElementById("chatTextInput");
     const chatSendBtn = document.getElementById("chatSendBtn");
@@ -758,6 +825,39 @@
     const chatStatus = document.getElementById("chatStatus");
 
     let renderedIds = new Set();
+
+    function activateGuest(key) {
+      guestKey = key.trim();
+      sessionId = `user_${guestKey}`;
+      localStorage.setItem("xionger_guest_key", guestKey);
+      setCookie("xionger_guest_key", guestKey);
+      guestLabel.textContent = `客户 ${guestKey}`;
+      chatGate.style.display = "none";
+      renderedIds.clear();
+      chatMessagesEl.innerHTML = `
+        <div class="msg-row admin">
+          <div class="msg-bubble">您好 ${guestKey}！欢迎回到熊二AI店铺～咨询账号充值、Muse账号注册或发送付款截图，请直接在下方发消息或点 📷 发图！</div>
+        </div>
+      `;
+      fetchMessages();
+    }
+
+    enterChatBtn.addEventListener("click", () => {
+      const val = guestIdInput.value.trim();
+      if (!val) return alert("请输入您的 QQ号、手机号或专属昵称！");
+      activateGuest(val);
+    });
+    guestIdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") enterChatBtn.click();
+    });
+    switchIdBtn.addEventListener("click", () => {
+      guestIdInput.value = guestKey;
+      chatGate.style.display = "flex";
+    });
+
+    if (guestKey) {
+      activateGuest(guestKey);
+    }
 
     function formatTime(iso) {
       const d = new Date(iso);
@@ -797,6 +897,7 @@
     }
 
     async function fetchMessages() {
+      if (!sessionId) return;
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(sessionId)}&order=created_at.asc`,
@@ -817,6 +918,7 @@
     }
 
     async function sendMessage(content, imageUrl = null) {
+      if (!sessionId) return;
       chatSendBtn.disabled = true;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
@@ -857,7 +959,7 @@
     chatImgBtn.addEventListener("click", () => chatFileInput.click());
     chatFileInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
-      if (!file) return;
+      if (!file || !sessionId) return;
       chatSendBtn.disabled = true;
       chatStatus.textContent = "● 正在上传图片...";
       try {
