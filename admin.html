@@ -94,16 +94,126 @@
       color: #4f0908;
       border-color: #ffe184;
     }
-    .orders-panel {
+
+    .orders-panel, .products-panel {
       flex: 1;
       overflow-y: auto;
       padding: 18px;
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       background: #1a0c0c;
     }
-    .orders-panel.active { display: flex; }
+    .orders-panel.active, .products-panel.active { display: flex; }
+
+    /* 后台商品管理卡片 */
+    .admin-zone-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffe184;
+      padding-left: 10px;
+      border-left: 3px solid #ffe184;
+      margin-bottom: 10px;
+    }
+    .admin-prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .admin-prod-card {
+      background: #2b1111;
+      border: 1.5px solid rgba(245, 193, 86, 0.48);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .admin-prod-card.sold-out {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: #261010;
+    }
+    .admin-prod-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-prod-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 6px;
+      flex-shrink: 0;
+      border: 1.5px solid #f5c156;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .admin-prod-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .admin-prod-info { flex: 1; min-width: 0; }
+    .admin-prod-name { font-size: 15px; font-weight: 800; color: #ffe184; }
+    .admin-prod-sub { font-size: 12px; color: rgba(255, 240, 204, 0.72); margin-top: 2px; }
+    .admin-prod-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .admin-prod-price { font-size: 16px; font-weight: 900; color: #ffde7a; }
+    .admin-stock-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #9bf6c3;
+      background: rgba(21, 143, 126, 0.25);
+      border: 1px solid rgba(155, 246, 195, 0.4);
+    }
+    .admin-stock-badge.sold-out {
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.28);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+    .admin-stock-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(245, 193, 86, 0.28);
+    }
+    .stock-num-input {
+      width: 68px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 193, 86, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+    }
+    .stock-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 193, 86, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffe184;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .stock-step-btn:hover { background: rgba(245, 193, 86, 0.24); }
+
     .admin-order-card {
       background: #2b1111;
       border: 1px solid rgba(245, 193, 86, 0.45);
@@ -474,6 +584,7 @@
     <div class="header-right">
       <button class="nav-mode-btn active" id="modeChatBtn" onclick="switchAdminMode('chat')">💬 客服聊天</button>
       <button class="nav-mode-btn" id="modeOrdersBtn" onclick="switchAdminMode('orders')">📦 订单管理 <span id="pendingOrderBadge"></span></button>
+      <button class="nav-mode-btn" id="modeProductsBtn" onclick="switchAdminMode('products')">🛍️ 商品管理</button>
       <span class="staff-tag" id="staffTag"></span>
       <button class="shop-status-btn" id="shopStatusBtn" onclick="toggleShopStatus()">🟢 店铺：营业中（点击打烊）</button>
       <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
@@ -482,6 +593,11 @@
 
   <div class="orders-panel" id="ordersPanel">
     <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
+  </div>
+
+  <!-- 商品库存管理面板 -->
+  <div class="products-panel" id="productsPanel">
+    <div style="text-align:center;color:#999;padding:30px;">正在加载商品列表...</div>
   </div>
 
   <div class="order-modal-mask" id="orderModalMask" onclick="if(event.target===this) closeOrderModal()">
@@ -528,6 +644,41 @@
     const ADMIN_PWD = "fjfeng20051215";
     const INTERNAL_SID = "staff_internal_group";
     const SHOP_CONFIG_SID = "sys_shop_config";
+    const STOCK_CONFIG_SID = "sys_stock_config";
+    const DEFAULT_STOCK_START_AT = "2026-12-09T13:37:00Z";
+
+    const SHOP_PRODUCTS = [
+      {
+        id: "muse-1b",
+        zone: "muse",
+        zoneLabel: "⚡ Muse 专区",
+        name: "muse 10亿token",
+        sub: "填写邀请码 · 极速到账",
+        price: "¥0.60",
+        defaultStock: 4,
+        icon: "./images/muse-icon.png"
+      },
+      {
+        id: "muse-account-1b",
+        zone: "muse",
+        zoneLabel: "⚡ Muse 专区",
+        name: "Muse 10亿成品号",
+        sub: "ic邮箱注册 · 账号+密码+2FA",
+        price: "¥1.69",
+        defaultStock: 4,
+        icon: "./images/muse-icon.png"
+      },
+      {
+        id: "gemini-pro-3m",
+        zone: "gemini",
+        zoneLabel: "💎 Gemini 专区",
+        name: "Gemini pro 3个月自助代订",
+        sub: "cdk直发，掉订无质保",
+        price: "¥12.90",
+        defaultStock: 4,
+        icon: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/gemini-icon-v2.jpg"
+      }
+    ];
 
     let staffQQ = localStorage.getItem("xionger_staff_qq") || "";
     let isLoggedIn = localStorage.getItem("xionger_staff_logged_in") === "1";
@@ -537,6 +688,7 @@
     let activeSid = null;
     let soundEnabled = true;
     let isShopClosed = false;
+    let stockConfigMap = {};
     let maxKnownMsgId = 0;
     let initialized = false;
     let readMap = JSON.parse(localStorage.getItem("xionger_admin_read_map") || "{}");
@@ -544,6 +696,7 @@
     let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
     let cachedOrders = [];
     let activeModalOrderNo = null;
+    let currentAdminMode = "chat";
 
     function saveHiddenOrders() {
       localStorage.setItem("xionger_hidden_orders", JSON.stringify(hiddenOrders));
@@ -620,6 +773,119 @@
       await loadAll();
     }
 
+    function getProductRemaining(p) {
+      const cfg = stockConfigMap[p.id];
+      const baseStock = cfg ? Number(cfg.stock) : Number(p.defaultStock);
+      const since = (cfg && cfg.since) ? cfg.since : DEFAULT_STOCK_START_AT;
+      const sinceMs = new Date(since).getTime();
+      const sold = cachedOrders.filter(o =>
+        o.product_name === p.name && new Date(o.created_at).getTime() >= sinceMs
+      ).length;
+      return Math.max(0, baseStock - sold);
+    }
+
+    function renderProductsPanel() {
+      const panel = document.getElementById("productsPanel");
+      if (!panel) return;
+      // 如果管理员正在输入框里改数字，不要打断焦点
+      if (document.activeElement && document.activeElement.classList.contains("stock-num-input")) {
+        return;
+      }
+      const zones = [
+        { key: "muse", title: "⚡ Muse 专区" },
+        { key: "gemini", title: "💎 Gemini 专区" }
+      ];
+      panel.innerHTML = `
+        <div style="font-size:12px;color:rgba(255,240,204,0.75);background:rgba(245,193,86,0.1);border:1px solid rgba(245,193,86,0.35);border-radius:10px;padding:10px 14px;">
+          💡 在这里修改商品剩余单数或点击「一键售罄」，前台客户页面会在 5 秒内自动同步生效；客户每拍 1 单也会自动扣减 1 单。
+        </div>
+      ` + zones.map(z => {
+        const list = SHOP_PRODUCTS.filter(p => p.zone === z.key);
+        return `
+          <div>
+            <div class="admin-zone-title">${z.title}</div>
+            <div class="admin-prod-grid">
+              ${list.map(p => {
+                const remain = getProductRemaining(p);
+                const soldOut = remain <= 0;
+                return `
+                  <div class="admin-prod-card ${soldOut ? 'sold-out' : ''}">
+                    <div class="admin-prod-top">
+                      <div class="admin-prod-icon">
+                        <img src="${p.icon}" alt="${escapeHtml(p.name)}" />
+                      </div>
+                      <div class="admin-prod-info">
+                        <div class="admin-prod-name">${escapeHtml(p.name)}</div>
+                        <div class="admin-prod-sub">${escapeHtml(p.sub)}</div>
+                        <div class="admin-prod-meta">
+                          <span class="admin-prod-price">${p.price}</span>
+                          <span class="admin-stock-badge ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="admin-stock-controls">
+                      <button class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">-</button>
+                      <input type="number" min="0" max="9999" class="stock-num-input" id="stock_in_${p.id}" value="${remain}" />
+                      <button class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
+                      <button class="ship-btn" onclick="saveProductStockFromInput('${p.id}')">💾 保存</button>
+                      <button class="del-btn" onclick="updateProductStock('${p.id}', 0)">🚫 售罄</button>
+                      <button class="nav-mode-btn" onclick="updateProductStock('${p.id}', 4)">♻️ 4单</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function stepStockInput(productId, delta) {
+      const el = document.getElementById(`stock_in_${productId}`);
+      if (!el) return;
+      const val = Math.max(0, (parseInt(el.value, 10) || 0) + delta);
+      el.value = val;
+    }
+
+    function saveProductStockFromInput(productId) {
+      const el = document.getElementById(`stock_in_${productId}`);
+      if (!el) return;
+      const val = Math.max(0, parseInt(el.value, 10) || 0);
+      updateProductStock(productId, val);
+    }
+
+    async function updateProductStock(productId, newStock) {
+      const p = SHOP_PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      const nextMap = { ...stockConfigMap };
+      nextMap[productId] = {
+        stock: Math.max(0, Number(newStock) || 0),
+        since: new Date().toISOString()
+      };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({
+          session_id: STOCK_CONFIG_SID,
+          sender: "system",
+          content: JSON.stringify(nextMap),
+          image_url: null
+        })
+      });
+      if (!res.ok) {
+        alert("更新库存失败，请稍后重试！");
+        return;
+      }
+      stockConfigMap = nextMap;
+      if (document.activeElement) document.activeElement.blur();
+      renderProductsPanel();
+      await loadAll();
+    }
+
     function saveReadMap() {
       localStorage.setItem("xionger_admin_read_map", JSON.stringify(readMap));
     }
@@ -648,12 +914,17 @@
     let knownOrderCount = -1;
 
     function switchAdminMode(mode) {
-      const isOrders = mode === "orders";
-      document.getElementById("modeChatBtn").classList.toggle("active", !isOrders);
-      document.getElementById("modeOrdersBtn").classList.toggle("active", isOrders);
-      document.getElementById("mainWrap").style.display = isOrders ? "none" : "flex";
-      document.getElementById("ordersPanel").classList.toggle("active", isOrders);
-      if (isOrders) loadOrders();
+      currentAdminMode = mode;
+      document.getElementById("modeChatBtn").classList.toggle("active", mode === "chat");
+      document.getElementById("modeOrdersBtn").classList.toggle("active", mode === "orders");
+      document.getElementById("modeProductsBtn").classList.toggle("active", mode === "products");
+      document.getElementById("mainWrap").style.display = mode === "chat" ? "flex" : "none";
+      document.getElementById("ordersPanel").classList.toggle("active", mode === "orders");
+      document.getElementById("productsPanel").classList.toggle("active", mode === "products");
+      if (mode === "orders") loadOrders();
+      if (mode === "products") {
+        loadOrders().then(renderProductsPanel);
+      }
     }
 
     async function loadOrders() {
@@ -681,36 +952,40 @@
 
         if (!visibleOrders.length) {
           panel.innerHTML = `<div style="text-align:center;color:#999;padding:40px;">暂无待处理订单</div>`;
-          return;
-        }
-        panel.innerHTML = toolbarHtml + visibleOrders.map(o => {
-          const shipped = o.status === "已发货";
-          const timeStr = new Date(o.created_at).toLocaleString();
-          const hasDelivery = Boolean(o.delivery_info && o.delivery_info.trim());
-          return `
-            <div class="admin-order-card" onclick="openOrderModal('${o.order_no}')">
-              <div class="admin-order-head">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <strong style="color:#ffe184;">订单号：${escapeHtml(o.order_no)}</strong>
-                  <span style="font-size:12px;color:#ffd97d;background:rgba(245,193,86,0.16);border:1px solid rgba(245,193,86,0.4);padding:2px 10px;border-radius:999px;">🕒 ${timeStr}</span>
+        } else {
+          panel.innerHTML = toolbarHtml + visibleOrders.map(o => {
+            const shipped = o.status === "已发货";
+            const timeStr = new Date(o.created_at).toLocaleString();
+            const hasDelivery = Boolean(o.delivery_info && o.delivery_info.trim());
+            return `
+              <div class="admin-order-card" onclick="openOrderModal('${o.order_no}')">
+                <div class="admin-order-head">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <strong style="color:#ffe184;">订单号：${escapeHtml(o.order_no)}</strong>
+                    <span style="font-size:12px;color:#ffd97d;background:rgba(245,193,86,0.16);border:1px solid rgba(245,193,86,0.4);padding:2px 10px;border-radius:999px;">🕒 ${timeStr}</span>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal('${o.order_no}')">${shipped ? '✏️ 详情 / 修改发货' : '📦 详情 / 发货'}</button>
+                    ${shipped
+                      ? `<button class="del-btn" style="background:rgba(245,193,86,0.18);color:#ffe184;border-color:#f5c156;" onclick="event.stopPropagation(); hideShippedOrder('${o.order_no}')">🧹 移出列表</button>`
+                      : ``
+                    }
+                    <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>
+                  </div>
                 </div>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal('${o.order_no}')">${shipped ? '✏️ 详情 / 修改发货' : '📦 详情 / 发货'}</button>
-                  ${shipped
-                    ? `<button class="del-btn" style="background:rgba(245,193,86,0.18);color:#ffe184;border-color:#f5c156;" onclick="event.stopPropagation(); hideShippedOrder('${o.order_no}')">🧹 移出列表</button>`
-                    : ``
-                  }
-                  <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>
-                </div>
+                <div>商品：<strong>${escapeHtml(o.product_name)}</strong>（${escapeHtml(o.price || '')}） · 付款方式：<strong>${escapeHtml(o.pay_method)}</strong></div>
+                <div>邀请码 / 邮箱：<strong style="color:#9bf6c3;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.invite_code)}</strong></div>
+                <div>联系方式 / 查询密码：<strong style="color:#ffd97d;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.contact)}</strong></div>
+                <div style="font-size:12px;color:rgba(255,240,204,0.75);margin-top:4px;">状态：<strong>${escapeHtml(o.status)}</strong></div>
+                <div class="delivery-preview">${hasDelivery ? `📄 发货内容：${escapeHtml(o.delivery_info)}` : '💡 点击此订单卡片打开弹窗，查看详情并填写发货内容/链接'}</div>
               </div>
-              <div>商品：<strong>${escapeHtml(o.product_name)}</strong>（${escapeHtml(o.price || '')}） · 付款方式：<strong>${escapeHtml(o.pay_method)}</strong></div>
-              <div>邀请码：<strong style="color:#9bf6c3;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.invite_code)}</strong></div>
-              <div>联系方式：<strong style="color:#ffd97d;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.contact)}</strong></div>
-              <div style="font-size:12px;color:rgba(255,240,204,0.75);margin-top:4px;">状态：<strong>${escapeHtml(o.status)}</strong></div>
-              <div class="delivery-preview">${hasDelivery ? `📄 发货内容：${escapeHtml(o.delivery_info)}` : '💡 点击此订单卡片打开弹窗，查看详情并填写发货内容/链接'}</div>
-            </div>
-          `;
-        }).join("");
+            `;
+          }).join("");
+        }
+
+        if (currentAdminMode === "products") {
+          renderProductsPanel();
+        }
       } catch {}
     }
 
@@ -727,8 +1002,8 @@
         <div><strong>下单时间：</strong>${timeStr}</div>
         <div><strong>商品：</strong>${escapeHtml(o.product_name)}（${escapeHtml(o.price || '')}）</div>
         <div><strong>付款方式：</strong>${escapeHtml(o.pay_method)}</div>
-        <div><strong>邀请码：</strong><strong style="color:#9bf6c3;user-select:all;">${escapeHtml(o.invite_code)}</strong></div>
-        <div><strong>联系方式：</strong><strong style="color:#ffd97d;user-select:all;">${escapeHtml(o.contact)}</strong></div>
+        <div><strong>邀请码 / 邮箱：</strong><strong style="color:#9bf6c3;user-select:all;">${escapeHtml(o.invite_code)}</strong></div>
+        <div><strong>联系方式 / 查询密码：</strong><strong style="color:#ffd97d;user-select:all;">${escapeHtml(o.contact)}</strong></div>
         <div><strong>当前状态：</strong><strong style="color:${shipped ? '#9bf6c3' : '#ffd97d'};">${escapeHtml(o.status)}</strong></div>
       `;
 
@@ -830,6 +1105,10 @@
       renderSessions();
     }
 
+    function isSystemSid(sid) {
+      return sid === "sys_check" || sid === SHOP_CONFIG_SID || sid === STOCK_CONFIG_SID;
+    }
+
     async function loadAll() {
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?order=created_at.asc`, {
@@ -846,10 +1125,20 @@
         }
         renderShopStatusBtn();
 
+        const stockConfigMsgs = allMsgs.filter(m => m.session_id === STOCK_CONFIG_SID);
+        if (stockConfigMsgs.length > 0) {
+          try {
+            stockConfigMap = JSON.parse(stockConfigMsgs[stockConfigMsgs.length - 1].content || "{}");
+          } catch {}
+        }
+        if (currentAdminMode === "products") {
+          renderProductsPanel();
+        }
+
         const myInternalSender = `QQ:${staffQQ}`;
         let newestId = maxKnownMsgId;
         allMsgs.forEach(m => {
-          if (m.session_id === SHOP_CONFIG_SID || m.session_id === "sys_check") return;
+          if (isSystemSid(m.session_id)) return;
           const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
           if (isIncoming && m.id > newestId) newestId = m.id;
         });
@@ -884,7 +1173,7 @@
       const myInternalSender = `QQ:${staffQQ}`;
 
       allMsgs.forEach(m => {
-        if (m.session_id === SHOP_CONFIG_SID || m.session_id === "sys_check") return;
+        if (isSystemSid(m.session_id)) return;
         latestMap.set(m.session_id, m);
         const lastReadId = readMap[m.session_id] || 0;
         const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
@@ -917,7 +1206,7 @@
 
       const customerSessions = Array.from(latestMap.values())
         .filter(s => {
-          if (s.session_id === INTERNAL_SID || s.session_id === "sys_check" || s.session_id === SHOP_CONFIG_SID) return false;
+          if (s.session_id === INTERNAL_SID || isSystemSid(s.session_id)) return false;
           const archId = archivedMap[s.session_id] || 0;
           return s.id > archId;
         })
