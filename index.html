@@ -506,6 +506,12 @@
       background: rgba(52, 10, 10, 0.65);
       font-size: 13px;
       line-height: 1.7;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .order-item:hover {
+      border-color: var(--gold-bright);
+      background: rgba(70, 14, 14, 0.78);
     }
     .order-item-head {
       display: flex;
@@ -514,6 +520,8 @@
       margin-bottom: 6px;
       padding-bottom: 6px;
       border-bottom: 1px dashed rgba(245, 193, 86, 0.3);
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .order-status {
       padding: 2px 10px;
@@ -523,6 +531,20 @@
       background: rgba(245, 193, 86, 0.2);
       color: var(--gold-bright);
       border: 1px solid rgba(245, 193, 86, 0.5);
+    }
+    .order-deliv-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .modal-mask {
@@ -596,6 +618,23 @@
       color: #9bf6c3;
       text-decoration: underline;
       word-break: break-all;
+    }
+    .delivery-full-box {
+      background: rgba(21, 143, 126, 0.25);
+      border: 1.5px solid #9bf6c3;
+      border-radius: 12px;
+      padding: 14px;
+      color: #e6fff2;
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-bottom: 14px;
+      user-select: all;
+    }
+    .delivery-full-box a {
+      color: #ffe184;
+      text-decoration: underline;
     }
     .form-item { margin-bottom: 14px; }
     .form-item label {
@@ -1108,6 +1147,21 @@
     </div>
   </div>
 
+  <!-- 客户订单与发货详情弹窗 -->
+  <div class="modal-mask" id="customerOrderModal" onclick="if(event.target===this) closeCustomerOrderModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="serif" id="coTitle">📦 订单与发货详情</h3>
+        <button class="modal-close" onclick="closeCustomerOrderModal()">×</button>
+      </div>
+      <div class="detail-info-list" id="coMeta"></div>
+      <div style="font-size:13px;font-weight:700;color:var(--gold-bright);margin-bottom:8px;">📦 发货详情 / 卡密 / 收货链接：</div>
+      <div class="delivery-full-box" id="coDeliveryText"></div>
+      <button type="button" class="submit-order-btn" id="coCopyBtn" onclick="copyCustomerDelivery()" style="margin-bottom:8px;">📋 一键复制发货内容</button>
+      <button type="button" class="submit-order-btn" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="closeCustomerOrderModal()">关闭</button>
+    </div>
+  </div>
+
   <div class="modal-mask" id="productModal" onclick="if(event.target===this) closeProductModal()">
     <div class="modal-box">
       <div class="modal-head">
@@ -1198,6 +1252,7 @@
     function goToSlide(index) {
       currentSlide = Math.max(0, Math.min(totalSlides - 1, index));
       track.style.transform = `translateX(-${currentSlide * (100 / totalSlides)}%)`;
+      try { sessionStorage.setItem("xionger_active_slide", String(currentSlide)); } catch {}
 
       tabBtns.forEach((b, i) => b.classList.toggle("active", i === currentSlide));
       dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
@@ -1212,6 +1267,14 @@
     tabBtns.forEach(btn => {
       btn.addEventListener("click", () => goToSlide(Number(btn.dataset.index)));
     });
+
+    // 刷新页面时恢复上次停留的栏目
+    try {
+      const savedSlide = parseInt(sessionStorage.getItem("xionger_active_slide") || "0", 10);
+      if (!isNaN(savedSlide) && savedSlide >= 0 && savedSlide < totalSlides) {
+        goToSlide(savedSlide);
+      }
+    } catch {}
 
     let startX = 0;
     let startY = 0;
@@ -1309,6 +1372,18 @@
       } catch {}
     }
 
+    function saveLastQueryContact(contact) {
+      if (!contact) return;
+      try { localStorage.setItem("xionger_last_query_contact", contact); } catch {}
+      setCookie("xionger_last_query_contact", contact);
+    }
+    function getLastQueryContact() {
+      let c = "";
+      try { c = localStorage.getItem("xionger_last_query_contact") || ""; } catch {}
+      if (!c) c = getCookie("xionger_last_query_contact");
+      return c;
+    }
+
     let sessionId = "";
     const chatGate = document.getElementById("chatGate");
     const guestIdInput = document.getElementById("guestIdInput");
@@ -1367,7 +1442,12 @@
       if (!saved) saved = getCookie("xionger_sid_v2");
       if (!saved) saved = await idbGet("xionger_sid_v2");
       if (!saved) {
-        saved = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        const lastContact = getLastQueryContact();
+        if (lastContact) {
+          saved = `user_${lastContact}`;
+        } else {
+          saved = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        }
       }
       persistSession(saved);
       fetchMessages();
@@ -1548,7 +1628,6 @@
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ===== 商品配置（支持后台「商品管理」实时修改数量与一键售罄） =====
     const PRODUCTS = [
       {
         id: "muse-1b",
@@ -1643,6 +1722,8 @@
 
     let stockConfigMap = {};
     let recentOrderRows = [];
+    let queriedOrdersCache = [];
+    let activeCustomerOrder = null;
     let activeProduct = PRODUCTS[0];
     let selectedPayMethod = "支付宝";
     let pendingOrder = null;
@@ -1810,7 +1891,6 @@
       document.getElementById("pmPayView").style.display = "block";
     });
 
-    // ===== 店铺一键打烊 / 营业状态同步 =====
     async function checkShopStatus() {
       try {
         const res = await fetch(
@@ -1855,6 +1935,8 @@
       lastCreatedOrder = pendingOrder;
 
       if (lastCreatedOrder.contact) {
+        saveLastQueryContact(lastCreatedOrder.contact);
+        document.getElementById("orderQueryInput").value = lastCreatedOrder.contact;
         persistSession(`user_${lastCreatedOrder.contact}`);
         renderedIds.clear();
         chatInited = false;
@@ -1899,14 +1981,58 @@
       }
     }
 
-    async function queryOrders() {
+    function openCustomerOrderModal(orderNo) {
+      const o = queriedOrdersCache.find(item => item.order_no === orderNo);
+      if (!o) return;
+      activeCustomerOrder = o;
+      const deliv = (o.delivery_info || "").trim();
+      document.getElementById("coTitle").textContent = `📦 订单详情 · ${o.order_no}`;
+      document.getElementById("coMeta").innerHTML =
+        `订单号：<strong>${o.order_no}</strong><br />` +
+        `商品：${o.product_name}（${o.price || ''}）<br />` +
+        `邀请码 / 邮箱：${o.invite_code}<br />` +
+        `联系方式 / 查询密码：${o.contact}<br />` +
+        `付款方式：${o.pay_method} · 状态：<strong style="color:#9bf6c3;">${o.status || '待确认付款'}</strong><br />` +
+        `下单时间：${new Date(o.created_at).toLocaleString()}`;
+
+      const delivBox = document.getElementById("coDeliveryText");
+      const copyBtn = document.getElementById("coCopyBtn");
+      if (deliv) {
+        delivBox.innerHTML = deliv.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+        copyBtn.style.display = "block";
+      } else {
+        delivBox.textContent = "客服正在加急处理发货中，请稍后刷新查看或联系客服确认～";
+        copyBtn.style.display = "none";
+      }
+      document.getElementById("customerOrderModal").classList.add("open");
+    }
+
+    function closeCustomerOrderModal() {
+      activeCustomerOrder = null;
+      document.getElementById("customerOrderModal").classList.remove("open");
+    }
+
+    function copyCustomerDelivery() {
+      if (!activeCustomerOrder || !activeCustomerOrder.delivery_info) return;
+      const text = activeCustomerOrder.delivery_info.trim();
+      navigator.clipboard?.writeText(text).then(() => {
+        alert("✅ 已复制发货内容！");
+      }).catch(() => {
+        prompt("请长按/Ctrl+C复制以下发货内容：", text);
+      });
+    }
+
+    async function queryOrders(silent = false) {
       const contact = document.getElementById("orderQueryInput").value.trim();
       const box = document.getElementById("orderQueryResult");
       if (!contact) {
-        alert("请输入下单时填写的联系方式或查询密码！");
+        if (!silent) alert("请输入下单时填写的联系方式或查询密码！");
         return;
       }
-      box.innerHTML = `<div style="text-align:center;padding:24px;color:#ffe184;">正在查询订单...</div>`;
+      saveLastQueryContact(contact);
+      if (!silent) {
+        box.innerHTML = `<div style="text-align:center;padding:24px;color:#ffe184;">正在查询订单...</div>`;
+      }
 
       let results = [];
       try {
@@ -1922,6 +2048,8 @@
       const seen = new Set(results.map(r => r.order_no));
       localOrders.forEach(o => { if (!seen.has(o.order_no)) results.push(o); });
 
+      queriedOrdersCache = results;
+
       if (!results.length) {
         box.innerHTML = `<div class="empty-slot" style="min-height:180px;"><div class="slot-title serif">未查到相关订单</div><div class="slot-desc">请核对「${contact}」是否与下单时一致</div></div>`;
         return;
@@ -1932,11 +2060,11 @@
         const delivHtml = deliv
           ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(21,143,126,0.25);border:1px solid #9bf6c3;color:#e6fff2;word-break:break-all;">
                <strong style="color:#ffe184;">📦 发货详情 / 收货地址：</strong><br />
-               <span>${deliv.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#9bf6c3;text-decoration:underline;">$1</a>')}</span>
+               <span>${deliv.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" onclick="event.stopPropagation()" style="color:#9bf6c3;text-decoration:underline;">$1</a>')}</span>
              </div>`
           : "";
         return `
-        <div class="order-item">
+        <div class="order-item" onclick="openCustomerOrderModal('${o.order_no}')">
           <div class="order-item-head">
             <strong style="color:var(--gold-bright);">订单号：${o.order_no}</strong>
             <span class="order-status">${o.status || '待确认付款'}</span>
@@ -1946,10 +2074,20 @@
           <div>付款方式：${o.pay_method} · 联系方式 / 查询密码：${o.contact}</div>
           <div style="font-size:11px;color:rgba(255,240,204,0.6);margin-top:4px;">下单时间：${new Date(o.created_at).toLocaleString()}</div>
           ${delivHtml}
+          <button type="button" class="order-deliv-btn" onclick="event.stopPropagation(); openCustomerOrderModal('${o.order_no}')">📄 查看完整发货详情 / 一键复制</button>
         </div>
       `;
       }).join("");
     }
+
+    // 页面刷新时自动恢复上次查询的订单，不会清零
+    (function restoreLastOrders() {
+      const lastContact = getLastQueryContact();
+      if (lastContact) {
+        document.getElementById("orderQueryInput").value = lastContact;
+        queryOrders(true);
+      }
+    })();
   </script>
 </body>
 </html>
