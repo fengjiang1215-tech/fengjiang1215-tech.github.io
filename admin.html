@@ -737,6 +737,7 @@
     const SHOP_CONFIG_SID = "sys_shop_config";
     const STOCK_CONFIG_SID = "sys_stock_config";
     const ADMIN_SYNC_SID = "sys_admin_sync";
+    const IP_LOG_SID = "sys_ip_log";
     const DEFAULT_STOCK_START_AT = "2026-12-09T13:37:00Z";
 
     const SHOP_PRODUCTS = [
@@ -788,6 +789,8 @@
     let archivedMap = JSON.parse(localStorage.getItem("xionger_admin_archived_map") || "{}");
     let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
     let blockedSessions = JSON.parse(localStorage.getItem("xionger_blocked_sessions") || "[]");
+    let blockedIps = JSON.parse(localStorage.getItem("xionger_blocked_ips") || "[]");
+    let sessionIpMap = {};
     let cachedOrders = [];
     let activeModalOrderNo = null;
     let currentAdminMode = "chat";
@@ -814,7 +817,7 @@
           body: JSON.stringify({
             session_id: ADMIN_SYNC_SID,
             sender: "system",
-            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions }),
+            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions, blockedIps }),
             image_url: null
           })
         });
@@ -1049,6 +1052,7 @@
     }
     function saveBlockedSessions() {
       localStorage.setItem("xionger_blocked_sessions", JSON.stringify(blockedSessions));
+      localStorage.setItem("xionger_blocked_ips", JSON.stringify(blockedIps));
       pushAdminSyncCloud();
     }
 
@@ -1270,7 +1274,7 @@
     }
 
     function isSystemSid(sid) {
-      return sid === "sys_check" || sid === SHOP_CONFIG_SID || sid === STOCK_CONFIG_SID || sid === ADMIN_SYNC_SID;
+      return sid === "sys_check" || sid === SHOP_CONFIG_SID || sid === STOCK_CONFIG_SID || sid === ADMIN_SYNC_SID || sid === IP_LOG_SID;
     }
 
     async function loadAll() {
@@ -1296,10 +1300,19 @@
           } catch {}
         }
 
+        // 解析访客 IP 映射表（用于一键拉黑时连带封禁 IP）
+        allMsgs.filter(m => m.session_id === IP_LOG_SID).forEach(m => {
+          try {
+            const info = JSON.parse(m.content || "{}");
+            if (info.sid && info.ip) sessionIpMap[info.sid] = info.ip;
+          } catch {}
+        });
+
         // 从云端同步多设备已移出订单、已完结会话与黑名单（全量合并 + 本地历史记录自动补推云端）
         const syncMsgs = allMsgs.filter(m => m.session_id === ADMIN_SYNC_SID);
         const cloudHiddenSet = new Set();
         const cloudBlockedSet = new Set();
+        const cloudBlockedIpSet = new Set();
         const cloudArchivedMap = {};
         syncMsgs.forEach(sm => {
           try {
@@ -1309,6 +1322,9 @@
             }
             if (Array.isArray(syncData.blockedSessions)) {
               syncData.blockedSessions.forEach(sid => cloudBlockedSet.add(sid));
+            }
+            if (Array.isArray(syncData.blockedIps)) {
+              syncData.blockedIps.forEach(ip => cloudBlockedIpSet.add(ip));
             }
             if (syncData.archivedMap && typeof syncData.archivedMap === "object") {
               Object.entries(syncData.archivedMap).forEach(([sid, id]) => {
@@ -1342,6 +1358,17 @@
           localStorage.setItem("xionger_blocked_sessions", JSON.stringify(blockedSessions));
         }
 
+        let blockedIpChanged = false;
+        cloudBlockedIpSet.forEach(ip => {
+          if (!blockedIps.includes(ip)) {
+            blockedIps.push(ip);
+            blockedIpChanged = true;
+          }
+        });
+        if (blockedIpChanged) {
+          localStorage.setItem("xionger_blocked_ips", JSON.stringify(blockedIps));
+        }
+
         let archivedChanged = false;
         Object.entries(cloudArchivedMap).forEach(([sid, id]) => {
           if (!archivedMap[sid] || id > archivedMap[sid]) {
@@ -1361,6 +1388,11 @@
         if (!needPushToCloud) {
           for (const sid of blockedSessions) {
             if (!cloudBlockedSet.has(sid)) { needPushToCloud = true; break; }
+          }
+        }
+        if (!needPushToCloud) {
+          for (const ip of blockedIps) {
+            if (!cloudBlockedIpSet.has(ip)) { needPushToCloud = true; break; }
           }
         }
         if (!needPushToCloud) {
@@ -1524,12 +1556,17 @@
     function blockActiveSession() {
       if (!activeSid || activeSid === INTERNAL_SID) return;
       const name = formatCustomerName(activeSid);
-      if (!confirm(`确定永久拉黑「${name}」吗？\n拉黑后全设备同步生效：该客户将被静默屏蔽，今后发任何消息都不会再弹出、不响提示音、不显示红点。`)) return;
+      const targetIp = sessionIpMap[activeSid] || "";
+      const ipTip = targetIp ? `\n同时将封禁其公网 IP（${targetIp}），跨微信/浏览器均无法打开网站。` : "";
+      if (!confirm(`确定永久拉黑「${name}」吗？${ipTip}\n拉黑后全设备同步生效，对方将无法打开网站且无法发消息。`)) return;
       if (!blockedSessions.includes(activeSid)) {
         blockedSessions.push(activeSid);
-        saveBlockedSessions();
       }
-      showToast(`🚫 已永久拉黑 ${name}（全设备同步）`);
+      if (targetIp && !blockedIps.includes(targetIp)) {
+        blockedIps.push(targetIp);
+      }
+      saveBlockedSessions();
+      showToast(targetIp ? `🚫 已永久拉黑 ${name} 并封禁 IP（全设备同步）` : `🚫 已永久拉黑 ${name}（全设备同步）`);
       closeMobileChat();
       renderSessions();
     }
