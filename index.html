@@ -1274,6 +1274,8 @@
   <script>
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
+    // 从该时间点起的新订单自动计入已售并扣减库存（删假单会自动恢复库存）
+    const STOCK_START_AT = "2026-12-09T13:37:00Z";
 
     function setCookie(name, val) {
       document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
@@ -1547,7 +1549,7 @@
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ===== 商品配置（修改 stock 数字可调整剩余数量；设为 0 自动变为「已售罄」禁止下单） =====
+    // ===== 商品配置（每个商品最多可拍 stock 单，拍满自动变为「已售罄」禁止下单） =====
     const PRODUCTS = [
       {
         id: "muse-1b",
@@ -1640,14 +1642,39 @@
       }
     ];
 
+    let soldCountMap = {};
     let activeProduct = PRODUCTS[0];
     let selectedPayMethod = "支付宝";
     let pendingOrder = null;
     let lastCreatedOrder = null;
 
+    function getRemainingStock(p) {
+      const sold = soldCountMap[p.name] || 0;
+      return Math.max(0, Number(p.stock) - sold);
+    }
+
+    async function syncProductStocks() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/orders?select=product_name,created_at&created_at=gte.${encodeURIComponent(STOCK_START_AT)}`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        const nextMap = {};
+        rows.forEach(r => {
+          if (!r.product_name) return;
+          nextMap[r.product_name] = (nextMap[r.product_name] || 0) + 1;
+        });
+        soldCountMap = nextMap;
+        renderProducts();
+      } catch {}
+    }
+
     function buildProductCardsHtml(list) {
       return list.map(p => {
-        const soldOut = Number(p.stock) <= 0;
+        const remain = getRemainingStock(p);
+        const soldOut = remain <= 0;
         return `
           <article class="prod-card ${soldOut ? 'sold-out' : ''}" onclick="${soldOut ? "alert('该商品当前已售罄，请联系客服补货～')" : `openProductModal('${p.id}')`}">
             <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
@@ -1657,7 +1684,7 @@
               <div class="prod-name">${p.name}</div>
               <div class="prod-sub">${p.sub}</div>
               <div>
-                <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${p.stock} 单`}</span>
+                <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
               </div>
               <div class="prod-bottom">
                 <span class="prod-price">${p.price}</span>
@@ -1680,11 +1707,13 @@
       }
     }
     renderProducts();
+    syncProductStocks();
+    setInterval(syncProductStocks, 5000);
 
     function openProductModal(productId) {
       const p = PRODUCTS.find(item => item.id === productId) || PRODUCTS[0];
-      if (Number(p.stock) <= 0) {
-        alert("该商品当前已售罄！");
+      if (getRemainingStock(p) <= 0) {
+        alert("该商品当前已售罄，请联系客服补货～");
         return;
       }
       activeProduct = p;
@@ -1744,6 +1773,11 @@
 
     document.getElementById("productOrderForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (getRemainingStock(activeProduct) <= 0) {
+        alert("手慢啦，该商品刚刚已售罄！");
+        closeProductModal();
+        return;
+      }
       const inviteCode = activeProduct.needInviteCode
         ? document.getElementById("orderInviteCode").value.trim()
         : "成品号无需邀请码";
@@ -1805,6 +1839,8 @@
           body: JSON.stringify(pendingOrder)
         });
       } catch {}
+
+      await syncProductStocks();
 
       btn.disabled = false;
       btn.textContent = "✅ 我已付款，下一步发截图给客服";
