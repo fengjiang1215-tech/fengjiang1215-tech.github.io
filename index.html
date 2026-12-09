@@ -1249,7 +1249,6 @@
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
 
-    // 防止浏览器因输入框 focus 偷偷横向滚动 sliderViewport 导致页面错位卡死
     viewport.addEventListener("scroll", () => {
       if (viewport.scrollLeft !== 0) viewport.scrollLeft = 0;
     });
@@ -1729,6 +1728,7 @@
 
     let stockConfigMap = {};
     let recentOrderRows = [];
+    let lastRenderedStockSig = "";
     let queriedOrdersCache = [];
     let activeCustomerOrder = null;
     let activeProduct = PRODUCTS[0];
@@ -1763,7 +1763,10 @@
         if (ordRes.ok) {
           recentOrderRows = await ordRes.json();
         }
-        renderProducts();
+        const sig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}`).join("|");
+        if (sig !== lastRenderedStockSig) {
+          renderProducts();
+        }
       } catch {}
     }
 
@@ -1793,6 +1796,7 @@
     }
 
     function renderProducts() {
+      lastRenderedStockSig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}`).join("|");
       const museSlot = document.getElementById("productsSlot");
       if (museSlot) {
         museSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "muse"));
