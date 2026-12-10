@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>熊二AI店铺 · 多客服工作台</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
     html, body {
       height: 100%;
       overflow: hidden;
@@ -558,11 +565,34 @@
       font-size: 15px;
       line-height: 1.5;
       word-break: break-word;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
     }
     .msg.admin .bubble { background: linear-gradient(135deg, #ffe184, #c28725); color: #4a0a08; font-weight: 600; border-bottom-right-radius: 4px; }
     .msg.user .bubble { background: #3b1818; border: 1px solid rgba(245, 193, 86, 0.35); color: #fff; border-bottom-left-radius: 4px; }
     .bubble img { max-width: 220px; max-height: 260px; border-radius: 8px; display: block; cursor: pointer; }
-    .time { font-size: 11px; color: rgba(255, 240, 204, 0.55); margin-top: 4px; }
+    .time {
+      font-size: 11px;
+      color: rgba(255, 240, 204, 0.55);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .msg-copy-btn {
+      background: rgba(255, 225, 132, 0.14);
+      border: 1px solid rgba(255, 225, 132, 0.35);
+      color: #ffe184;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .msg-copy-btn:hover {
+      background: rgba(255, 225, 132, 0.28);
+    }
 
     .reply-bar {
       flex-shrink: 0;
@@ -1536,7 +1566,7 @@
         return;
       }
 
-      box.innerHTML = list.map(m => {
+      box.innerHTML = list.map((m, idx) => {
         const isMine = isInternal ? (m.sender === myInternalSender) : (m.sender === "admin");
         const senderLabel = isInternal ? `客服 ${m.sender}` : (m.sender === "admin" ? "客服" : "客户");
         return `
@@ -1544,13 +1574,41 @@
             ${isInternal ? `<div class="sender-name">${senderLabel}</div>` : ''}
             <div class="bubble">
               ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" />` : ''}
-              ${m.content ? `<div>${escapeHtml(m.content)}</div>` : ''}
+              ${m.content ? `<div class="bubble-text">${escapeHtml(m.content)}</div>` : ''}
             </div>
-            <div class="time">${isInternal ? '' : senderLabel + ' · '}${new Date(m.created_at).toTimeString().slice(0,5)}</div>
+            <div class="time">
+              <span>${isInternal ? '' : senderLabel + ' · '}${new Date(m.created_at).toTimeString().slice(0,5)}</span>
+              ${m.content ? `<button type="button" class="msg-copy-btn" onclick="copyAdminBubbleText(this)">复制</button>` : ''}
+            </div>
           </div>
         `;
       }).join("");
       box.scrollTop = box.scrollHeight;
+    }
+
+    async function copyAdminBubbleText(btn) {
+      const msgEl = btn.closest(".msg");
+      const textEl = msgEl ? msgEl.querySelector(".bubble-text") : null;
+      const textToCopy = textEl ? textEl.textContent : "";
+      if (!textToCopy) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = textToCopy;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        btn.textContent = "已复制";
+        setTimeout(() => { btn.textContent = "复制"; }, 1500);
+      } catch {
+        alert("复制失败，请长按或选中消息手动复制");
+      }
     }
 
     function blockActiveSession() {

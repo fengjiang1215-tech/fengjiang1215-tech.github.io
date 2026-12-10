@@ -23,7 +23,14 @@
       --shadow-glow: 0 18px 46px rgba(32, 6, 6, 0.32);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
     html, body {
       height: 100%;
       overflow: hidden;
