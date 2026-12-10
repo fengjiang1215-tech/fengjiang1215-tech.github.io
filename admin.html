@@ -822,7 +822,9 @@
     let hiddenOrders = JSON.parse(localStorage.getItem("xionger_hidden_orders") || "[]");
     let blockedSessions = JSON.parse(localStorage.getItem("xionger_blocked_sessions") || "[]");
     let blockedIps = JSON.parse(localStorage.getItem("xionger_blocked_ips") || "[]");
+    let blockedFps = JSON.parse(localStorage.getItem("xionger_blocked_fps") || "[]");
     let sessionIpMap = {};
+    let sessionFpMap = {};
     let cachedOrders = [];
     let activeModalOrderNo = null;
     let currentAdminMode = "chat";
@@ -849,7 +851,7 @@
           body: JSON.stringify({
             session_id: ADMIN_SYNC_SID,
             sender: "system",
-            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions, blockedIps }),
+            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions, blockedIps, blockedFps }),
             image_url: null
           })
         });
@@ -1085,6 +1087,7 @@
     function saveBlockedSessions() {
       localStorage.setItem("xionger_blocked_sessions", JSON.stringify(blockedSessions));
       localStorage.setItem("xionger_blocked_ips", JSON.stringify(blockedIps));
+      localStorage.setItem("xionger_blocked_fps", JSON.stringify(blockedFps));
       pushAdminSyncCloud();
     }
 
@@ -1332,11 +1335,12 @@
           } catch {}
         }
 
-        // 解析访客 IP 映射表（用于一键拉黑时连带封禁 IP）
+        // 解析访客 IP 与设备指纹映射表（用于一键拉黑时连带封禁 IP + 设备指纹）
         allMsgs.filter(m => m.session_id === IP_LOG_SID).forEach(m => {
           try {
             const info = JSON.parse(m.content || "{}");
             if (info.sid && info.ip) sessionIpMap[info.sid] = info.ip;
+            if (info.sid && info.fp) sessionFpMap[info.sid] = info.fp;
           } catch {}
         });
 
@@ -1345,6 +1349,7 @@
         const cloudHiddenSet = new Set();
         const cloudBlockedSet = new Set();
         const cloudBlockedIpSet = new Set();
+        const cloudBlockedFpSet = new Set();
         const cloudArchivedMap = {};
         syncMsgs.forEach(sm => {
           try {
@@ -1357,6 +1362,9 @@
             }
             if (Array.isArray(syncData.blockedIps)) {
               syncData.blockedIps.forEach(ip => cloudBlockedIpSet.add(ip));
+            }
+            if (Array.isArray(syncData.blockedFps)) {
+              syncData.blockedFps.forEach(fp => cloudBlockedFpSet.add(fp));
             }
             if (syncData.archivedMap && typeof syncData.archivedMap === "object") {
               Object.entries(syncData.archivedMap).forEach(([sid, id]) => {
@@ -1401,6 +1409,17 @@
           localStorage.setItem("xionger_blocked_ips", JSON.stringify(blockedIps));
         }
 
+        let blockedFpChanged = false;
+        cloudBlockedFpSet.forEach(fp => {
+          if (!blockedFps.includes(fp)) {
+            blockedFps.push(fp);
+            blockedFpChanged = true;
+          }
+        });
+        if (blockedFpChanged) {
+          localStorage.setItem("xionger_blocked_fps", JSON.stringify(blockedFps));
+        }
+
         let archivedChanged = false;
         Object.entries(cloudArchivedMap).forEach(([sid, id]) => {
           if (!archivedMap[sid] || id > archivedMap[sid]) {
@@ -1425,6 +1444,11 @@
         if (!needPushToCloud) {
           for (const ip of blockedIps) {
             if (!cloudBlockedIpSet.has(ip)) { needPushToCloud = true; break; }
+          }
+        }
+        if (!needPushToCloud) {
+          for (const fp of blockedFps) {
+            if (!cloudBlockedFpSet.has(fp)) { needPushToCloud = true; break; }
           }
         }
         if (!needPushToCloud) {
@@ -1617,16 +1641,23 @@
       if (!activeSid || activeSid === INTERNAL_SID) return;
       const name = formatCustomerName(activeSid);
       const targetIp = sessionIpMap[activeSid] || "";
-      const ipTip = targetIp ? `\n同时将封禁其公网 IP（${targetIp}），跨微信/浏览器均无法打开网站。` : "";
-      if (!confirm(`确定永久拉黑「${name}」吗？${ipTip}\n拉黑后全设备同步生效，对方将无法打开网站且无法发消息。`)) return;
+      const targetFp = sessionFpMap[activeSid] || "";
+      const extraParts = [];
+      if (targetIp) extraParts.push(`公网 IP（${targetIp}）`);
+      if (targetFp) extraParts.push(`设备指纹（${targetFp}）`);
+      const extraTip = extraParts.length ? `\n同时将封禁其 ${extraParts.join(" + ")}，换 IP / 切流量 / 开无痕均无法打开网站。` : "";
+      if (!confirm(`确定永久拉黑「${name}」吗？${extraTip}\n拉黑后全设备同步生效，对方将无法打开网站且无法发消息。`)) return;
       if (!blockedSessions.includes(activeSid)) {
         blockedSessions.push(activeSid);
       }
       if (targetIp && !blockedIps.includes(targetIp)) {
         blockedIps.push(targetIp);
       }
+      if (targetFp && !blockedFps.includes(targetFp)) {
+        blockedFps.push(targetFp);
+      }
       saveBlockedSessions();
-      showToast(targetIp ? `🚫 已永久拉黑 ${name} 并封禁 IP（全设备同步）` : `🚫 已永久拉黑 ${name}（全设备同步）`);
+      showToast(extraParts.length ? `🚫 已永久拉黑 ${name} 并封禁 IP/设备指纹（全设备同步）` : `🚫 已永久拉黑 ${name}（全设备同步）`);
       closeMobileChat();
       renderSessions();
     }
