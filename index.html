@@ -810,6 +810,9 @@
       font-size: 14px;
       line-height: 1.5;
       word-break: break-word;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
     }
     .msg-row.user .msg-bubble {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
@@ -834,6 +837,22 @@
       font-size: 11px;
       color: rgba(255, 238, 196, 0.65);
       margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .msg-copy-btn {
+      background: rgba(255, 225, 132, 0.14);
+      border: 1px solid rgba(255, 225, 132, 0.35);
+      color: #ffe184;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .msg-copy-btn:hover {
+      background: rgba(255, 225, 132, 0.28);
     }
     .chat-input-bar {
       display: flex;
@@ -1189,6 +1208,7 @@
           <div class="form-item" id="inviteCodeField">
             <label id="inviteCodeLabel">邀请码 *</label>
             <input type="text" id="orderInviteCode" required placeholder="请输入您的 Muse 邀请码" />
+            <div id="inviteCodeHint" style="display:none;font-size:12px;color:#ffd97d;opacity:0.88;margin-top:5px;"></div>
           </div>
           <div class="form-item">
             <label id="contactLabel">联系方式（也是查询订单的凭证）*</label>
@@ -1526,7 +1546,38 @@
 
       const tm = document.createElement("div");
       tm.className = "msg-time";
-      tm.textContent = (msg.sender === "admin" ? "客服 · " : "我 · ") + formatTime(msg.created_at);
+      const tmText = document.createElement("span");
+      tmText.textContent = (msg.sender === "admin" ? "客服 · " : "我 · ") + formatTime(msg.created_at);
+      tm.appendChild(tmText);
+
+      if (msg.content) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-copy-btn";
+        copyBtn.textContent = "复制";
+        copyBtn.onclick = async () => {
+          const textToCopy = msg.content;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(textToCopy);
+            } else {
+              const ta = document.createElement("textarea");
+              ta.value = textToCopy;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            }
+            copyBtn.textContent = "已复制";
+            setTimeout(() => { copyBtn.textContent = "复制"; }, 1500);
+          } catch {
+            alert("复制失败，请长按或选中消息手动复制");
+          }
+        };
+        tm.appendChild(copyBtn);
+      }
 
       row.appendChild(bubble);
       row.appendChild(tm);
@@ -1781,9 +1832,10 @@
         stock: 4,
         icon: "./images/muse-icon.png",
         iconCover: false,
-        needInviteCode: false,
-        inviteLabel: "邀请码 *",
-        invitePlaceholder: "",
+        needInviteCode: true,
+        inviteLabel: "联系邮件 *",
+        invitePlaceholder: "请输入您的联系邮箱",
+        inviteHint: "邮件用于接收发货信息",
         contactLabel: "联系方式（也是查询订单的凭证）*",
         contactPlaceholder: "请输入您的 QQ号 / 手机号",
         redDescBox: false,
@@ -1952,15 +2004,25 @@
       const inviteField = document.getElementById("inviteCodeField");
       const inviteLabel = document.getElementById("inviteCodeLabel");
       const inviteInput = document.getElementById("orderInviteCode");
+      const inviteHint = document.getElementById("inviteCodeHint");
       if (p.needInviteCode) {
         inviteField.style.display = "block";
         inviteLabel.textContent = p.inviteLabel || "邀请码 *";
         inviteInput.placeholder = p.invitePlaceholder || "请输入";
         inviteInput.required = true;
+        if (p.inviteHint) {
+          inviteHint.textContent = p.inviteHint;
+          inviteHint.style.display = "block";
+        } else {
+          inviteHint.textContent = "";
+          inviteHint.style.display = "none";
+        }
       } else {
         inviteField.style.display = "none";
         inviteInput.required = false;
         inviteInput.value = "";
+        inviteHint.textContent = "";
+        inviteHint.style.display = "none";
       }
 
       document.getElementById("contactLabel").textContent = p.contactLabel || "联系方式（也是查询订单的凭证）*";
@@ -2101,7 +2163,9 @@
         fetchMessages();
       }
 
-      const field1Name = activeProduct.id === "gemini-pro-3m" ? "接收邮箱" : "邀请码";
+      const field1Name = activeProduct.id === "gemini-pro-3m"
+        ? "接收邮箱"
+        : (activeProduct.id === "muse-account-1b" ? "联系邮件" : "邀请码");
       const field2Name = activeProduct.id === "gemini-pro-3m" ? "查询密码" : "联系方式";
       document.getElementById("pmOrderSummary").innerHTML =
         `订单号：<strong>${lastCreatedOrder.order_no}</strong><br />` +
