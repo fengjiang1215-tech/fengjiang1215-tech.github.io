@@ -765,11 +765,24 @@
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
     const ADMIN_PWD = "fjfeng20051215";
-    const INTERNAL_SID = "staff_internal_group";
-    const SHOP_CONFIG_SID = "sys_shop_config";
-    const STOCK_CONFIG_SID = "sys_stock_config";
-    const ADMIN_SYNC_SID = "sys_admin_sync";
-    const IP_LOG_SID = "sys_ip_log";
+    const IS_LOCAL_PREVIEW = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:";
+    const DEV_PREFIX = IS_LOCAL_PREVIEW ? "dev_" : "";
+    const INTERNAL_SID = `${DEV_PREFIX}staff_internal_group`;
+    const SHOP_CONFIG_SID = `${DEV_PREFIX}sys_shop_config`;
+    const STOCK_CONFIG_SID = `${DEV_PREFIX}sys_stock_config`;
+    const ADMIN_SYNC_SID = `${DEV_PREFIX}sys_admin_sync`;
+    const IP_LOG_SID = `${DEV_PREFIX}sys_ip_log`;
+
+    function devReadMsgs() {
+      try { return JSON.parse(localStorage.getItem("xionger_dev_chat_messages") || "[]"); } catch { return []; }
+    }
+    function devPushMsg(row) {
+      const list = devReadMsgs();
+      const item = { id: Date.now() + Math.floor(Math.random() * 1000), created_at: new Date().toISOString(), ...row };
+      list.push(item);
+      localStorage.setItem("xionger_dev_chat_messages", JSON.stringify(list));
+      return item;
+    }
     const DEFAULT_STOCK_START_AT = "2026-12-09T13:37:00Z";
 
     const SHOP_PRODUCTS = [
@@ -840,6 +853,7 @@
     }
 
     async function pushAdminSyncCloud() {
+      if (IS_LOCAL_PREVIEW) return;
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
           method: "POST",
@@ -932,6 +946,13 @@
     async function confirmToggleShopStatus() {
       const nextClosed = !isShopClosed;
       closeShopConfirmModal();
+      if (IS_LOCAL_PREVIEW) {
+        devPushMsg({ session_id: SHOP_CONFIG_SID, sender: "system", content: nextClosed ? "CLOSED" : "OPEN", image_url: null });
+        isShopClosed = nextClosed;
+        updateShopToggleBtn();
+        showToast(nextClosed ? "✅ [本地测试] 已打烊" : "✅ [本地测试] 已恢复营业");
+        return;
+      }
       const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
@@ -1073,6 +1094,15 @@
         since: prev.since || DEFAULT_STOCK_START_AT,
         price: formattedPrice
       };
+      if (IS_LOCAL_PREVIEW) {
+        devPushMsg({ session_id: STOCK_CONFIG_SID, sender: "system", content: JSON.stringify(nextMap), image_url: null });
+        stockConfigMap = nextMap;
+        delete draftPriceMap[productId];
+        if (document.activeElement) document.activeElement.blur();
+        renderProductsPanel();
+        showToast(`✅ [本地测试] 已改价：${p.name} → ${formattedPrice}`);
+        return;
+      }
       const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
@@ -1107,6 +1137,27 @@
       const label = payType === "alipay" ? "支付宝" : "微信";
       showToast(`⏳ 正在上传 ${p.name} 的${label}收款码...`);
       try {
+        if (IS_LOCAL_PREVIEW) {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const nextMap = { ...stockConfigMap };
+          const prev = nextMap[productId] || {};
+          nextMap[productId] = {
+            ...prev,
+            stock: prev.stock !== undefined ? prev.stock : Number(p.defaultStock),
+            since: prev.since || DEFAULT_STOCK_START_AT,
+            [payType === "alipay" ? "alipayQr" : "wechatQr"]: dataUrl
+          };
+          devPushMsg({ session_id: STOCK_CONFIG_SID, sender: "system", content: JSON.stringify(nextMap), image_url: null });
+          stockConfigMap = nextMap;
+          renderProductsPanel();
+          showToast(`✅ [本地测试] 已更新 ${p.name} 的${label}收款码（5秒内同步本地前台）`);
+          return;
+        }
         const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
         const filePath = `shop/qr_${productId}_${payType}_${Date.now()}.${ext}`;
         const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
@@ -1189,6 +1240,15 @@
         stock: safeStock,
         since: new Date().toISOString()
       };
+      if (IS_LOCAL_PREVIEW) {
+        devPushMsg({ session_id: STOCK_CONFIG_SID, sender: "system", content: JSON.stringify(nextMap), image_url: null });
+        stockConfigMap = nextMap;
+        delete draftStockMap[productId];
+        if (document.activeElement) document.activeElement.blur();
+        renderProductsPanel();
+        showToast(safeStock === 0 ? `✅ [本地测试] 已设为售罄：${p.name}` : `✅ [本地测试] 已保存：${p.name} → 剩余 ${safeStock} 单`);
+        return;
+      }
       const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
@@ -1265,11 +1325,16 @@
 
     async function loadOrders() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?order=created_at.desc`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (!res.ok) return;
-        const orders = await res.json();
+        let orders = [];
+        if (IS_LOCAL_PREVIEW) {
+          orders = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]");
+        } else {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?order=created_at.desc`, {
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+          });
+          if (!res.ok) return;
+          orders = await res.json();
+        }
         cachedOrders = orders;
         const visibleOrders = orders.filter(o => !hiddenOrders.includes(o.order_no));
         const pending = visibleOrders.filter(o => o.status !== "已发货").length;
@@ -1381,21 +1446,36 @@
     async function hideAllShippedOrders() {
       if (!confirm("确定将当前所有「已发货」订单从后台列表移出吗？（客户查单不受影响，电脑手机同步生效）")) return;
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.${encodeURIComponent('已发货')}`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (res.ok) {
-          const list = await res.json();
-          list.forEach(o => { if (!hiddenOrders.includes(o.order_no)) hiddenOrders.push(o.order_no); });
-          saveHiddenOrders();
-          showToast("🧹 已一键移出全部已发货订单（全设备同步）");
-          loadOrders();
+        let list = [];
+        if (IS_LOCAL_PREVIEW) {
+          list = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]").filter(o => o.status === "已发货");
+        } else {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.${encodeURIComponent('已发货')}`, {
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+          });
+          if (res.ok) list = await res.json();
         }
+        list.forEach(o => { if (!hiddenOrders.includes(o.order_no)) hiddenOrders.push(o.order_no); });
+        saveHiddenOrders();
+        showToast("🧹 已一键移出全部已发货订单（全设备同步）");
+        loadOrders();
       } catch {}
     }
 
     async function markOrderShipped(orderNo, deliveryInfo = "") {
       if (!confirm(`确认将订单 ${orderNo} 标记为【已发货】并同步发货内容给客户吗？`)) return false;
+      if (IS_LOCAL_PREVIEW) {
+        const devOrders = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]");
+        const target = devOrders.find(o => o.order_no === orderNo);
+        if (target) {
+          target.status = "已发货";
+          target.delivery_info = deliveryInfo;
+          localStorage.setItem("xionger_dev_orders", JSON.stringify(devOrders));
+        }
+        showToast(`✅ [本地测试] 订单 ${orderNo} 发货内容已保存`);
+        await loadOrders();
+        return true;
+      }
       const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?order_no=eq.${encodeURIComponent(orderNo)}`, {
         method: "PATCH",
         headers: {
@@ -1416,6 +1496,13 @@
 
     async function deleteFakeOrder(orderNo) {
       if (!confirm(`确定要彻底删除未付款/假单 ${orderNo} 吗？`)) return;
+      if (IS_LOCAL_PREVIEW) {
+        const devOrders = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]").filter(o => o.order_no !== orderNo);
+        localStorage.setItem("xionger_dev_orders", JSON.stringify(devOrders));
+        showToast(`🗑️ [本地测试] 已删除假单 ${orderNo}`);
+        await loadOrders();
+        return;
+      }
       await fetch(`${SUPABASE_URL}/rest/v1/orders?order_no=eq.${encodeURIComponent(orderNo)}`, {
         method: "DELETE",
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
@@ -1447,16 +1534,26 @@
     }
 
     function isSystemSid(sid) {
-      return sid === "sys_check" || sid === SHOP_CONFIG_SID || sid === STOCK_CONFIG_SID || sid === ADMIN_SYNC_SID || sid === IP_LOG_SID;
+      if (!sid) return true;
+      if (sid === "sys_check" || sid.startsWith("sys_") || sid.startsWith("dev_sys_")) return true;
+      if (IS_LOCAL_PREVIEW) {
+        return !sid.startsWith("dev_");
+      } else {
+        return sid.startsWith("dev_");
+      }
     }
 
     async function loadAll() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?order=created_at.asc`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (!res.ok) return;
-        allMsgs = await res.json();
+        if (IS_LOCAL_PREVIEW) {
+          allMsgs = devReadMsgs();
+        } else {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?order=created_at.asc`, {
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+          });
+          if (!res.ok) return;
+          allMsgs = await res.json();
+        }
 
         const shopConfigMsgs = allMsgs.filter(m => m.session_id === SHOP_CONFIG_SID);
         if (shopConfigMsgs.length > 0) {
@@ -1819,6 +1916,16 @@
     async function postReply(content, imageUrl = null) {
       if (!activeSid) return alert("请先选择一个会话");
       const senderVal = activeSid === INTERNAL_SID ? `QQ:${staffQQ}` : "admin";
+      if (IS_LOCAL_PREVIEW) {
+        devPushMsg({
+          session_id: activeSid,
+          sender: senderVal,
+          content: content || "",
+          image_url: imageUrl
+        });
+        await loadAll();
+        return;
+      }
       await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
         method: "POST",
         headers: {
@@ -1868,7 +1975,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.3</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.6</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
