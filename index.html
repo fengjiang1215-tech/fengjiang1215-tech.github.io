@@ -2001,6 +2001,7 @@
 
     let stockConfigMap = {};
     let recentOrderRows = [];
+    let stockSyncedOnce = false;
     let lastRenderedStockSig = "";
     let queriedOrdersCache = [];
     let activeCustomerOrder = null;
@@ -2057,15 +2058,41 @@
             recentOrderRows = await ordRes.json();
           }
         }
-        const sig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
-        if (sig !== lastRenderedStockSig) {
+        const sig = (stockSyncedOnce ? "1|" : "0|") + PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
+        if (!stockSyncedOnce || sig !== lastRenderedStockSig) {
+          stockSyncedOnce = true;
           renderProducts();
         }
-      } catch {}
+      } catch {
+        if (!stockSyncedOnce) {
+          stockSyncedOnce = true;
+          renderProducts();
+        }
+      }
     }
 
     function buildProductCardsHtml(list) {
       return list.map(p => {
+        if (!stockSyncedOnce) {
+          return `
+            <article class="prod-card" style="opacity:0.8;cursor:wait;">
+              <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
+                <img src="${p.icon}" alt="${p.name}" />
+              </div>
+              <div class="prod-meta">
+                <div class="prod-name">${p.name}</div>
+                <div class="prod-sub">${p.sub}</div>
+                <div>
+                  <span class="prod-stock">库存同步中...</span>
+                </div>
+                <div class="prod-bottom">
+                  <span class="prod-price">${getProductPrice(p)}</span>
+                  <span class="prod-cta sold-out">加载中...</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }
         const remain = getRemainingStock(p);
         const soldOut = remain <= 0;
         const curPrice = getProductPrice(p);
@@ -2091,7 +2118,7 @@
     }
 
     function renderProducts() {
-      lastRenderedStockSig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
+      lastRenderedStockSig = (stockSyncedOnce ? "1|" : "0|") + PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
       const museSlot = document.getElementById("productsSlot");
       if (museSlot) {
         museSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "muse"));
@@ -2488,7 +2515,7 @@
       }
     })();
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.6</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.7</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
