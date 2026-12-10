@@ -967,14 +967,22 @@
     }
 
     @media (max-width: 760px) {
-      .header-inner { justify-content: center; padding: 10px 10px; gap: 10px; }
+      html, body { height: 100dvh; overflow: hidden; }
+      .header-inner { justify-content: center; padding: 8px 10px; gap: 6px; }
+      .brand-sub { display: none; }
       .tab-bar { gap: 4px; padding: 4px; width: 100%; justify-content: space-between; }
-      .tab-btn { padding: 7px 10px; font-size: 12px; letter-spacing: 0.5px; white-space: nowrap; flex: 1; justify-content: center; }
-      .stage-wrap { padding: 12px 10px 10px; }
-      .slide-panel { padding: 16px 12px 30px; }
+      .tab-btn { padding: 7px 8px; font-size: 12px; letter-spacing: 0.5px; white-space: nowrap; flex: 1; justify-content: center; }
+      .stage-wrap { padding: 8px 8px 6px; }
+      .slide-panel { padding: 14px 12px 24px; }
       .panel-banner h2 { font-size: 18px; }
       .swipe-tip { display: none; }
-      .chat-box { height: 380px; }
+      #panelSupport { padding: 6px; overflow: hidden; display: flex; flex-direction: column; }
+      #panelSupport .panel-banner { display: none; }
+      #panelSupport .chat-box { flex: 1; height: auto; min-height: 0; }
+      .chat-messages { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 12px; }
+      .chat-input-bar { padding: 8px 10px; }
+      .chat-input-bar input[type="text"], #orderQueryInput, .form-item input { font-size: 16px !important; }
+      .bottom-nav { padding: 4px 10px 6px; }
     }
     .prod-stock {
       display: inline-block;
@@ -1616,10 +1624,13 @@
         tm.appendChild(copyBtn);
       }
 
+      const isNearBottom = !chatInited || (chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight) < 80 || msg.sender === "user";
       row.appendChild(bubble);
       row.appendChild(tm);
       chatMessagesEl.appendChild(row);
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      if (isNearBottom) {
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
     }
 
     async function fetchMessages() {
@@ -2515,7 +2526,24 @@
       }
     })();
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.7</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.9</div>
+  <script>
+    (function () {
+      if (window.visualViewport && window.innerWidth <= 760) {
+        const syncMobileViewport = () => {
+          document.documentElement.style.height = window.visualViewport.height + "px";
+          document.body.style.height = window.visualViewport.height + "px";
+          window.scrollTo(0, 0);
+          const cm = document.getElementById("chatMessages");
+          if (cm && document.activeElement && document.activeElement.id === "chatTextInput") {
+            cm.scrollTop = cm.scrollHeight;
+          }
+        };
+        window.visualViewport.addEventListener("resize", syncMobileViewport);
+        window.visualViewport.addEventListener("scroll", () => window.scrollTo(0, 0));
+      }
+    })();
+  </script>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {

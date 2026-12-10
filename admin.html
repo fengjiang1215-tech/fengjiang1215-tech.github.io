@@ -1816,11 +1816,22 @@
       renderChat();
     }
 
+    let lastRenderedChatSig = "";
+    let lastRenderedChatSid = null;
+
     function renderChat() {
-      const list = allMsgs.filter(m => m.session_id === activeSid);
+      const list = activeSid ? allMsgs.filter(m => m.session_id === activeSid) : [];
       const box = document.getElementById("chatList");
       const isInternal = activeSid === INTERNAL_SID;
       const myInternalSender = `QQ:${staffQQ}`;
+      const sig = `${activeSid || ""}|${list.length}|${list.length ? list[list.length - 1].id : 0}`;
+      if (sig === lastRenderedChatSig) return;
+
+      const switchedSession = activeSid !== lastRenderedChatSid;
+      const prevScrollTop = box.scrollTop;
+      const isNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+      lastRenderedChatSig = sig;
+      lastRenderedChatSid = activeSid;
 
       if (!list.length) {
         box.innerHTML = `<div style="text-align:center;color:rgba(255,240,204,0.5);padding:40px 0;font-size:13px;">暂无消息，发一条开始聊天吧</div>`;
@@ -1844,7 +1855,11 @@
           </div>
         `;
       }).join("");
-      box.scrollTop = box.scrollHeight;
+      if (switchedSession || isNearBottom) {
+        box.scrollTop = box.scrollHeight;
+      } else {
+        box.scrollTop = prevScrollTop;
+      }
     }
 
     async function copyAdminBubbleText(btn) {
@@ -1975,7 +1990,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.7</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.9</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
