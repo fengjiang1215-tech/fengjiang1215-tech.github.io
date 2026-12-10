@@ -956,9 +956,14 @@
       await loadAll();
     }
 
+    function getProductPrice(p) {
+      const cfg = stockConfigMap[p.id];
+      return (cfg && cfg.price) ? cfg.price : p.price;
+    }
+
     function getProductRemaining(p) {
       const cfg = stockConfigMap[p.id];
-      const baseStock = cfg ? Number(cfg.stock) : Number(p.defaultStock);
+      const baseStock = (cfg && cfg.stock !== undefined) ? Number(cfg.stock) : Number(p.defaultStock);
       const since = (cfg && cfg.since) ? cfg.since : DEFAULT_STOCK_START_AT;
       const sinceMs = new Date(since).getTime();
       const sold = cachedOrders.filter(o =>
@@ -967,10 +972,12 @@
       return Math.max(0, baseStock - sold);
     }
 
+    let draftPriceMap = {};
+
     function renderProductsPanel() {
       const panel = document.getElementById("productsPanel");
       if (!panel) return;
-      if (document.activeElement && document.activeElement.classList.contains("stock-num-input")) {
+      if (document.activeElement && (document.activeElement.classList.contains("stock-num-input") || document.activeElement.classList.contains("price-num-input"))) {
         return;
       }
       const zones = [
@@ -979,7 +986,7 @@
       ];
       panel.innerHTML = `
         <div style="font-size:12px;color:rgba(255,240,204,0.75);background:rgba(245,193,86,0.1);border:1px solid rgba(245,193,86,0.35);border-radius:10px;padding:10px 14px;">
-          💡 在这里修改商品剩余单数或点击「一键售罄」，前台客户页面会在 5 秒内自动同步生效；客户每拍 1 单也会自动扣减 1 单。
+          💡 在这里修改商品剩余单数、一键售罄或实时改价，前台客户页面会在 5 秒内自动同步生效；客户每拍 1 单也会自动扣减 1 单。
         </div>
       ` + zones.map(z => {
         const list = SHOP_PRODUCTS.filter(p => p.zone === z.key);
@@ -990,7 +997,10 @@
               ${list.map(p => {
                 const remain = getProductRemaining(p);
                 const soldOut = remain <= 0;
+                const curPrice = getProductPrice(p);
+                const curPriceNum = String(curPrice).replace(/[^\d.]/g, "");
                 const inputVal = (draftStockMap[p.id] !== undefined) ? draftStockMap[p.id] : remain;
+                const priceInputVal = (draftPriceMap[p.id] !== undefined) ? draftPriceMap[p.id] : curPriceNum;
                 return `
                   <div class="admin-prod-card ${soldOut ? 'sold-out' : ''}">
                     <div class="admin-prod-top">
@@ -1001,7 +1011,7 @@
                         <div class="admin-prod-name">${escapeHtml(p.name)}</div>
                         <div class="admin-prod-sub">${escapeHtml(p.sub)}</div>
                         <div class="admin-prod-meta">
-                          <span class="admin-prod-price">${p.price}</span>
+                          <span class="admin-prod-price">${curPrice}</span>
                           <span class="admin-stock-badge ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
                         </div>
                       </div>
@@ -1014,6 +1024,19 @@
                       <button type="button" class="del-btn" onclick="updateProductStock('${p.id}', 0)">🚫 售罄</button>
                       <button type="button" class="nav-mode-btn" onclick="updateProductStock('${p.id}', 4)">♻️ 4单</button>
                     </div>
+                    <div class="admin-stock-controls" style="margin-top:8px;padding-top:8px;">
+                      <span style="font-size:12px;color:rgba(255,240,204,0.85);white-space:nowrap;">💰 改价 ¥</span>
+                      <input type="number" step="0.01" min="0.01" max="99999" class="stock-num-input price-num-input" style="width:92px;" id="price_in_${p.id}" value="${priceInputVal}" oninput="onDraftPriceInput('${p.id}', this.value)" />
+                      <button type="button" class="ship-btn" onclick="saveProductPriceFromInput('${p.id}')">💾 保存改价</button>
+                    </div>
+                    <div class="admin-stock-controls" style="margin-top:8px;padding-top:8px;">
+                      <span style="font-size:12px;color:rgba(255,240,204,0.85);white-space:nowrap;">🖼️ 收款码</span>
+                      <input type="file" accept="image/*" id="qr_alipay_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','alipay',this)" />
+                      <input type="file" accept="image/*" id="qr_wechat_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','wechat',this)" />
+                      <button type="button" class="nav-mode-btn" onclick="document.getElementById('qr_alipay_${p.id}').click()">💙 换支付宝码</button>
+                      <button type="button" class="nav-mode-btn" onclick="document.getElementById('qr_wechat_${p.id}').click()">💚 换微信码</button>
+                      ${(stockConfigMap[p.id] && (stockConfigMap[p.id].alipayQr || stockConfigMap[p.id].wechatQr)) ? `<span style="font-size:11px;color:#9bf6c3;">已自定义</span>` : ''}
+                    </div>
                   </div>
                 `;
               }).join("")}
@@ -1021,6 +1044,119 @@
           </div>
         `;
       }).join("");
+    }
+
+    function onDraftPriceInput(productId, rawVal) {
+      draftPriceMap[productId] = rawVal;
+    }
+
+    function saveProductPriceFromInput(productId) {
+      const el = document.getElementById(`price_in_${productId}`);
+      if (!el) return;
+      const num = parseFloat(el.value);
+      if (isNaN(num) || num <= 0) {
+        alert("请输入大于 0 的有效价格！");
+        return;
+      }
+      updateProductPrice(productId, num);
+    }
+
+    async function updateProductPrice(productId, newPriceNum) {
+      const p = SHOP_PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      const formattedPrice = `¥${Number(newPriceNum).toFixed(2)}`;
+      const nextMap = { ...stockConfigMap };
+      const prev = nextMap[productId] || {};
+      nextMap[productId] = {
+        ...prev,
+        stock: prev.stock !== undefined ? prev.stock : Number(p.defaultStock),
+        since: prev.since || DEFAULT_STOCK_START_AT,
+        price: formattedPrice
+      };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({
+          session_id: STOCK_CONFIG_SID,
+          sender: "system",
+          content: JSON.stringify(nextMap),
+          image_url: null
+        })
+      });
+      if (!res.ok) {
+        alert("改价失败，请稍后重试！");
+        return;
+      }
+      stockConfigMap = nextMap;
+      delete draftPriceMap[productId];
+      if (document.activeElement) document.activeElement.blur();
+      renderProductsPanel();
+      showToast(`✅ 已改价：${p.name} → ${formattedPrice}`);
+      await loadAll();
+    }
+
+    async function uploadProductQr(productId, payType, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const p = SHOP_PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      const label = payType === "alipay" ? "支付宝" : "微信";
+      showToast(`⏳ 正在上传 ${p.name} 的${label}收款码...`);
+      try {
+        const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
+        const filePath = `shop/qr_${productId}_${payType}_${Date.now()}.${ext}`;
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": file.type || "image/jpeg",
+            "x-upsert": "true"
+          },
+          body: file
+        });
+        if (!upRes.ok) {
+          alert(`上传${label}收款码失败，请稍后重试！`);
+          return;
+        }
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
+        const nextMap = { ...stockConfigMap };
+        const prev = nextMap[productId] || {};
+        nextMap[productId] = {
+          ...prev,
+          stock: prev.stock !== undefined ? prev.stock : Number(p.defaultStock),
+          since: prev.since || DEFAULT_STOCK_START_AT,
+          [payType === "alipay" ? "alipayQr" : "wechatQr"]: publicUrl
+        };
+        const cfgRes = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          body: JSON.stringify({
+            session_id: STOCK_CONFIG_SID,
+            sender: "system",
+            content: JSON.stringify(nextMap),
+            image_url: null
+          })
+        });
+        if (!cfgRes.ok) {
+          alert(`保存${label}收款码配置失败，请稍后重试！`);
+          return;
+        }
+        stockConfigMap = nextMap;
+        renderProductsPanel();
+        showToast(`✅ 已更新 ${p.name} 的${label}收款码（5秒内同步前台）`);
+        await loadAll();
+      } finally {
+        inputEl.value = "";
+      }
     }
 
     function onDraftStockInput(productId, rawVal) {
@@ -1047,7 +1183,9 @@
       if (!p) return;
       const safeStock = Math.max(0, Number(newStock) || 0);
       const nextMap = { ...stockConfigMap };
+      const prev = nextMap[productId] || {};
       nextMap[productId] = {
+        ...prev,
         stock: safeStock,
         since: new Date().toISOString()
       };
@@ -1730,6 +1868,15 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.1</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.3</div>
+  <script>
+    (function () {
+      if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
+        document.title = "【本地预览】" + document.title;
+        var v = document.getElementById("appVersionTag");
+        if (v) { v.textContent = "【本地预览】" + v.textContent; v.style.color = "rgba(155,246,195,0.75)"; }
+      }
+    })();
+  </script>
 </body>
 </html>

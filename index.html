@@ -11,7 +11,7 @@
         var banned = localStorage.getItem("xionger_is_banned") === "1" || document.cookie.indexOf("xionger_banned=1") !== -1;
         if (banned) {
           document.open();
-          document.write('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无法访问此网站</title><style>body{margin:0;background:#111;color:#d4d4d8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box}.box{max-width:460px;width:100%;line-height:1.7}h1{font-size:22px;color:#fff;margin:0 0 12px}p{font-size:14px;color:#a1a1aa;margin:0 0 8px}.code{font-size:12px;color:#71717a;margin-top:16px;font-family:monospace}</style></head><body><div class="box"><h1>无法访问此网站</h1><p>服务器拒绝了您的连接请求，当前无法打开该页面。</p><div class="code">ERR_CONNECTION_REFUSED / HTTP 403</div></div></body></html>');
+          document.write('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无法访问此网站<' + '/title><style>body{margin:0;background:#111;color:#d4d4d8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box}.box{max-width:460px;width:100%;line-height:1.7}h1{font-size:22px;color:#fff;margin:0 0 12px}p{font-size:14px;color:#a1a1aa;margin:0 0 8px}.code{font-size:12px;color:#71717a;margin-top:16px;font-family:monospace}<' + '/style><' + '/head><body><div class="box"><h1>无法访问此网站<' + '/h1><p>服务器拒绝了您的连接请求，当前无法打开该页面。<' + '/p><div class="code">ERR_CONNECTION_REFUSED / HTTP 403<' + '/div><' + '/div><' + '/body><' + '/html>');
           document.close();
           if (window.stop) window.stop();
         }
@@ -1976,9 +1976,22 @@
     let pendingOrder = null;
     let lastCreatedOrder = null;
 
+    function getProductPrice(p) {
+      const cfg = stockConfigMap[p.id];
+      return (cfg && cfg.price) ? cfg.price : p.price;
+    }
+
+    function getProductPayQr(p) {
+      const cfg = stockConfigMap[p.id];
+      return {
+        alipay: (cfg && cfg.alipayQr) ? cfg.alipayQr : p.payQr.alipay,
+        wechat: (cfg && cfg.wechatQr) ? cfg.wechatQr : p.payQr.wechat
+      };
+    }
+
     function getRemainingStock(p) {
       const cfg = stockConfigMap[p.id];
-      const baseStock = cfg ? Number(cfg.stock) : Number(p.stock);
+      const baseStock = (cfg && cfg.stock !== undefined) ? Number(cfg.stock) : Number(p.stock);
       const since = (cfg && cfg.since) ? cfg.since : STOCK_START_AT;
       const sinceMs = new Date(since).getTime();
       const sold = recentOrderRows.filter(o =>
@@ -2003,7 +2016,7 @@
         if (ordRes.ok) {
           recentOrderRows = await ordRes.json();
         }
-        const sig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}`).join("|");
+        const sig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
         if (sig !== lastRenderedStockSig) {
           renderProducts();
         }
@@ -2014,6 +2027,7 @@
       return list.map(p => {
         const remain = getRemainingStock(p);
         const soldOut = remain <= 0;
+        const curPrice = getProductPrice(p);
         return `
           <article class="prod-card ${soldOut ? 'sold-out' : ''}" onclick="${soldOut ? "alert('该商品当前已售罄，请联系客服补货～')" : `openProductModal('${p.id}')`}">
             <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
@@ -2026,7 +2040,7 @@
                 <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
               </div>
               <div class="prod-bottom">
-                <span class="prod-price">${p.price}</span>
+                <span class="prod-price">${curPrice}</span>
                 <span class="prod-cta ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : '立即下单'}</span>
               </div>
             </div>
@@ -2036,7 +2050,7 @@
     }
 
     function renderProducts() {
-      lastRenderedStockSig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}`).join("|");
+      lastRenderedStockSig = PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
       const museSlot = document.getElementById("productsSlot");
       if (museSlot) {
         museSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "muse"));
@@ -2063,7 +2077,8 @@
       document.getElementById("pmImg").src = p.icon;
       document.getElementById("pmImg").alt = p.name;
       document.getElementById("pmName").textContent = p.name;
-      document.getElementById("pmPrice").textContent = p.price;
+      const curPrice = getProductPrice(p);
+      document.getElementById("pmPrice").textContent = curPrice;
 
       const pmDesc = document.getElementById("pmDesc");
       pmDesc.classList.toggle("red-box", Boolean(p.redDescBox));
@@ -2106,7 +2121,7 @@
       document.getElementById("contactLabel").textContent = p.contactLabel || "联系方式（也是查询订单的凭证）*";
       document.getElementById("orderContact").placeholder = p.contactPlaceholder || "请输入您的 QQ号 / 手机号";
 
-      document.getElementById("submitOrderBtn").textContent = `下一步：扫码付款（${p.price}）`;
+      document.getElementById("submitOrderBtn").textContent = `下一步：扫码付款（${curPrice}）`;
       document.getElementById("pmFormView").style.display = "block";
       document.getElementById("pmPayView").style.display = "none";
       document.getElementById("pmSuccessView").style.display = "none";
@@ -2133,10 +2148,11 @@
         : "成品号无需邀请码";
       const contact = document.getElementById("orderContact").value.trim();
 
+      const curPrice = getProductPrice(activeProduct);
       pendingOrder = {
         order_no: "XE" + Date.now().toString().slice(-8),
         product_name: activeProduct.name,
-        price: activeProduct.price,
+        price: curPrice,
         invite_code: inviteCode,
         contact: contact,
         pay_method: selectedPayMethod,
@@ -2145,8 +2161,9 @@
       };
 
       const isWechat = selectedPayMethod === "微信";
-      document.getElementById("pmPayTitle").textContent = `请使用${isWechat ? '微信' : '支付宝'}扫码支付 ${activeProduct.price}`;
-      document.getElementById("pmPayQrImg").src = isWechat ? activeProduct.payQr.wechat : activeProduct.payQr.alipay;
+      const qr = getProductPayQr(activeProduct);
+      document.getElementById("pmPayTitle").textContent = `请使用${isWechat ? '微信' : '支付宝'}扫码支付 ${curPrice}`;
+      document.getElementById("pmPayQrImg").src = isWechat ? qr.wechat : qr.alipay;
 
       document.getElementById("pmFormView").style.display = "none";
       document.getElementById("pmPayView").style.display = "block";
@@ -2389,6 +2406,15 @@
       }
     })();
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.1</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.3</div>
+  <script>
+    (function () {
+      if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
+        document.title = "【本地预览】" + document.title;
+        var v = document.getElementById("appVersionTag");
+        if (v) { v.textContent = "【本地预览】" + v.textContent; v.style.color = "rgba(155,246,195,0.75)"; }
+      }
+    })();
+  </script>
 </body>
 </html>
