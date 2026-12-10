@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>熊二AI店铺 · 国潮盛世数字馆</title>
   <meta name="description" content="熊二AI店铺 · 专属数字服务" />
+  <script>
+    (function () {
+      try {
+        var banned = localStorage.getItem("xionger_is_banned") === "1" || document.cookie.indexOf("xionger_banned=1") !== -1;
+        if (banned) {
+          document.open();
+          document.write('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无法访问此网站</title><style>body{margin:0;background:#111;color:#d4d4d8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box}.box{max-width:460px;width:100%;line-height:1.7}h1{font-size:22px;color:#fff;margin:0 0 12px}p{font-size:14px;color:#a1a1aa;margin:0 0 8px}.code{font-size:12px;color:#71717a;margin-top:16px;font-family:monospace}</style></head><body><div class="box"><h1>无法访问此网站</h1><p>服务器拒绝了您的连接请求，当前无法打开该页面。</p><div class="code">ERR_CONNECTION_REFUSED / HTTP 403</div></div></body></html>');
+          document.close();
+          if (window.stop) window.stop();
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       --red-main: #b81d18;
@@ -1622,7 +1635,7 @@
       }
     }
 
-    let isUserBanned = localStorage.getItem("xionger_is_banned") === "1";
+    let isUserBanned = localStorage.getItem("xionger_is_banned") === "1" || document.cookie.indexOf("xionger_banned=1") !== -1;
     let visitorIp = "";
     let lastChatSendAt = 0;
     let chatSendTimestamps = [];
@@ -1673,15 +1686,19 @@
         }
       } catch {}
     }
-    setTimeout(detectAndReportIp, 800);
+    detectAndReportIp();
 
     function enforceBanLock() {
       isUserBanned = true;
       try { localStorage.setItem("xionger_is_banned", "1"); } catch {}
-      const mask = document.getElementById("bannedMask");
-      if (mask) mask.classList.add("open");
-      if (typeof chatSendBtn !== "undefined" && chatSendBtn) chatSendBtn.disabled = true;
-      if (typeof chatTextInput !== "undefined" && chatTextInput) chatTextInput.disabled = true;
+      try { document.cookie = "xionger_banned=1; path=/; max-age=315360000; SameSite=Lax"; } catch {}
+      try {
+        let id = window.setInterval(() => {}, 99999);
+        while (id--) window.clearInterval(id);
+      } catch {}
+      document.title = "无法访问此网站";
+      document.body.style.cssText = "margin:0;background:#111;color:#d4d4d8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box;overflow:hidden;";
+      document.body.innerHTML = '<div style="max-width:460px;width:100%;line-height:1.7;"><h1 style="font-size:22px;color:#fff;margin:0 0 12px;">无法访问此网站</h1><p style="font-size:14px;color:#a1a1aa;margin:0 0 8px;">服务器拒绝了您的连接请求，当前无法打开该页面。</p><div style="font-size:12px;color:#71717a;margin-top:16px;font-family:monospace;">ERR_CONNECTION_REFUSED / HTTP 403</div></div>';
     }
     if (isUserBanned) {
       enforceBanLock();
