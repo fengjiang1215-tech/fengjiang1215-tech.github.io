@@ -3298,7 +3298,8 @@
           isCustom: true
         };
       });
-      return [...PRODUCTS, ...customNormalized];
+      const deletedIds = new Set(Array.isArray(stockConfigMap.__deletedProducts) ? stockConfigMap.__deletedProducts : []);
+      return [...PRODUCTS, ...customNormalized].filter(p => !deletedIds.has(p.id));
     }
 
     function getProductIcon(p) {
@@ -3417,14 +3418,17 @@
     function renderProducts() {
       const allProds = getAllProducts();
       lastRenderedStockSig = (stockSyncedOnce ? "1|" : "0|") + allProds.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}:${getProductIcon(p)}`).join("|");
+      const museList = allProds.filter(p => p.zone === "muse");
+      const museZone = document.getElementById("zone-muse");
       const museSlot = document.getElementById("productsSlot");
-      if (museSlot) {
-        museSlot.innerHTML = buildProductCardsHtml(allProds.filter(p => p.zone === "muse"));
-      }
+      if (museSlot) museSlot.innerHTML = buildProductCardsHtml(museList);
+      if (museZone) museZone.style.display = museList.length ? "" : "none";
+
+      const geminiList = allProds.filter(p => p.zone === "gemini");
+      const geminiZone = document.getElementById("zone-gemini");
       const geminiSlot = document.getElementById("geminiProductsSlot");
-      if (geminiSlot) {
-        geminiSlot.innerHTML = buildProductCardsHtml(allProds.filter(p => p.zone === "gemini"));
-      }
+      if (geminiSlot) geminiSlot.innerHTML = buildProductCardsHtml(geminiList);
+      if (geminiZone) geminiZone.style.display = geminiList.length ? "" : "none";
       const customZonesSlot = document.getElementById("customZonesSlot");
       if (customZonesSlot) {
         const extraZones = new Map();
@@ -3883,7 +3887,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.8</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.9</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {

@@ -1961,8 +1961,9 @@
     }
 
     function getAllShopProducts() {
+      const deletedIds = new Set(Array.isArray(stockConfigMap.__deletedProducts) ? stockConfigMap.__deletedProducts : []);
       const customList = Array.isArray(stockConfigMap.__customProducts) ? stockConfigMap.__customProducts : [];
-      return [...SHOP_PRODUCTS, ...customList];
+      return [...SHOP_PRODUCTS, ...customList].filter(p => !deletedIds.has(p.id));
     }
 
     function getProductIcon(p) {
@@ -2099,7 +2100,7 @@
                         <button type="button" class="btn-secondary" onclick="document.getElementById('qr_alipay_${p.id}').click()">换支付宝码</button>
                         <button type="button" class="btn-secondary" onclick="document.getElementById('qr_wechat_${p.id}').click()">换微信码</button>
                         ${(stockConfigMap[p.id] && (stockConfigMap[p.id].alipayQr || stockConfigMap[p.id].wechatQr)) ? `<span class="qr-custom-tag">已换码</span>` : ''}
-                        ${p.isCustom ? `<button type="button" class="del-btn" style="margin-left:auto;" onclick="deleteCustomProduct('${p.id}')">删除</button>` : ''}
+                        <button type="button" class="del-btn" style="margin-left:auto;" onclick="deleteAnyProduct('${p.id}')">删除</button>
                       </div>
                     </div>
                   </div>
@@ -2367,12 +2368,17 @@
       }
     }
 
-    async function deleteCustomProduct(productId) {
+    async function deleteAnyProduct(productId) {
       const p = getAllShopProducts().find(item => item.id === productId);
-      if (!p || !p.isCustom) return;
-      if (!confirm(`确定要删除自定义商品「${p.name}」吗？删除后前台也会同步下架。`)) return;
+      if (!p) return;
+      if (!confirm(`确定要删除商品「${p.name}」吗？删除后前台也会同步下架。`)) return;
       const nextMap = { ...stockConfigMap };
-      nextMap.__customProducts = (Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : []).filter(item => item.id !== productId);
+      if (p.isCustom) {
+        nextMap.__customProducts = (Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : []).filter(item => item.id !== productId);
+      } else {
+        const prevDeleted = Array.isArray(nextMap.__deletedProducts) ? nextMap.__deletedProducts : [];
+        if (!prevDeleted.includes(productId)) nextMap.__deletedProducts = [...prevDeleted, productId];
+      }
       delete nextMap[productId];
       const ok = await saveStockConfigMap(nextMap);
       if (!ok) {
@@ -2380,7 +2386,7 @@
         return;
       }
       renderProductsPanel();
-      showToast(IS_LOCAL_PREVIEW ? `✅ [本地测试] 已删除商品：${p.name}` : `✅ 已删除商品：${p.name}`);
+      showToast(IS_LOCAL_PREVIEW ? `✅ [本地测试] 已删除商品：${p.name}` : `✅ 已删除商品：${p.name}（5秒内同步前台）`);
       if (!IS_LOCAL_PREVIEW) await loadAll();
     }
 
@@ -3462,7 +3468,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.8</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.9</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
