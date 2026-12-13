@@ -3837,7 +3837,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.1</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.2</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {
@@ -4339,7 +4339,7 @@
     }
 
     (function initClientTheme() {
-      const saved = localStorage.getItem("xionger_client_theme") || "dark";
+      const saved = localStorage.getItem("xionger_client_theme") || "light";
       document.body.classList.toggle("theme-light", saved === "light");
       const btn = document.getElementById("clientThemeBtn");
       if (btn) btn.textContent = saved === "light" ? "☀️ 浅色" : "🌙 深色";
