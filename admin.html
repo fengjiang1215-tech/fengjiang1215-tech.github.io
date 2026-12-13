@@ -651,40 +651,71 @@
 
     .admin-prod-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
+    }
+    @media (max-width: 1280px) {
+      .admin-prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .admin-prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .admin-prod-grid { grid-template-columns: 1fr; }
     }
     .admin-prod-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 13px 14px;
+      border-radius: 14px;
+      padding: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0;
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     }
     .admin-prod-card:hover {
-      border-color: var(--border-default);
+      border-color: var(--accent);
       box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
     }
     .admin-prod-card.sold-out {
       border-color: var(--danger-border);
     }
-    .admin-prod-top {
+    .admin-prod-stage {
+      position: relative;
+      height: 86px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      background:
+        radial-gradient(140px 70px at 50% 50%, rgba(99, 102, 241, 0.14), transparent 72%),
+        var(--bg-surface-2);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px;
+    }
+    .admin-prod-stage .admin-stock-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+    .admin-prod-body {
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
     }
     .admin-prod-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
       background: #ffffff;
-      padding: 4px;
+      padding: 5px;
       flex-shrink: 0;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-default);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -707,22 +738,28 @@
       font-weight: 700;
       color: var(--text-primary);
       letter-spacing: -0.01em;
+      line-height: 1.35;
     }
     .admin-prod-sub {
       font-size: 11.5px;
       color: var(--text-muted);
-      margin-top: 1px;
+      margin-top: 2px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .admin-prod-meta {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-top: 4px;
-      flex-wrap: wrap;
+      margin-top: 6px;
     }
     .admin-prod-price {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
@@ -2056,51 +2093,47 @@
                 const priceInputVal = (draftPriceMap[p.id] !== undefined) ? draftPriceMap[p.id] : curPriceNum;
                 return `
                   <div class="admin-prod-card ${soldOut ? 'sold-out' : ''}">
-                    <div class="admin-prod-top">
+                    <div class="admin-prod-stage">
+                      <span class="admin-stock-badge ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
                       <div class="admin-prod-icon">
                         <img src="${curIcon}" alt="${escapeHtml(p.name)}" />
                       </div>
+                    </div>
+                    <div class="admin-prod-body">
                       <div class="admin-prod-info">
-                        <div class="admin-prod-title-row">
-                          <div class="admin-prod-name">${escapeHtml(p.name)}</div>
-                          <span class="admin-stock-badge ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
-                        </div>
+                        <div class="admin-prod-name">${escapeHtml(p.name)}</div>
                         <div class="admin-prod-sub">${escapeHtml(p.sub || '')}</div>
                         <div class="admin-prod-meta">
                           <span class="admin-prod-price">${curPrice}</span>
+                          <button type="button" class="del-btn" style="padding:3px 9px;font-size:11px;" onclick="deleteAnyProduct('${p.id}')">删除</button>
                         </div>
                       </div>
-                    </div>
-                    <div class="prod-section-rows">
-                      <div class="admin-stock-controls">
-                        <span class="control-row-label">库存</span>
-                        <div class="stepper-group">
-                          <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">−</button>
-                          <input type="number" min="0" max="9999" class="stock-num-input" id="stock_in_${p.id}" value="${inputVal}" oninput="onDraftStockInput('${p.id}', this.value)" />
-                          <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
+                      <div class="prod-section-rows">
+                        <div class="admin-stock-controls">
+                          <div class="stepper-group">
+                            <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">−</button>
+                            <input type="number" min="0" max="9999" class="stock-num-input" style="width:44px;" id="stock_in_${p.id}" value="${inputVal}" oninput="onDraftStockInput('${p.id}', this.value)" />
+                            <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
+                          </div>
+                          <button type="button" class="ship-btn" style="padding:5px 9px;font-size:11.5px;" onclick="saveProductStockFromInput('${p.id}')">保存</button>
+                          <button type="button" class="del-btn" style="padding:5px 8px;font-size:11.5px;" onclick="updateProductStock('${p.id}', 0)">售罄</button>
+                          <button type="button" class="btn-secondary" style="padding:5px 8px;font-size:11.5px;" onclick="updateProductStock('${p.id}', 4)">+4</button>
                         </div>
-                        <button type="button" class="ship-btn" onclick="saveProductStockFromInput('${p.id}')">保存</button>
-                        <button type="button" class="del-btn" onclick="updateProductStock('${p.id}', 0)">售罄</button>
-                        <button type="button" class="btn-secondary" onclick="updateProductStock('${p.id}', 4)">补4单</button>
-                      </div>
-                      <div class="admin-stock-controls">
-                        <span class="control-row-label">改价</span>
-                        <div class="price-input-wrap">
-                          <span class="price-prefix">¥</span>
-                          <input type="number" step="0.01" min="0.01" max="99999" class="price-num-input" id="price_in_${p.id}" value="${priceInputVal}" oninput="onDraftPriceInput('${p.id}', this.value)" />
+                        <div class="admin-stock-controls">
+                          <div class="price-input-wrap" style="flex:1;min-width:80px;">
+                            <span class="price-prefix">¥</span>
+                            <input type="number" step="0.01" min="0.01" max="99999" class="price-num-input" style="width:100%;" id="price_in_${p.id}" value="${priceInputVal}" oninput="onDraftPriceInput('${p.id}', this.value)" />
+                          </div>
+                          <button type="button" class="ship-btn" style="padding:5px 10px;font-size:11.5px;" onclick="saveProductPriceFromInput('${p.id}')">改价</button>
                         </div>
-                        <button type="button" class="ship-btn" onclick="saveProductPriceFromInput('${p.id}')">保存改价</button>
-                      </div>
-                      <div class="admin-stock-controls">
-                        <span class="control-row-label">图片</span>
-                        <input type="file" accept="image/*" id="icon_file_${p.id}" style="display:none;" onchange="uploadProductIcon('${p.id}',this)" />
-                        <input type="file" accept="image/*" id="qr_alipay_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','alipay',this)" />
-                        <input type="file" accept="image/*" id="qr_wechat_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','wechat',this)" />
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('icon_file_${p.id}').click()">换商品图</button>
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('qr_alipay_${p.id}').click()">换支付宝码</button>
-                        <button type="button" class="btn-secondary" onclick="document.getElementById('qr_wechat_${p.id}').click()">换微信码</button>
-                        ${(stockConfigMap[p.id] && (stockConfigMap[p.id].alipayQr || stockConfigMap[p.id].wechatQr)) ? `<span class="qr-custom-tag">已换码</span>` : ''}
-                        <button type="button" class="del-btn" style="margin-left:auto;" onclick="deleteAnyProduct('${p.id}')">删除</button>
+                        <div class="admin-stock-controls">
+                          <input type="file" accept="image/*" id="icon_file_${p.id}" style="display:none;" onchange="uploadProductIcon('${p.id}',this)" />
+                          <input type="file" accept="image/*" id="qr_alipay_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','alipay',this)" />
+                          <input type="file" accept="image/*" id="qr_wechat_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','wechat',this)" />
+                          <button type="button" class="btn-secondary" style="padding:4px 7px;font-size:11px;flex:1;" onclick="document.getElementById('icon_file_${p.id}').click()">换图</button>
+                          <button type="button" class="btn-secondary" style="padding:4px 7px;font-size:11px;flex:1;" onclick="document.getElementById('qr_alipay_${p.id}').click()">支付宝码</button>
+                          <button type="button" class="btn-secondary" style="padding:4px 7px;font-size:11px;flex:1;" onclick="document.getElementById('qr_wechat_${p.id}').click()">微信码</button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -3468,7 +3501,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.9</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.10</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {

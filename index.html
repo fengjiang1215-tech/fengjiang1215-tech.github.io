@@ -1417,11 +1417,20 @@
       background: var(--c-border) !important;
     }
 
-    /* Compact Showcase Product Cards (3-4 per row, clean & dense) */
+    /* Compact Showcase Product Cards (4 per row on desktop, auto-wrap on 5th+) */
     .product-grid {
       display: grid !important;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       gap: 14px !important;
+    }
+    @media (max-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
+    @media (max-width: 720px) {
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    @media (max-width: 480px) {
+      .product-grid { grid-template-columns: 1fr !important; }
     }
     .prod-card {
       display: flex !important;
@@ -3887,7 +3896,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.9</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.10</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {
