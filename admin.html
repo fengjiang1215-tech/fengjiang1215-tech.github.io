@@ -1231,6 +1231,43 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .session-quick-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      opacity: 0.65;
+      transition: background 0.15s, color 0.15s, opacity 0.15s;
+    }
+    .session-quick-close:hover {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      opacity: 1;
+    }
+    .session-clear-all-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .session-clear-all-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
     .unread-badge {
       background: var(--danger);
       color: #fff;
@@ -3091,8 +3128,8 @@
       const internalUnread = unreadMap.get(INTERNAL_SID) || 0;
       const internalHtml = `
         <div class="session-list-head">
-          <span>会话列表</span>
-          <span>${totalUnread > 0 ? `${totalUnread} 条未读` : '全部已读'}</span>
+          <span>会话列表 ${totalUnread > 0 ? `(${totalUnread}未读)` : ''}</span>
+          <button type="button" class="session-clear-all-btn" onclick="archiveAllSessions()" title="一次性完结移出所有客户会话">一键清空</button>
         </div>
         <div class="session-item internal-group ${activeSid === INTERNAL_SID ? 'active' : ''}" onclick="selectSession('${INTERNAL_SID}')">
           <div class="session-avatar">群</div>
@@ -3125,12 +3162,55 @@
                   <div class="session-preview">${s.image_url ? '[图片] ' : ''}${escapeHtml(s.content || '')}</div>
                 </div>
                 ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+                <button type="button" class="session-quick-close" title="快速完结移出" onclick="event.stopPropagation(); quickArchiveSession('${s.session_id}')">✕</button>
               </div>
             `;
           }).join("")
         : `<div class="empty-state">暂无待处理客户消息</div>`;
 
       document.getElementById("sessionList").innerHTML = internalHtml + customersHtml;
+    }
+
+    function quickArchiveSession(sid) {
+      if (!sid || sid === INTERNAL_SID) return;
+      const lastMsg = [...allMsgs].reverse().find(m => m.session_id === sid);
+      archivedMap[sid] = lastMsg ? lastMsg.id : Date.now();
+      saveArchivedMap();
+      if (activeSid === sid) {
+        activeSid = null;
+        document.getElementById("activeTitle").textContent = "请选择一个会话";
+        document.getElementById("blockSessionBtn").style.display = "none";
+        document.getElementById("deleteSessionBtn").style.display = "none";
+        document.getElementById("chatList").innerHTML = "";
+        document.getElementById("mainWrap").classList.remove("mobile-chat-open");
+      }
+      renderSessions();
+    }
+
+    function archiveAllSessions() {
+      const latestMap = new Map();
+      allMsgs.forEach(m => {
+        if (!isSystemSid(m.session_id) && m.session_id !== INTERNAL_SID && !blockedSessions.includes(m.session_id)) {
+          latestMap.set(m.session_id, m);
+        }
+      });
+      const toArchive = Array.from(latestMap.values()).filter(s => s.id > (archivedMap[s.session_id] || 0));
+      if (!toArchive.length) {
+        showToast("当前没有可清空的客户会话");
+        return;
+      }
+      if (!confirm(`确定一键完结移出全部 ${toArchive.length} 条客户会话吗？（客服内部群聊会保留）`)) return;
+      toArchive.forEach(s => { archivedMap[s.session_id] = s.id; });
+      saveArchivedMap();
+      if (activeSid && activeSid !== INTERNAL_SID) {
+        activeSid = null;
+        document.getElementById("activeTitle").textContent = "请选择一个会话";
+        document.getElementById("blockSessionBtn").style.display = "none";
+        document.getElementById("deleteSessionBtn").style.display = "none";
+        document.getElementById("chatList").innerHTML = "";
+      }
+      renderSessions();
+      showToast(`✅ 已一键清空 ${toArchive.length} 条客户会话`);
     }
 
     function selectSession(sid) {
@@ -3329,7 +3409,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.3</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.4</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
