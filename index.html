@@ -3268,25 +3268,32 @@
 
     function getAllProducts() {
       const customRaw = Array.isArray(stockConfigMap.__customProducts) ? stockConfigMap.__customProducts : [];
-      const customNormalized = customRaw.map(cp => ({
-        id: cp.id,
-        zone: cp.zone || "muse",
-        zoneLabel: cp.zoneLabel || cp.zone || "✨ 精选专区",
-        name: cp.name,
-        sub: cp.sub || "专属数字服务 · 极速发货",
-        price: cp.price || "¥0.00",
-        stock: Number(cp.defaultStock ?? 4),
-        icon: cp.icon || "./images/muse-icon.png",
-        iconCover: false,
-        descHtml: `<strong>✨ ${cp.name}</strong><br/>${cp.sub || "专属数字服务，下单后请联系客服或查单获取发货信息。"}`,
-        payQr: {
-          alipay: "./images/pay-alipay.jpg",
-          wechat: "./images/pay-wechat.jpg"
-        },
-        inviteLabel: "接收账号 / 备注信息（必填）",
-        invitePlaceholder: "请填写您的邮箱、邀请码或备注信息",
-        isCustom: true
-      }));
+      const customNormalized = customRaw.map(cp => {
+        const descLines = (cp.descText || "").trim()
+          ? String(cp.descText).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br/>")
+          : `${cp.sub || "专属数字服务，下单后请联系客服或查单获取发货信息。"}`;
+        const needField = cp.needInviteCode !== undefined ? Boolean(cp.needInviteCode) : Boolean(cp.inviteLabel);
+        return {
+          id: cp.id,
+          zone: cp.zone || "muse",
+          zoneLabel: cp.zoneLabel || cp.zone || "✨ 精选专区",
+          name: cp.name,
+          sub: cp.sub || "专属数字服务 · 极速发货",
+          price: cp.price || "¥0.00",
+          stock: Number(cp.defaultStock ?? 4),
+          icon: cp.icon || "./images/muse-icon.png",
+          iconCover: false,
+          descHtml: `<strong>📌 商品详细信息：</strong><br/>${descLines}`,
+          payQr: {
+            alipay: "./images/pay-alipay.jpg",
+            wechat: "./images/pay-wechat.jpg"
+          },
+          needInviteCode: needField,
+          inviteLabel: cp.inviteLabel ? `${cp.inviteLabel} *` : "备注信息 *",
+          invitePlaceholder: cp.invitePlaceholder || (cp.inviteLabel ? `请填写您的${cp.inviteLabel}` : "请填写您的备注信息"),
+          isCustom: true
+        };
+      });
       return [...PRODUCTS, ...customNormalized];
     }
 
@@ -3839,7 +3846,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.3</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.6</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {

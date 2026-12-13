@@ -1665,6 +1665,20 @@
           <input type="number" id="newProdStock" class="form-input" min="0" max="9999" value="4" />
         </div>
       </div>
+      <div class="form-field">
+        <label for="newProdDesc">商品购买详情 / 注意事项（客户下单弹窗可见，支持换行）</label>
+        <textarea id="newProdDesc" class="order-modal-textarea" style="min-height:76px;" placeholder="例如：1. 下单后请准确填写您的个人 CDK 验证码&#10;2. 付款后 5 分钟内人工极速处理"></textarea>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="newProdCustomFieldLabel">客户下单必填项名称（留空则无需填写）</label>
+          <input type="text" id="newProdCustomFieldLabel" class="form-input" placeholder="例如：个人 CDK 验证码 / 账号邮箱" />
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="newProdCustomFieldPlaceholder">客户必填项输入提示</label>
+          <input type="text" id="newProdCustomFieldPlaceholder" class="form-input" placeholder="例如：请粘贴您的 CDK 或验证码" />
+        </div>
+      </div>
       <div class="form-field" style="margin-top:12px;">
         <label>商品照片与收款码（点击上传）</label>
         <div class="upload-grid-3">
@@ -2170,7 +2184,20 @@
       document.getElementById("newProdSub").value = "";
       document.getElementById("newProdPrice").value = "";
       document.getElementById("newProdStock").value = "4";
-      document.getElementById("newProdZone").value = "muse";
+      document.getElementById("newProdDesc").value = "";
+      document.getElementById("newProdCustomFieldLabel").value = "";
+      document.getElementById("newProdCustomFieldPlaceholder").value = "";
+
+      // 动态刷新上传栏目下拉框（包含已有自定义栏目）
+      const zoneSel = document.getElementById("newProdZone");
+      const existingZones = new Map([["muse", "Muse 专区"], ["gemini", "Gemini 专区"]]);
+      getAllShopProducts().forEach(p => {
+        if (p.zone && !existingZones.has(p.zone)) existingZones.set(p.zone, p.zoneLabel || p.zone);
+      });
+      zoneSel.innerHTML = Array.from(existingZones.entries())
+        .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v)}</option>`).join("")
+        + `<option value="__custom__">+ 自定义新栏目...</option>`;
+      zoneSel.value = "muse";
       document.getElementById("newProdCustomZone").value = "";
       document.getElementById("customZoneWrap").style.display = "none";
       ["newProdIcon", "newProdAlipay", "newProdWechat"].forEach(prefix => {
@@ -2213,9 +2240,14 @@
     async function submitCreateProduct() {
       const name = document.getElementById("newProdName").value.trim();
       const sub = document.getElementById("newProdSub").value.trim() || "专属数字服务 · 极速发货";
+      const descText = document.getElementById("newProdDesc").value.trim();
+      const customFieldLabel = document.getElementById("newProdCustomFieldLabel").value.trim();
+      const customFieldPlaceholder = document.getElementById("newProdCustomFieldPlaceholder").value.trim();
       const priceNum = parseFloat(document.getElementById("newProdPrice").value);
       const stockNum = Math.max(0, parseInt(document.getElementById("newProdStock").value, 10) || 0);
-      const zoneSel = document.getElementById("newProdZone").value;
+      const zoneSelEl = document.getElementById("newProdZone");
+      const zoneSel = zoneSelEl.value;
+      const selectedZoneText = zoneSelEl.options[zoneSelEl.selectedIndex] ? zoneSelEl.options[zoneSelEl.selectedIndex].textContent : zoneSel;
       const customZoneName = document.getElementById("newProdCustomZone").value.trim();
       const iconFile = document.getElementById("newProdIconFile").files[0];
       const alipayFile = document.getElementById("newProdAlipayFile").files[0];
@@ -2235,7 +2267,7 @@
         const wechatUrl = wechatFile ? await uploadShopImageFile(wechatFile, `qr_${prodId}_wechat`) : "";
 
         const zoneKey = zoneSel === "__custom__" ? `zone_${Date.now()}` : zoneSel;
-        const zoneLabel = zoneSel === "__custom__" ? customZoneName : (zoneSel === "muse" ? "Muse 专区" : "Gemini 专区");
+        const zoneLabel = zoneSel === "__custom__" ? customZoneName : selectedZoneText;
         const formattedPrice = `¥${priceNum.toFixed(2)}`;
 
         const newProduct = {
@@ -2244,6 +2276,10 @@
           zoneLabel,
           name,
           sub,
+          descText,
+          needInviteCode: Boolean(customFieldLabel),
+          inviteLabel: customFieldLabel || "",
+          invitePlaceholder: customFieldPlaceholder || (customFieldLabel ? `请填写您的${customFieldLabel}` : ""),
           price: formattedPrice,
           defaultStock: stockNum,
           icon: iconUrl,
@@ -3410,7 +3446,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.5</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.6</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
