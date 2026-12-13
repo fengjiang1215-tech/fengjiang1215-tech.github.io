@@ -2726,6 +2726,29 @@
       btn.addEventListener("click", () => goToSlide(Number(btn.dataset.index)));
     });
 
+    // 手机端支持左右滑动手势切换「精选商品 / 订单查询 / 在线客服」
+    (function bindSwipeSwitch() {
+      const mainEl = document.querySelector(".spa-main");
+      if (!mainEl) return;
+      let sx = 0, sy = 0;
+      mainEl.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      mainEl.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const tag = e.target && e.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0) stepSlide(1);
+          else stepSlide(-1);
+        }
+      }, { passive: true });
+    })();
+
     try {
       const savedSlide = parseInt(sessionStorage.getItem("xionger_active_slide") || "0", 10);
       if (!isNaN(savedSlide) && savedSlide >= 0 && savedSlide < totalSlides) {
@@ -4081,7 +4104,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.17</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.18</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
