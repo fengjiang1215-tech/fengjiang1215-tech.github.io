@@ -1484,8 +1484,17 @@
         gap: 6px !important;
       }
       .prod-card { border-radius: 10px !important; }
-      .prod-visual-stage { height: 52px !important; padding: 6px !important; }
-      .prod-icon { width: 32px !important; height: 32px !important; border-radius: 7px !important; padding: 3px !important; }
+      .prod-visual-stage {
+        height: auto !important;
+        padding: 8px 4px 6px !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+      }
+      .prod-visual-stage .prod-stock {
+        position: static !important;
+        order: 2 !important;
+      }
+      .prod-icon { width: 34px !important; height: 34px !important; border-radius: 8px !important; padding: 3px !important; order: 1 !important; }
       .prod-meta { padding: 6px 6px 7px !important; gap: 2px !important; }
       .prod-name { font-size: 10.5px !important; line-height: 1.25 !important; }
       .prod-sub { display: none !important; }
@@ -1987,8 +1996,8 @@
       padding: 32px 24px 64px;
       min-height: calc(100vh - 140px);
     }
-    .spa-view { display: none; animation: viewFadeIn 0.22s ease; }
-    .spa-view.active { display: block; }
+    .spa-view { display: none !important; animation: viewFadeIn 0.22s ease; }
+    .spa-view.active { display: block !important; }
     @keyframes viewFadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -2365,11 +2374,21 @@
         flex-wrap: wrap !important;
       }
       .seal { width: 28px !important; height: 28px !important; border-radius: 7px !important; }
-      .brand-info { display: flex !important; }
-      .brand-info strong { font-size: 13px !important; }
-      .brand-info span, .brand-badge-pill, .live-pill { display: none !important; }
-      .client-user-pill { display: inline-flex !important; font-size: 10.5px !important; padding: 3px 7px !important; max-width: 155px; overflow: hidden; }
-      #clientUserEmailText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .brand-info { display: flex !important; flex-direction: column !important; line-height: 1.2 !important; }
+      .brand-info strong { font-size: 12.5px !important; }
+      .brand-info span { display: block !important; font-size: 9px !important; color: var(--c-text-3) !important; margin-top: 1px !important; }
+      .brand-badge-pill, .live-pill { display: none !important; }
+      .client-user-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        font-size: 10px !important;
+        padding: 3px 6px !important;
+        white-space: nowrap !important;
+        max-width: none !important;
+      }
+      .client-user-pill button { font-size: 10px !important; white-space: nowrap !important; padding-left: 2px !important; }
+      #clientUserEmailText { white-space: nowrap !important; }
       .tab-bar { order: 3; width: 100%; padding: 3px !important; gap: 3px !important; display: flex !important; }
       .tab-btn { padding: 6px 8px !important; font-size: 12px !important; flex: 1 !important; text-align: center !important; }
       .client-theme-btn { padding: 4px 7px !important; font-size: 11px !important; flex-shrink: 0 !important; }
@@ -4062,24 +4081,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.16</div>
-  <script>
-    (function () {
-      if (window.visualViewport && window.innerWidth <= 760) {
-        const syncMobileViewport = () => {
-          document.documentElement.style.height = window.visualViewport.height + "px";
-          document.body.style.height = window.visualViewport.height + "px";
-          window.scrollTo(0, 0);
-          const cm = document.getElementById("chatMessages");
-          if (cm && document.activeElement && document.activeElement.id === "chatTextInput") {
-            cm.scrollTop = cm.scrollHeight;
-          }
-        };
-        window.visualViewport.addEventListener("resize", syncMobileViewport);
-        window.visualViewport.addEventListener("scroll", () => window.scrollTo(0, 0));
-      }
-    })();
-  </script>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.17</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
