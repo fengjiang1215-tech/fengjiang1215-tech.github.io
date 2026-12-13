@@ -1669,19 +1669,12 @@
         <label for="newProdDesc">商品购买详情 / 注意事项（客户下单弹窗可见，支持换行）</label>
         <textarea id="newProdDesc" class="order-modal-textarea" style="min-height:76px;" placeholder="例如：1. 下单后请准确填写您的个人 CDK 验证码&#10;2. 付款后 5 分钟内人工极速处理"></textarea>
       </div>
-      <div class="form-grid-2">
-        <div class="form-field" style="margin-bottom:0;">
-          <label for="newProdCustomFieldLabel">客户下单必填项名称（留空则无需填写）</label>
-          <input type="text" id="newProdCustomFieldLabel" class="form-input" placeholder="例如：个人 CDK 验证码 / 账号邮箱" />
+      <div class="form-field">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <label style="margin-bottom:0;">客户下单自定义填写框（按需添加，可添加多个）</label>
+          <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="addNewProdCustomFieldRow()">+ 添加填写框</button>
         </div>
-        <div class="form-field" style="margin-bottom:0;">
-          <label for="newProdCustomFieldPlaceholder">客户必填项输入提示</label>
-          <input type="text" id="newProdCustomFieldPlaceholder" class="form-input" placeholder="例如：请粘贴您的 CDK 或验证码" />
-        </div>
-      </div>
-      <div class="form-field" style="margin-top:10px;">
-        <label for="newProdCustomFieldTip">栏目旁提醒信息（选填：填了客户可见，留空则不显示）</label>
-        <input type="text" id="newProdCustomFieldTip" class="form-input" placeholder="例如：请确保验证码在有效期内，切勿填错空格" />
+        <div id="newProdCustomFieldsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
       <div class="form-field" style="margin-top:12px;">
         <label>商品照片与收款码（点击上传）</label>
@@ -2183,15 +2176,28 @@
       return `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
     }
 
+    function addNewProdCustomFieldRow(label = "", placeholder = "") {
+      const list = document.getElementById("newProdCustomFieldsList");
+      if (!list) return;
+      const row = document.createElement("div");
+      row.className = "custom-field-builder-row";
+      row.style.cssText = "display:flex;gap:8px;align-items:center;";
+      row.innerHTML = `
+        <input type="text" class="form-input cf-label-in" style="flex:1;" placeholder="框名称（如：邀请码 / CDK）" value="${escapeHtml(label)}" />
+        <input type="text" class="form-input cf-ph-in" style="flex:1.4;" placeholder="框内提示语（如：请输入您的专属邀请码）" value="${escapeHtml(placeholder)}" />
+        <button type="button" class="del-btn" style="padding:7px 10px;" onclick="this.parentElement.remove()" title="删除此框">✕</button>
+      `;
+      list.appendChild(row);
+    }
+
     function openCreateProductModal() {
       document.getElementById("newProdName").value = "";
       document.getElementById("newProdSub").value = "";
       document.getElementById("newProdPrice").value = "";
       document.getElementById("newProdStock").value = "4";
       document.getElementById("newProdDesc").value = "";
-      document.getElementById("newProdCustomFieldLabel").value = "";
-      document.getElementById("newProdCustomFieldPlaceholder").value = "";
-      document.getElementById("newProdCustomFieldTip").value = "";
+      const cfList = document.getElementById("newProdCustomFieldsList");
+      if (cfList) cfList.innerHTML = "";
 
       // 动态刷新上传栏目下拉框（包含已有自定义栏目）
       const zoneSel = document.getElementById("newProdZone");
@@ -2246,9 +2252,14 @@
       const name = document.getElementById("newProdName").value.trim();
       const sub = document.getElementById("newProdSub").value.trim() || "专属数字服务 · 极速发货";
       const descText = document.getElementById("newProdDesc").value.trim();
-      const customFieldLabel = document.getElementById("newProdCustomFieldLabel").value.trim();
-      const customFieldPlaceholder = document.getElementById("newProdCustomFieldPlaceholder").value.trim();
-      const customFieldTip = document.getElementById("newProdCustomFieldTip").value.trim();
+      const customFields = [];
+      document.querySelectorAll("#newProdCustomFieldsList .custom-field-builder-row").forEach(row => {
+        const lbl = (row.querySelector(".cf-label-in")?.value || "").trim();
+        const ph = (row.querySelector(".cf-ph-in")?.value || "").trim();
+        if (lbl) {
+          customFields.push({ label: lbl, placeholder: ph || `请输入您的${lbl}` });
+        }
+      });
       const priceNum = parseFloat(document.getElementById("newProdPrice").value);
       const stockNum = Math.max(0, parseInt(document.getElementById("newProdStock").value, 10) || 0);
       const zoneSelEl = document.getElementById("newProdZone");
@@ -2283,10 +2294,8 @@
           name,
           sub,
           descText,
-          needInviteCode: Boolean(customFieldLabel),
-          inviteLabel: customFieldLabel || "",
-          invitePlaceholder: customFieldPlaceholder || (customFieldLabel ? `请填写您的${customFieldLabel}` : ""),
-          inviteTip: customFieldTip || "",
+          customFields,
+          needInviteCode: false,
           price: formattedPrice,
           defaultStock: stockNum,
           icon: iconUrl,
@@ -3453,7 +3462,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.7</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.8</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {

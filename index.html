@@ -2462,6 +2462,7 @@
             <input type="text" id="orderInviteCode" required placeholder="请输入您的 Muse 邀请码" />
             <div id="inviteCodeHint" style="display:none;font-size:12px;color:#ffd97d;opacity:0.88;margin-top:5px;"></div>
           </div>
+          <div id="dynamicCustomFieldsWrap"></div>
           <div class="form-item">
             <label id="contactLabel">请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*</label>
             <input type="text" id="orderContact" required placeholder="请填写您的账号邮箱（须与当前登录邮箱一致）" />
@@ -3289,7 +3290,8 @@
             alipay: "./images/pay-alipay.jpg",
             wechat: "./images/pay-wechat.jpg"
           },
-          needInviteCode: needField,
+          customFields: Array.isArray(cp.customFields) ? cp.customFields : [],
+          needInviteCode: Array.isArray(cp.customFields) && cp.customFields.length > 0 ? false : needField,
           inviteLabel: cp.inviteLabel ? `${cp.inviteLabel} *` : "备注信息 *",
           invitePlaceholder: cp.invitePlaceholder || (cp.inviteLabel ? `请填写您的${cp.inviteLabel}` : "请填写您的备注信息"),
           inviteTip: cp.inviteTip || "",
@@ -3509,6 +3511,19 @@
           inviteTipEl.style.display = "none";
         }
       }
+      const dynWrap = document.getElementById("dynamicCustomFieldsWrap");
+      if (dynWrap) {
+        if (Array.isArray(p.customFields) && p.customFields.length > 0) {
+          dynWrap.innerHTML = p.customFields.map((cf, idx) => `
+            <div class="form-item">
+              <label>${String(cf.label || "信息").replace(/</g,"&lt;")} *</label>
+              <input type="text" class="dyn-custom-field-in" data-label="${String(cf.label || "信息").replace(/"/g,"&quot;")}" required placeholder="${String(cf.placeholder || "").replace(/"/g,"&quot;")}" />
+            </div>
+          `).join("");
+        } else {
+          dynWrap.innerHTML = "";
+        }
+      }
       document.getElementById("contactLabel").textContent = "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
       document.getElementById("orderContact").placeholder = "请填写您的账号邮箱（须与当前登录邮箱一致）";
 
@@ -3541,9 +3556,19 @@
       if (!XiongerGuard.acquire("order_submit")) return;
       const submitBtnEl = document.getElementById("submitOrderBtn");
       if (submitBtnEl) submitBtnEl.disabled = true;
-      const inviteCode = activeProduct.needInviteCode
+      let inviteCode = activeProduct.needInviteCode
         ? document.getElementById("orderInviteCode").value.trim().slice(0, 120)
-        : "成品号无需邀请码";
+        : "无需填写";
+      const dynInputs = document.querySelectorAll("#dynamicCustomFieldsWrap .dyn-custom-field-in");
+      if (dynInputs.length > 0) {
+        const parts = [];
+        dynInputs.forEach(inp => {
+          const lbl = inp.getAttribute("data-label") || "信息";
+          const val = inp.value.trim().slice(0, 120);
+          parts.push(`${lbl}: ${val}`);
+        });
+        inviteCode = parts.join(" | ");
+      }
       const contact = document.getElementById("orderContact").value.trim().slice(0, 60);
       const loginEmail = (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase();
       if (!loginEmail || contact.toLowerCase() !== loginEmail) {
@@ -3858,7 +3883,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.7</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.8</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {
