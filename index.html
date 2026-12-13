@@ -969,6 +969,51 @@
     }
 
     /* Client Auth Gate (Email + Password) */
+    .client-msg-toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 9000;
+      background: var(--c-surface);
+      color: var(--c-text);
+      border: 1px solid var(--c-accent);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(99, 102, 241, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: min(92vw, 480px);
+    }
+    .client-msg-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tab-unread-dot {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      margin-left: 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .tab-unread-dot.show { display: inline-flex; }
+
     .client-auth-mask {
       position: fixed;
       inset: 0;
@@ -2141,6 +2186,51 @@
     .footer-links a:hover { color: var(--c-text); }
 
     /* Client Auth Gate (Email + Password) */
+    .client-msg-toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 9000;
+      background: var(--c-surface);
+      color: var(--c-text);
+      border: 1px solid var(--c-accent);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(99, 102, 241, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: min(92vw, 480px);
+    }
+    .client-msg-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tab-unread-dot {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      margin-left: 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .tab-unread-dot.show { display: inline-flex; }
+
     .client-auth-mask {
       position: fixed;
       inset: 0;
@@ -2264,7 +2354,7 @@
       <nav class="tab-bar" id="tabBar">
         <button class="tab-btn active" data-index="0">精选商品</button>
         <button class="tab-btn" data-index="1">订单查询</button>
-        <button class="tab-btn" data-index="2">在线客服</button>
+        <button class="tab-btn" data-index="2">在线客服<span class="tab-unread-dot" id="clientChatUnreadDot">0</span></button>
       </nav>
 
       <div class="header-right-tools">
@@ -2402,6 +2492,11 @@
       </div>
     </div>
   </footer>
+
+  <div class="client-msg-toast" id="clientMsgToast" onclick="goToSlide(2);this.classList.remove('show');">
+    <span style="width:8px;height:8px;border-radius:50%;background:#10b981;flex-shrink:0;"></span>
+    <span id="clientMsgToastText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">客服发来一条新消息，点击查看</span>
+  </div>
 
   <!-- 客户端邮箱 + 密码 注册/登录门禁 -->
   <div class="client-auth-mask" id="clientAuthMask">
@@ -2561,6 +2656,7 @@
       try { sessionStorage.setItem("xionger_active_slide", String(currentSlide)); } catch {}
       tabBtns.forEach((b, i) => b.classList.toggle("active", i === currentSlide));
       spaViews.forEach((v, i) => { if (v) v.classList.toggle("active", i === currentSlide); });
+      if (currentSlide === 2 && typeof clearClientChatUnread === "function") clearClientChatUnread();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2905,12 +3001,23 @@
           data = await res.json();
         }
         let newestAdminId = maxAdminMsgId;
+        let latestAdminMsg = null;
+        let newAdminCount = 0;
         data.forEach(m => {
-          if (m.sender === "admin" && m.id > newestAdminId) newestAdminId = m.id;
+          if (m.sender === "admin" && m.id > maxAdminMsgId) {
+            newAdminCount++;
+            if (m.id > newestAdminId) {
+              newestAdminId = m.id;
+              latestAdminMsg = m;
+            }
+          }
           appendMessage(m);
         });
         if (chatInited && newestAdminId > maxAdminMsgId) {
           playDingDong();
+          if (currentSlide !== 2) {
+            notifyClientNewAdminMsg(newAdminCount, latestAdminMsg);
+          }
         }
         maxAdminMsgId = newestAdminId;
         chatInited = true;
@@ -3916,7 +4023,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.11</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.12</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {
@@ -4415,6 +4522,35 @@
     updateClientUserPill();
     if (currentUserEmail && isStrictValidEmail(currentUserEmail)) {
       bindChatSessionToEmail(currentUserEmail);
+    }
+
+    let clientUnreadCount = 0;
+    let clientToastTimer = null;
+    function notifyClientNewAdminMsg(addCount, latestMsg) {
+      clientUnreadCount += (addCount || 1);
+      const dot = document.getElementById("clientChatUnreadDot");
+      if (dot) {
+        dot.textContent = clientUnreadCount > 99 ? "99+" : String(clientUnreadCount);
+        dot.classList.add("show");
+      }
+      document.title = `【${clientUnreadCount}条新消息】熊二AI店铺`;
+      const toast = document.getElementById("clientMsgToast");
+      const txt = document.getElementById("clientMsgToastText");
+      if (toast && txt) {
+        const preview = latestMsg ? (latestMsg.image_url ? "[图片消息]" : String(latestMsg.content || "").slice(0, 26)) : "";
+        txt.textContent = preview ? `客服回复：${preview}（点击查看）` : "客服发来新消息，点击立即查看";
+        toast.classList.add("show");
+        if (clientToastTimer) clearTimeout(clientToastTimer);
+        clientToastTimer = setTimeout(() => toast.classList.remove("show"), 6000);
+      }
+    }
+    function clearClientChatUnread() {
+      clientUnreadCount = 0;
+      const dot = document.getElementById("clientChatUnreadDot");
+      if (dot) dot.classList.remove("show");
+      const toast = document.getElementById("clientMsgToast");
+      if (toast) toast.classList.remove("show");
+      document.title = "熊二AI店铺 · 国潮盛世数字馆";
     }
 
     (function initClientTheme() {
