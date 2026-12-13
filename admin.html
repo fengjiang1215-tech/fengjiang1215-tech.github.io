@@ -1679,6 +1679,10 @@
           <input type="text" id="newProdCustomFieldPlaceholder" class="form-input" placeholder="例如：请粘贴您的 CDK 或验证码" />
         </div>
       </div>
+      <div class="form-field" style="margin-top:10px;">
+        <label for="newProdCustomFieldTip">栏目旁提醒信息（选填：填了客户可见，留空则不显示）</label>
+        <input type="text" id="newProdCustomFieldTip" class="form-input" placeholder="例如：请确保验证码在有效期内，切勿填错空格" />
+      </div>
       <div class="form-field" style="margin-top:12px;">
         <label>商品照片与收款码（点击上传）</label>
         <div class="upload-grid-3">
@@ -2187,6 +2191,7 @@
       document.getElementById("newProdDesc").value = "";
       document.getElementById("newProdCustomFieldLabel").value = "";
       document.getElementById("newProdCustomFieldPlaceholder").value = "";
+      document.getElementById("newProdCustomFieldTip").value = "";
 
       // 动态刷新上传栏目下拉框（包含已有自定义栏目）
       const zoneSel = document.getElementById("newProdZone");
@@ -2243,6 +2248,7 @@
       const descText = document.getElementById("newProdDesc").value.trim();
       const customFieldLabel = document.getElementById("newProdCustomFieldLabel").value.trim();
       const customFieldPlaceholder = document.getElementById("newProdCustomFieldPlaceholder").value.trim();
+      const customFieldTip = document.getElementById("newProdCustomFieldTip").value.trim();
       const priceNum = parseFloat(document.getElementById("newProdPrice").value);
       const stockNum = Math.max(0, parseInt(document.getElementById("newProdStock").value, 10) || 0);
       const zoneSelEl = document.getElementById("newProdZone");
@@ -2280,6 +2286,7 @@
           needInviteCode: Boolean(customFieldLabel),
           inviteLabel: customFieldLabel || "",
           invitePlaceholder: customFieldPlaceholder || (customFieldLabel ? `请填写您的${customFieldLabel}` : ""),
+          inviteTip: customFieldTip || "",
           price: formattedPrice,
           defaultStock: stockNum,
           icon: iconUrl,
@@ -3446,7 +3453,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.6</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.7</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {

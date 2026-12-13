@@ -2458,6 +2458,7 @@
         <form id="productOrderForm">
           <div class="form-item" id="inviteCodeField">
             <label id="inviteCodeLabel">邀请码 *</label>
+            <div id="inviteFieldTip" style="display:none;font-size:11.5px;color:var(--c-accent-text);margin:-2px 0 6px;line-height:1.45;"></div>
             <input type="text" id="orderInviteCode" required placeholder="请输入您的 Muse 邀请码" />
             <div id="inviteCodeHint" style="display:none;font-size:12px;color:#ffd97d;opacity:0.88;margin-top:5px;"></div>
           </div>
@@ -3291,6 +3292,7 @@
           needInviteCode: needField,
           inviteLabel: cp.inviteLabel ? `${cp.inviteLabel} *` : "备注信息 *",
           invitePlaceholder: cp.invitePlaceholder || (cp.inviteLabel ? `请填写您的${cp.inviteLabel}` : "请填写您的备注信息"),
+          inviteTip: cp.inviteTip || "",
           isCustom: true
         };
       });
@@ -3497,6 +3499,16 @@
         inviteHint.style.display = "none";
       }
 
+      const inviteTipEl = document.getElementById("inviteFieldTip");
+      if (inviteTipEl) {
+        if (p.inviteTip && p.inviteTip.trim()) {
+          inviteTipEl.textContent = `💡 ${p.inviteTip.trim()}`;
+          inviteTipEl.style.display = "block";
+        } else {
+          inviteTipEl.textContent = "";
+          inviteTipEl.style.display = "none";
+        }
+      }
       document.getElementById("contactLabel").textContent = "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
       document.getElementById("orderContact").placeholder = "请填写您的账号邮箱（须与当前登录邮箱一致）";
 
@@ -3846,7 +3858,7 @@
     // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
     try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.6</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.7</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {
