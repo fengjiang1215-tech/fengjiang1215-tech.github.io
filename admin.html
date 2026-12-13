@@ -2692,6 +2692,15 @@
       if (titleEl) titleEl.textContent = t;
       if (subEl) subEl.textContent = sub;
 
+      if (mode === "chat" && activeSid) {
+        const lastMsg = [...allMsgs].reverse().find(m => m.session_id === activeSid);
+        if (lastMsg) {
+          readMap[activeSid] = lastMsg.id;
+          saveReadMap();
+        }
+        renderSessions();
+        renderChat();
+      }
       if (mode === "orders") loadOrders();
       if (mode === "products") {
         loadOrders().then(renderProductsPanel);
@@ -3175,7 +3184,7 @@
         maxKnownMsgId = newestId;
         initialized = true;
 
-        if (activeSid) {
+        if (activeSid && currentAdminMode === "chat") {
           const lastMsg = [...allMsgs].reverse().find(m => m.session_id === activeSid);
           if (lastMsg) {
             readMap[activeSid] = lastMsg.id;
@@ -3508,7 +3517,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.13</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.14</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
