@@ -3,8 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>熊二AI店铺 · 多客服工作台</title>
+  <title>熊二 AI 店铺后台</title>
   <style>
+    :root {
+      --bg-canvas: #09090b;
+      --bg-sidebar: #0c0d10;
+      --bg-surface: #121318;
+      --bg-surface-2: #181a21;
+      --bg-hover: rgba(255, 255, 255, 0.045);
+      --bg-active: rgba(99, 102, 241, 0.14);
+      --bg-input: #0e0f14;
+      --border-subtle: rgba(255, 255, 255, 0.075);
+      --border-default: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.2);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --accent-text: #a5b4fc;
+
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.3);
+      --success-text: #34d399;
+
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.3);
+      --warning-text: #fbbf24;
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.13);
+      --danger-border: rgba(239, 68, 68, 0.32);
+      --danger-text: #f87171;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    body.theme-light {
+      --bg-canvas: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-hover: rgba(15, 23, 42, 0.04);
+      --bg-active: rgba(79, 70, 229, 0.09);
+      --bg-input: #f8fafc;
+      --border-subtle: #e2e8f0;
+      --border-default: #cbd5e1;
+      --border-strong: #94a3b8;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #4338ca;
+
+      --success-soft: rgba(16, 185, 129, 0.1);
+      --success-border: rgba(16, 185, 129, 0.28);
+      --success-text: #059669;
+
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.3);
+      --warning-text: #b45309;
+
+      --danger-soft: rgba(239, 68, 68, 0.09);
+      --danger-border: rgba(239, 68, 68, 0.28);
+      --danger-text: #dc2626;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,195 +95,594 @@
       -webkit-user-select: text;
       -webkit-touch-callout: default;
     }
+
     html, body {
       height: 100%;
       overflow: hidden;
-      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
-      background: #1a0c0c;
-      color: #fff6e0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
     }
-    body { display: flex; flex-direction: column; }
 
+    body {
+      display: flex;
+      flex-direction: row;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 140, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 140, 0.42); }
+
+    /* Toast */
     .admin-toast {
       position: fixed;
-      top: 68px;
+      top: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: linear-gradient(135deg, #10b981, #047857);
-      color: #fff;
-      padding: 10px 20px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(155, 246, 195, 0.65);
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--success-border);
       z-index: 999;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .admin-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Login Overlay (Linear / Vercel style) */
     .login-mask {
       position: fixed;
       inset: 0;
-      background: #1a0c0c;
+      background:
+        radial-gradient(600px circle at 50% 20%, rgba(99, 102, 241, 0.16), transparent 65%),
+        var(--bg-canvas);
       display: grid;
       place-items: center;
-      z-index: 99;
+      z-index: 200;
+      padding: 20px;
     }
     .login-card {
-      background: #2e1212;
-      border: 1.5px solid #f5c156;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
       border-radius: 16px;
-      padding: 28px 24px;
-      width: min(360px, 90vw);
+      padding: 32px 28px;
+      width: min(390px, 100%);
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+    .login-card h2 {
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    .login-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
       text-align: center;
     }
-    .login-card h2 { color: #ffe184; margin-bottom: 8px; font-size: 20px; }
-    .login-card p { font-size: 12px; color: rgba(255, 240, 204, 0.72); margin-bottom: 16px; }
+    .login-field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-align: left;
+    }
     .login-card input {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid #f5c156;
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      font-size: 15px;
-      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
+      margin-bottom: 14px;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .login-card input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
     .login-card button {
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 11px 16px;
+      margin-top: 4px;
+      border-radius: 8px;
       border: none;
-      background: linear-gradient(135deg, #ffe184, #c28725);
-      color: #4f0908;
-      font-weight: 800;
-      font-size: 15px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
     }
+    .login-card button:hover { background: var(--accent-hover); }
+    .login-card button:active { transform: scale(0.99); }
 
-    header {
+    /* Left App Navigation Rail */
+    .app-sidebar {
+      width: 240px;
       flex-shrink: 0;
-      padding: 10px 16px;
-      background: #2e1010;
-      border-bottom: 1px solid rgba(245, 193, 86, 0.38);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      padding: 14px 12px;
+      z-index: 20;
     }
-    .header-brand {
+    .brand-header {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
+      padding: 6px 8px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
     }
-    header h1 { font-size: 16px; color: #ffe184; white-space: nowrap; }
-    .header-tabs {
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-mode-btn {
       display: inline-flex;
       align-items: center;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(245, 193, 86, 0.32);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 3px;
+      gap: 10px;
+      width: 100%;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+    .nav-mode-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .nav-mode-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .nav-mode-btn.active {
+      background: var(--bg-active);
+      color: var(--accent-text);
+      border-color: rgba(99, 102, 241, 0.22);
+      font-weight: 600;
+    }
+    .nav-mode-btn.active svg { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--warning-text);
+      background: var(--warning-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .nav-badge:empty { display: none; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-control-row {
+      display: flex;
+      gap: 6px;
+    }
+    .sidebar-control-row > button { flex: 1; justify-content: center; }
+
+    .staff-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .staff-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .staff-avatar::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 2px solid var(--bg-surface);
+    }
+    .staff-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .staff-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Right Workspace Area */
+    .app-workspace {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+
+    .workspace-header {
+      height: 56px;
+      flex-shrink: 0;
+      padding: 0 24px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .workspace-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+    .workspace-heading h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .workspace-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: nowrap;
-    }
-    .staff-tag {
-      font-size: 11px;
-      color: #9bf6c3;
-      background: rgba(21, 143, 126, 0.22);
-      border: 1px solid rgba(155, 246, 195, 0.32);
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .nav-mode-btn {
-      background: transparent;
-      color: rgba(255, 246, 224, 0.8);
-      border: none;
-      padding: 7px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.16s, color 0.16s;
-    }
-    .nav-mode-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-    }
-    .nav-mode-btn.active {
-      background: linear-gradient(135deg, #ffe184, #c28725);
-      color: #4f0908;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
     }
 
+    /* Pill & Action Buttons */
+    .sound-btn, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .sound-btn:hover, .theme-btn:hover {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .shop-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-soft);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s, background 0.15s;
+    }
+    .shop-status-btn:hover { filter: brightness(1.08); }
+    .shop-status-btn.closed {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .ship-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .ship-btn:hover { background: var(--accent-hover); }
+    .ship-btn:active { transform: scale(0.98); }
+    .ship-btn.done {
+      background: var(--bg-surface-2);
+      color: var(--success-text);
+      border-color: var(--border-subtle);
+      cursor: default;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .del-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .del-btn:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    /* Panels (Orders & Products) */
     .orders-panel, .products-panel {
       flex: 1;
       overflow-y: auto;
-      padding: 18px;
+      padding: 24px;
       display: none;
       flex-direction: column;
-      gap: 14px;
-      background: #1a0c0c;
+      gap: 20px;
+      background: var(--bg-canvas);
     }
     .orders-panel.active, .products-panel.active { display: flex; }
 
-    .admin-zone-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffe184;
-      padding-left: 10px;
-      border-left: 3px solid #ffe184;
-      margin-bottom: 10px;
+    .panel-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
-    .admin-prod-grid {
+
+    /* KPI Summary Cards */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
     }
-    .admin-prod-card {
-      background: #2b1111;
-      border: 1.5px solid rgba(245, 193, 86, 0.48);
-      border-radius: 14px;
-      padding: 14px 16px;
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-value.accent { color: var(--accent-text); }
+    .kpi-value.success { color: var(--success-text); }
+    .kpi-value.warning { color: var(--warning-text); }
+    .kpi-value.danger { color: var(--danger-text); }
+
+    .info-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+
+    /* Products Grid & Cards */
+    .admin-zone-block {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
+    .admin-zone-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-zone-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .admin-prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .admin-prod-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .admin-prod-card:hover {
+      border-color: var(--border-default);
+      box-shadow: var(--shadow-md);
+    }
     .admin-prod-card.sold-out {
-      border-color: rgba(248, 113, 113, 0.55);
-      background: #261010;
+      border-color: var(--danger-border);
     }
     .admin-prod-top {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .admin-prod-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.94);
-      padding: 6px;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 4px;
       flex-shrink: 0;
-      border: 1.5px solid #f5c156;
+      border: 1px solid var(--border-subtle);
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -213,275 +694,553 @@
       display: block;
     }
     .admin-prod-info { flex: 1; min-width: 0; }
-    .admin-prod-name { font-size: 15px; font-weight: 800; color: #ffe184; }
-    .admin-prod-sub { font-size: 12px; color: rgba(255, 240, 204, 0.72); margin-top: 2px; }
+    .admin-prod-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .admin-prod-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .admin-prod-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
     .admin-prod-meta {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 4px;
       flex-wrap: wrap;
     }
-    .admin-prod-price { font-size: 16px; font-weight: 900; color: #ffde7a; }
-    .admin-stock-badge {
-      font-size: 11px;
+    .admin-prod-price {
+      font-size: 15px;
       font-weight: 700;
-      padding: 2px 10px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .admin-stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
       border-radius: 999px;
-      color: #9bf6c3;
-      background: rgba(21, 143, 126, 0.25);
-      border: 1px solid rgba(155, 246, 195, 0.4);
+      color: var(--success-text);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      font-variant-numeric: tabular-nums;
+    }
+    .admin-stock-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
     }
     .admin-stock-badge.sold-out {
-      color: #fca5a5;
-      background: rgba(220, 38, 38, 0.28);
-      border-color: rgba(248, 113, 113, 0.55);
+      color: var(--danger-text);
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .prod-section-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-subtle);
     }
     .admin-stock-controls {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(245, 193, 86, 0.28);
+    }
+    .control-row-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      width: 42px;
+      flex-shrink: 0;
+    }
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-default);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .stock-step-btn {
+      width: 28px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .stock-step-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
     .stock-num-input {
-      width: 68px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid rgba(245, 193, 86, 0.55);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
+      width: 56px;
+      height: 30px;
+      padding: 0 6px;
+      border: none;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
       font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
       text-align: center;
       outline: none;
     }
-    .stock-step-btn {
-      width: 30px;
+    .price-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-default);
+      border-radius: 7px;
+      background: var(--bg-input);
+      padding: 0 8px;
       height: 30px;
-      border-radius: 8px;
-      border: 1px solid rgba(245, 193, 86, 0.45);
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffe184;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
+      gap: 4px;
     }
-    .stock-step-btn:hover { background: rgba(245, 193, 86, 0.24); }
-
-    .admin-order-card {
-      background: #2b1111;
-      border: 1px solid rgba(245, 193, 86, 0.45);
-      border-radius: 14px;
-      padding: 14px 16px;
+    .price-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .price-prefix {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .price-num-input {
+      width: 72px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
       font-size: 13px;
-      line-height: 1.75;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+      outline: none;
+    }
+    .qr-custom-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--success-text);
+      background: var(--success-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Orders List */
+    .orders-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-order-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13px;
+      line-height: 1.65;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
     }
     .admin-order-card:hover {
-      border-color: #ffe184;
-      background: #341515;
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
     }
     .admin-order-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed rgba(245, 193, 86, 0.3);
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .order-no-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .order-time-pill {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .order-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .order-status-pill.pending {
+      color: var(--warning-text);
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+    }
+    .order-status-pill.shipped {
+      color: var(--success-text);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+    }
+    .order-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 16px;
+    }
+    .order-meta-item {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .order-meta-item strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .order-meta-item .mono-highlight {
+      color: var(--accent-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      user-select: all;
     }
     .delivery-preview {
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px dashed rgba(245, 193, 86, 0.35);
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
       font-size: 12px;
-      color: rgba(255, 240, 204, 0.85);
+      color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    /* Modals */
     .order-modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
       display: none;
       place-items: center;
-      z-index: 120;
+      z-index: 160;
       padding: 16px;
     }
     .order-modal-mask.open { display: grid; }
     .order-modal-card {
-      background: #2b1111;
-      border: 1.5px solid #f5c156;
-      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 14px;
       width: min(560px, 100%);
       max-height: 90vh;
       overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
     }
     .order-modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(245, 193, 86, 0.35);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
     }
     .order-modal-head h3 {
       font-size: 16px;
-      color: #ffe184;
+      font-weight: 700;
+      color: var(--text-primary);
     }
     .order-modal-close {
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffe184;
-      border: 1px solid rgba(245, 193, 86, 0.4);
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
       width: 30px;
       height: 30px;
-      border-radius: 999px;
+      border-radius: 8px;
       font-size: 14px;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, color 0.15s;
     }
     .order-modal-close:hover {
-      background: rgba(245, 193, 86, 0.25);
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
     .order-detail-box {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(245, 193, 86, 0.28);
-      border-radius: 12px;
-      padding: 12px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
       font-size: 13px;
       line-height: 1.85;
-      margin-bottom: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
     }
+    .order-detail-box strong { color: var(--text-primary); }
     .order-modal-field label {
       display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffe184;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 8px;
     }
     .order-modal-textarea {
       width: 100%;
       min-height: 135px;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 193, 86, 0.55);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13.5px;
       line-height: 1.6;
       resize: vertical;
       outline: none;
       font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     .order-modal-textarea:focus {
-      border-color: #ffe184;
-      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
     .order-modal-actions {
-      margin-top: 16px;
+      margin-top: 18px;
       display: flex;
       justify-content: flex-end;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .ship-btn {
-      background: linear-gradient(135deg, #34d399, #059669);
-      color: #fff;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+    /* Create Product Modal Form */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
     }
-    .ship-btn.done {
-      background: rgba(255, 255, 255, 0.12);
-      color: #9bf6c3;
-      cursor: default;
+    .form-field {
+      margin-bottom: 12px;
+    }
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .upload-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .upload-drop-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-input);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 108px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-drop-box:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+    .upload-drop-box img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 3px;
+      border: 1px solid var(--border-subtle);
+      display: none;
+    }
+    .upload-drop-box.has-preview img { display: block; }
+    .upload-drop-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .upload-drop-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    @media (max-width: 560px) {
+      .form-grid-2, .upload-grid-3 { grid-template-columns: 1fr; }
     }
 
-    .sound-btn {
-      background: rgba(245, 193, 86, 0.16);
-      color: #ffe184;
-      border: 1px solid rgba(245, 193, 86, 0.45);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .shop-status-btn {
-      background: rgba(16, 185, 129, 0.22);
-      color: #9bf6c3;
-      border: 1px solid rgba(52, 211, 153, 0.55);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .shop-status-btn.closed {
-      background: rgba(220, 38, 38, 0.35);
-      color: #fecaca;
-      border-color: rgba(248, 113, 113, 0.7);
-    }
-
+    /* Chat Inbox Workspace (Intercom / Linear Inbox style) */
     .main {
       flex: 1;
       min-height: 0;
       display: flex;
       position: relative;
+      background: var(--bg-canvas);
     }
     .sidebar {
       width: 310px;
       flex-shrink: 0;
-      border-right: 1px solid rgba(245, 193, 86, 0.25);
+      border-right: 1px solid var(--border-subtle);
       overflow-y: auto;
-      background: #240e0e;
+      background: var(--bg-sidebar);
+      display: flex;
+      flex-direction: column;
+    }
+    .session-list-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      z-index: 2;
     }
     .session-item {
-      padding: 15px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
-      transition: background .15s;
+      transition: background 0.15s;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      position: relative;
     }
-    .session-item:hover, .session-item.active { background: rgba(184, 29, 24, 0.48); }
+    .session-item:hover { background: var(--bg-hover); }
+    .session-item.active {
+      background: var(--bg-active);
+    }
+    .session-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent);
+    }
     .session-item.internal-group {
-      background: rgba(21, 143, 126, 0.22);
-      border-bottom: 1px solid rgba(245, 193, 86, 0.32);
+      background: rgba(16, 185, 129, 0.06);
     }
-    .session-item.internal-group.active { background: rgba(21, 143, 126, 0.45); }
-    .session-meta { flex: 1; min-width: 0; }
-    .session-id { font-size: 15px; font-weight: 700; color: #ffe184; display: flex; align-items: center; gap: 6px; }
-    .session-preview { font-size: 12px; color: rgba(255, 240, 204, 0.72); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .unread-badge {
-      background: #ef4444;
-      color: #fff;
-      min-width: 22px;
-      height: 22px;
-      border-radius: 999px;
+    .session-item.internal-group.active {
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .session-item.internal-group.active::before {
+      background: var(--success);
+    }
+    .session-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .session-item.internal-group .session-avatar {
+      background: var(--success-soft);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+    .session-meta { flex: 1; min-width: 0; }
+    .session-id {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unread-badge {
+      background: var(--danger);
+      color: #fff;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       display: inline-grid;
       place-items: center;
       padding: 0 6px;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
       flex-shrink: 0;
     }
 
@@ -491,17 +1250,17 @@
       flex-direction: column;
       min-height: 0;
       min-width: 0;
-      background: #1a0c0c;
+      background: var(--bg-canvas);
     }
     .chat-top {
       flex-shrink: 0;
-      padding: 10px 14px;
-      background: #2a1010;
-      border-bottom: 1px solid rgba(245, 193, 86, 0.25);
+      padding: 12px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
     .chat-top-left {
       display: flex;
@@ -511,150 +1270,189 @@
     }
     .back-btn {
       display: none;
-      background: rgba(245, 193, 86, 0.18);
-      color: #ffe184;
-      border: 1px solid rgba(245, 193, 86, 0.45);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
     }
     .chat-title-text {
       font-size: 14px;
-      font-weight: 700;
-      color: #ffe184;
+      font-weight: 600;
+      color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .del-btn {
-      background: rgba(220, 38, 38, 0.25);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .del-btn:hover { background: rgba(220, 38, 38, 0.5); color: #fff; }
 
     .chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 20px 24px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
-    .msg { max-width: 82%; display: flex; flex-direction: column; }
+    .msg { max-width: 74%; display: flex; flex-direction: column; }
     .msg.admin { align-self: flex-end; align-items: flex-end; }
     .msg.user { align-self: flex-start; align-items: flex-start; }
     .sender-name {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffd97d;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
       margin-bottom: 4px;
     }
     .bubble {
       padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 15px;
-      line-height: 1.5;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.55;
       word-break: break-word;
       user-select: text;
       -webkit-user-select: text;
+      box-shadow: var(--shadow-sm);
     }
-    .bubble-text {
-      white-space: pre-wrap;
+    .bubble-text { white-space: pre-wrap; }
+    .msg.admin .bubble {
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
     }
-    .msg.admin .bubble { background: linear-gradient(135deg, #ffe184, #c28725); color: #4a0a08; font-weight: 600; border-bottom-right-radius: 4px; }
-    .msg.user .bubble { background: #3b1818; border: 1px solid rgba(245, 193, 86, 0.35); color: #fff; border-bottom-left-radius: 4px; }
-    .bubble img { max-width: 220px; max-height: 260px; border-radius: 8px; display: block; cursor: pointer; }
+    .msg.user .bubble {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble img {
+      max-width: 240px;
+      max-height: 280px;
+      border-radius: 8px;
+      display: block;
+      cursor: pointer;
+    }
     .time {
       font-size: 11px;
-      color: rgba(255, 240, 204, 0.55);
-      margin-top: 4px;
+      color: var(--text-muted);
+      margin-top: 5px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .msg-copy-btn {
-      background: rgba(255, 225, 132, 0.14);
-      border: 1px solid rgba(255, 225, 132, 0.35);
-      color: #ffe184;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
       font-size: 11px;
       padding: 1px 7px;
-      border-radius: 999px;
+      border-radius: 5px;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.15s, color 0.15s;
     }
     .msg-copy-btn:hover {
-      background: rgba(255, 225, 132, 0.28);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
     }
 
     .reply-bar {
       flex-shrink: 0;
       display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      background: #240e0e;
-      border-top: 1px solid rgba(245, 193, 86, 0.25);
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
     }
     .reply-bar input[type="text"] {
       flex: 1;
       padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 193, 86, 0.45);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
       outline: none;
       min-width: 0;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .reply-bar input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
     .reply-bar button {
-      padding: 10px 16px;
-      border-radius: 999px;
+      padding: 9px 18px;
+      border-radius: 8px;
       border: none;
-      background: linear-gradient(135deg, #ffe184, #c28725);
-      color: #4f0908;
-      font-weight: 800;
-      font-size: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background 0.15s;
     }
+    .reply-bar button:hover { background: var(--accent-hover); }
     .img-btn {
-      background: rgba(245, 193, 86, 0.18) !important;
-      color: #ffe184 !important;
-      border: 1px solid rgba(245, 193, 86, 0.45) !important;
-      padding: 10px 12px !important;
+      background: var(--bg-surface-2) !important;
+      color: var(--text-secondary) !important;
+      border: 1px solid var(--border-default) !important;
+      padding: 9px 12px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-btn:hover {
+      color: var(--text-primary) !important;
+      border-color: var(--border-strong) !important;
     }
 
-    @media (max-width: 760px) {
-      header {
-        padding: 10px 12px;
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 48px 20px;
+      font-size: 13px;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .app-sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        padding: 8px 12px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
         gap: 8px;
       }
-      .header-brand { flex: 1; }
-      header h1 { font-size: 15px; }
-      .header-tabs {
-        order: 3;
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
+      .brand-header {
+        border-bottom: none;
+        padding: 0;
+        margin-bottom: 0;
+      }
+      .brand-sub, .nav-section-label, .sidebar-footer { display: none; }
+      .nav-menu {
+        flex-direction: row;
+        margin-left: auto;
+        gap: 4px;
       }
       .nav-mode-btn {
-        padding: 8px 6px;
+        width: auto;
+        padding: 7px 10px;
         font-size: 12px;
-        text-align: center;
       }
-      .sound-btn, .shop-status-btn {
-        padding: 5px 10px;
-        font-size: 11px;
+      .nav-mode-btn svg { display: none; }
+      .workspace-header {
+        padding: 0 12px;
+        height: 48px;
       }
+      .workspace-subtitle { display: none; }
+      .orders-panel, .products-panel { padding: 14px; }
+      .admin-prod-grid { grid-template-columns: 1fr; }
       .sidebar { width: 100%; border-right: none; }
       .chat-area {
         position: absolute;
@@ -665,7 +1463,6 @@
       }
       .main.mobile-chat-open .chat-area { transform: translateX(0); }
       .back-btn { display: inline-flex; align-items: center; }
-      .staff-tag { display: none; }
     }
   </style>
 </head>
@@ -674,91 +1471,208 @@
 
   <div class="login-mask" id="loginMask">
     <div class="login-card">
-      <h2>🐻 多客服平台登录</h2>
-      <p>请输入你的 QQ 账号与客服登录密码进入工作台</p>
+      <div class="login-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h2>熊二 AI 店铺后台</h2>
+      <p>登录客服工作台以管理会话、订单与实时库存</p>
+      <label class="login-field-label" for="qqInput">客服 QQ 账号</label>
       <input type="text" id="qqInput" placeholder="请输入你的 QQ 账号（必填）" />
+      <label class="login-field-label" for="pwdInput">工作台密码</label>
       <input type="password" id="pwdInput" placeholder="请输入客服登录密码" />
-      <button onclick="doLogin()">登录 / 注册进入</button>
+      <button onclick="doLogin()">进入工作台</button>
     </div>
   </div>
 
-  <header>
-    <div class="header-brand">
-      <h1>🐻 多客服工作台</h1>
-      <span class="staff-tag" id="staffTag"></span>
-    </div>
-    <div class="header-tabs">
-      <button class="nav-mode-btn active" id="modeChatBtn" onclick="switchAdminMode('chat')">💬 客服聊天</button>
-      <button class="nav-mode-btn" id="modeOrdersBtn" onclick="switchAdminMode('orders')">📦 订单管理 <span id="pendingOrderBadge"></span></button>
-      <button class="nav-mode-btn" id="modeProductsBtn" onclick="switchAdminMode('products')">🛍️ 商品管理</button>
-    </div>
-    <div class="header-actions">
-      <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
-      <button class="shop-status-btn" id="shopStatusBtn" onclick="openShopStatusConfirm()">🟢 营业中</button>
-    </div>
-  </header>
+  <!-- Left Navigation Sidebar -->
+  <aside class="app-sidebar">
+    <div>
+      <div class="brand-header">
+        <div class="brand-mark">熊</div>
+        <div class="brand-text">
+          <div class="brand-title">熊二 AI 店铺后台</div>
+          <div class="brand-sub">Merchant Workspace</div>
+        </div>
+      </div>
 
+      <div class="nav-section-label">工作台模块</div>
+      <nav class="nav-menu">
+        <button class="nav-mode-btn active" id="modeChatBtn" onclick="switchAdminMode('chat')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>客服收件箱</span>
+        </button>
+        <button class="nav-mode-btn" id="modeOrdersBtn" onclick="switchAdminMode('orders')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>订单中心</span>
+          <span class="nav-badge" id="pendingOrderBadge"></span>
+        </button>
+        <button class="nav-mode-btn" id="modeProductsBtn" onclick="switchAdminMode('products')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>商品与库存</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="staff-card">
+        <div class="staff-avatar">服</div>
+        <div style="min-width:0;flex:1;">
+          <div class="staff-tag" id="staffTag">未登录</div>
+          <div class="staff-role">在线客服</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Main Workspace -->
+  <div class="app-workspace">
+    <header class="workspace-header">
+      <div class="workspace-heading">
+        <h1 id="workspaceTitle">客服收件箱</h1>
+        <span class="workspace-subtitle" id="workspaceSubtitle">实时响应客户咨询与内部协同</span>
+      </div>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切换深色/浅色主题">🌙 深色</button>
+        <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
+        <button class="shop-status-btn" id="shopStatusBtn" onclick="openShopStatusConfirm()">🟢 营业中</button>
+      </div>
+    </header>
+
+    <div class="orders-panel" id="ordersPanel">
+      <div class="empty-state">正在加载订单...</div>
+    </div>
+
+    <div class="products-panel" id="productsPanel">
+      <div class="empty-state">正在加载商品列表...</div>
+    </div>
+
+    <div class="main" id="mainWrap">
+      <aside class="sidebar" id="sessionList"></aside>
+      <section class="chat-area">
+        <div class="chat-top">
+          <div class="chat-top-left">
+            <button class="back-btn" onclick="closeMobileChat()">← 返回</button>
+            <span class="chat-title-text" id="activeTitle">请选择一个会话</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button class="del-btn" id="blockSessionBtn" style="display:none;" onclick="blockActiveSession()">拉黑访客</button>
+            <button class="btn-secondary" id="deleteSessionBtn" style="display:none;" onclick="archiveActiveSession()">完结移出</button>
+          </div>
+        </div>
+        <div class="chat-list" id="chatList"></div>
+        <div class="reply-bar">
+          <input type="file" id="adminFile" accept="image/*" style="display:none;" />
+          <button class="img-btn" onclick="document.getElementById('adminFile').click()" title="发送图片">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
+          <input type="text" id="replyInput" placeholder="输入回复内容，按 Enter 发送..." />
+          <button id="sendBtn" onclick="sendReply()">发送</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Shop Status Confirm Modal -->
   <div class="order-modal-mask" id="shopConfirmMask" onclick="if(event.target===this) closeShopConfirmModal()">
     <div class="order-modal-card" style="width:min(420px, 100%);">
       <div class="order-modal-head">
-        <h3 id="shopConfirmTitle">⚠️ 确认店铺打烊？</h3>
+        <h3 id="shopConfirmTitle">确认店铺打烊？</h3>
         <button class="order-modal-close" onclick="closeShopConfirmModal()" title="取消">✕</button>
       </div>
       <div class="order-detail-box" id="shopConfirmDesc" style="margin-bottom:16px;"></div>
       <div class="order-modal-actions">
-        <button class="nav-mode-btn" style="border:1px solid rgba(245,193,86,0.4);" onclick="closeShopConfirmModal()">取消</button>
-        <button class="del-btn" id="shopConfirmActionBtn" style="padding:8px 18px;font-size:13px;" onclick="confirmToggleShopStatus()">🔴 再次确认：立即打烊</button>
+        <button class="btn-secondary" onclick="closeShopConfirmModal()">取消</button>
+        <button class="del-btn" id="shopConfirmActionBtn" style="padding:8px 16px;font-size:13px;" onclick="confirmToggleShopStatus()">再次确认：立即打烊</button>
       </div>
     </div>
   </div>
 
-  <div class="orders-panel" id="ordersPanel">
-    <div style="text-align:center;color:#999;padding:30px;">正在加载订单...</div>
+  <!-- Create New Product Modal -->
+  <div class="order-modal-mask" id="createProductModalMask" onclick="if(event.target===this) closeCreateProductModal()">
+    <div class="order-modal-card" style="width:min(600px, 100%);">
+      <div class="order-modal-head">
+        <h3>新增商品上架</h3>
+        <button class="order-modal-close" onclick="closeCreateProductModal()" title="关闭">✕</button>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="newProdName">商品名称 *</label>
+          <input type="text" id="newProdName" class="form-input" placeholder="例如：Claude Pro 独享号" />
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="newProdZone">上传栏目 *</label>
+          <select id="newProdZone" class="form-select" onchange="onCreateZoneChange()">
+            <option value="muse">Muse 专区</option>
+            <option value="gemini">Gemini 专区</option>
+            <option value="__custom__">+ 自定义新栏目...</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field" id="customZoneWrap" style="display:none;">
+        <label for="newProdCustomZone">新栏目名称 *</label>
+        <input type="text" id="newProdCustomZone" class="form-input" placeholder="例如：Claude 专区 / AI 工具专区" />
+      </div>
+      <div class="form-field">
+        <label for="newProdSub">商品简介 / 卖点</label>
+        <input type="text" id="newProdSub" class="form-input" placeholder="例如：自动发货 · 稳定独享 · 售后保障" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="newProdPrice">商品价格（¥）*</label>
+          <input type="number" id="newProdPrice" class="form-input" step="0.01" min="0.01" placeholder="例如：9.90" />
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="newProdStock">初始库存单数 *</label>
+          <input type="number" id="newProdStock" class="form-input" min="0" max="9999" value="4" />
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:12px;">
+        <label>商品照片与收款码（点击上传）</label>
+        <div class="upload-grid-3">
+          <div class="upload-drop-box" id="newProdIconBox" onclick="document.getElementById('newProdIconFile').click()">
+            <img id="newProdIconPreview" alt="商品照片预览" />
+            <span class="upload-drop-label">商品照片 *</span>
+            <span class="upload-drop-hint" id="newProdIconHint">点击选择图片</span>
+            <input type="file" id="newProdIconFile" accept="image/*" style="display:none;" onchange="previewCreateFile(this,'newProdIconBox','newProdIconPreview','newProdIconHint')" />
+          </div>
+          <div class="upload-drop-box" id="newProdAlipayBox" onclick="document.getElementById('newProdAlipayFile').click()">
+            <img id="newProdAlipayPreview" alt="支付宝码预览" />
+            <span class="upload-drop-label">支付宝收款码</span>
+            <span class="upload-drop-hint" id="newProdAlipayHint">选填（默认店铺码）</span>
+            <input type="file" id="newProdAlipayFile" accept="image/*" style="display:none;" onchange="previewCreateFile(this,'newProdAlipayBox','newProdAlipayPreview','newProdAlipayHint')" />
+          </div>
+          <div class="upload-drop-box" id="newProdWechatBox" onclick="document.getElementById('newProdWechatFile').click()">
+            <img id="newProdWechatPreview" alt="微信码预览" />
+            <span class="upload-drop-label">微信收款码</span>
+            <span class="upload-drop-hint" id="newProdWechatHint">选填（默认店铺码）</span>
+            <input type="file" id="newProdWechatFile" accept="image/*" style="display:none;" onchange="previewCreateFile(this,'newProdWechatBox','newProdWechatPreview','newProdWechatHint')" />
+          </div>
+        </div>
+      </div>
+      <div class="order-modal-actions">
+        <button class="btn-secondary" onclick="closeCreateProductModal()">取消</button>
+        <button class="ship-btn" id="createProdSubmitBtn" onclick="submitCreateProduct()">创建并上架商品</button>
+      </div>
+    </div>
   </div>
 
-  <div class="products-panel" id="productsPanel">
-    <div style="text-align:center;color:#999;padding:30px;">正在加载商品列表...</div>
-  </div>
-
+  <!-- Order Detail & Delivery Modal -->
   <div class="order-modal-mask" id="orderModalMask" onclick="if(event.target===this) closeOrderModal()">
     <div class="order-modal-card">
       <div class="order-modal-head">
-        <h3 id="orderModalTitle">📦 订单详情与发货</h3>
+        <h3 id="orderModalTitle">订单详情与发货</h3>
         <button class="order-modal-close" onclick="closeOrderModal()" title="关闭">✕</button>
       </div>
       <div class="order-detail-box" id="orderModalDetail"></div>
       <div class="order-modal-field">
-        <label for="orderModalDeliveryInput">发货内容 / 链接 / 卡密（客户查单可见）：</label>
+        <label for="orderModalDeliveryInput">发货内容 / 链接 / 卡密（客户查单可见）</label>
         <textarea id="orderModalDeliveryInput" class="order-modal-textarea" placeholder="在此输入或粘贴发货链接、卡密或收货说明（支持多行）..."></textarea>
       </div>
       <div class="order-modal-actions">
-        <button class="nav-mode-btn" onclick="closeOrderModal()">关闭</button>
-        <button class="ship-btn" id="orderModalSubmitBtn" onclick="submitOrderModalDelivery()">📦 确认发货并发送</button>
+        <button class="btn-secondary" onclick="closeOrderModal()">关闭</button>
+        <button class="ship-btn" id="orderModalSubmitBtn" onclick="submitOrderModalDelivery()">确认发货并发送</button>
       </div>
     </div>
-  </div>
-
-  <div class="main" id="mainWrap">
-    <aside class="sidebar" id="sessionList"></aside>
-    <section class="chat-area">
-      <div class="chat-top">
-        <div class="chat-top-left">
-          <button class="back-btn" onclick="closeMobileChat()">← 返回</button>
-          <span class="chat-title-text" id="activeTitle">请选择一个会话</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-          <button class="del-btn" id="blockSessionBtn" style="display:none;background:rgba(127,29,29,0.55);color:#fecaca;border-color:#f87171;" onclick="blockActiveSession()">🚫 拉黑</button>
-          <button class="del-btn" id="deleteSessionBtn" style="display:none;" onclick="archiveActiveSession()">✅ 完结移出</button>
-        </div>
-      </div>
-      <div class="chat-list" id="chatList"></div>
-      <div class="reply-bar">
-        <input type="file" id="adminFile" accept="image/*" style="display:none;" />
-        <button class="img-btn" onclick="document.getElementById('adminFile').click()">📷</button>
-        <input type="text" id="replyInput" placeholder="输入回复内容..." />
-        <button id="sendBtn" onclick="sendReply()">发送</button>
-      </div>
-    </section>
   </div>
 
   <script>
@@ -823,6 +1737,9 @@
     document.getElementById("qqInput").value = staffQQ;
 
     let allMsgs = [];
+    let lastFetchedMsgId = 0;
+    const fetchedMsgIdSet = new Set();
+    let fetchMsgsInFlight = null;
     let activeSid = null;
     let soundEnabled = true;
     let isShopClosed = false;
@@ -836,8 +1753,10 @@
     let blockedSessions = JSON.parse(localStorage.getItem("xionger_blocked_sessions") || "[]");
     let blockedIps = JSON.parse(localStorage.getItem("xionger_blocked_ips") || "[]");
     let blockedFps = JSON.parse(localStorage.getItem("xionger_blocked_fps") || "[]");
+    let blockedEmails = JSON.parse(localStorage.getItem("xionger_blocked_emails") || "[]");
     let sessionIpMap = {};
     let sessionFpMap = {};
+    let sessionEmailMap = {};
     let cachedOrders = [];
     let activeModalOrderNo = null;
     let currentAdminMode = "chat";
@@ -865,7 +1784,7 @@
           body: JSON.stringify({
             session_id: ADMIN_SYNC_SID,
             sender: "system",
-            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions, blockedIps, blockedFps }),
+            content: JSON.stringify({ hiddenOrders, archivedMap, blockedSessions, blockedIps, blockedFps, blockedEmails }),
             image_url: null
           })
         });
@@ -904,6 +1823,20 @@
         });
       } catch {}
     }
+
+    function initTheme() {
+      const saved = localStorage.getItem("xionger_admin_theme") || "dark";
+      document.body.classList.toggle("theme-light", saved === "light");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = saved === "light" ? "☀️ 浅色" : "🌙 深色";
+    }
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle("theme-light");
+      localStorage.setItem("xionger_admin_theme", isLight ? "light" : "dark");
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = isLight ? "☀️ 浅色" : "🌙 深色";
+    }
+    initTheme();
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
@@ -949,7 +1882,7 @@
       if (IS_LOCAL_PREVIEW) {
         devPushMsg({ session_id: SHOP_CONFIG_SID, sender: "system", content: nextClosed ? "CLOSED" : "OPEN", image_url: null });
         isShopClosed = nextClosed;
-        updateShopToggleBtn();
+        renderShopStatusBtn();
         showToast(nextClosed ? "✅ [本地测试] 已打烊" : "✅ [本地测试] 已恢复营业");
         return;
       }
@@ -977,6 +1910,16 @@
       await loadAll();
     }
 
+    function getAllShopProducts() {
+      const customList = Array.isArray(stockConfigMap.__customProducts) ? stockConfigMap.__customProducts : [];
+      return [...SHOP_PRODUCTS, ...customList];
+    }
+
+    function getProductIcon(p) {
+      const cfg = stockConfigMap[p.id];
+      return (cfg && cfg.icon) ? cfg.icon : p.icon;
+    }
+
     function getProductPrice(p) {
       const cfg = stockConfigMap[p.id];
       return (cfg && cfg.price) ? cfg.price : p.price;
@@ -1001,24 +1944,62 @@
       if (document.activeElement && (document.activeElement.classList.contains("stock-num-input") || document.activeElement.classList.contains("price-num-input"))) {
         return;
       }
-      const zones = [
-        { key: "muse", title: "⚡ Muse 专区" },
-        { key: "gemini", title: "💎 Gemini 专区" }
-      ];
-      panel.innerHTML = `
-        <div style="font-size:12px;color:rgba(255,240,204,0.75);background:rgba(245,193,86,0.1);border:1px solid rgba(245,193,86,0.35);border-radius:10px;padding:10px 14px;">
-          💡 在这里修改商品剩余单数、一键售罄或实时改价，前台客户页面会在 5 秒内自动同步生效；客户每拍 1 单也会自动扣减 1 单。
+      const allProducts = getAllShopProducts();
+      const zoneMap = new Map([
+        ["muse", "Muse 专区"],
+        ["gemini", "Gemini 专区"]
+      ]);
+      allProducts.forEach(p => {
+        if (p.zone && !zoneMap.has(p.zone)) {
+          zoneMap.set(p.zone, p.zoneLabel || p.zone);
+        }
+      });
+      const zones = Array.from(zoneMap.entries()).map(([key, title]) => ({ key, title }));
+      let inStockCount = 0;
+      let soldOutCount = 0;
+      let totalRemain = 0;
+      allProducts.forEach(p => {
+        const r = getProductRemaining(p);
+        totalRemain += r;
+        if (r > 0) inStockCount++;
+        else soldOutCount++;
+      });
+
+      panel.innerHTML = `<div class="panel-container">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">商品总数</div>
+            <div class="kpi-value">${allProducts.length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">在售商品</div>
+            <div class="kpi-value success">${inStockCount}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">已售罄</div>
+            <div class="kpi-value ${soldOutCount > 0 ? 'danger' : ''}">${soldOutCount}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">总剩余可售单数</div>
+            <div class="kpi-value accent">${totalRemain}</div>
+          </div>
+        </div>
+        <div class="info-banner" style="justify-content:space-between;flex-wrap:wrap;">
+          <span>修改商品剩余单数、一键售罄、实时改价或上架新商品后，前台客户端将在 5 秒内自动同步；客户每下单 1 单自动扣减 1 单。</span>
+          <button type="button" class="ship-btn" onclick="openCreateProductModal()">+ 新增商品</button>
         </div>
       ` + zones.map(z => {
-        const list = SHOP_PRODUCTS.filter(p => p.zone === z.key);
+        const list = allProducts.filter(p => p.zone === z.key);
+        if (!list.length) return "";
         return `
-          <div>
-            <div class="admin-zone-title">${z.title}</div>
+          <div class="admin-zone-block">
+            <div class="admin-zone-title">${escapeHtml(z.title)}</div>
             <div class="admin-prod-grid">
               ${list.map(p => {
                 const remain = getProductRemaining(p);
                 const soldOut = remain <= 0;
                 const curPrice = getProductPrice(p);
+                const curIcon = getProductIcon(p);
                 const curPriceNum = String(curPrice).replace(/[^\d.]/g, "");
                 const inputVal = (draftStockMap[p.id] !== undefined) ? draftStockMap[p.id] : remain;
                 const priceInputVal = (draftPriceMap[p.id] !== undefined) ? draftPriceMap[p.id] : curPriceNum;
@@ -1026,37 +2007,50 @@
                   <div class="admin-prod-card ${soldOut ? 'sold-out' : ''}">
                     <div class="admin-prod-top">
                       <div class="admin-prod-icon">
-                        <img src="${p.icon}" alt="${escapeHtml(p.name)}" />
+                        <img src="${curIcon}" alt="${escapeHtml(p.name)}" />
                       </div>
                       <div class="admin-prod-info">
-                        <div class="admin-prod-name">${escapeHtml(p.name)}</div>
-                        <div class="admin-prod-sub">${escapeHtml(p.sub)}</div>
+                        <div class="admin-prod-title-row">
+                          <div class="admin-prod-name">${escapeHtml(p.name)}</div>
+                          <span class="admin-stock-badge ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
+                        </div>
+                        <div class="admin-prod-sub">${escapeHtml(p.sub || '')}</div>
                         <div class="admin-prod-meta">
                           <span class="admin-prod-price">${curPrice}</span>
-                          <span class="admin-stock-badge ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
                         </div>
                       </div>
                     </div>
-                    <div class="admin-stock-controls">
-                      <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">-</button>
-                      <input type="number" min="0" max="9999" class="stock-num-input" id="stock_in_${p.id}" value="${inputVal}" oninput="onDraftStockInput('${p.id}', this.value)" />
-                      <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
-                      <button type="button" class="ship-btn" onclick="saveProductStockFromInput('${p.id}')">💾 保存</button>
-                      <button type="button" class="del-btn" onclick="updateProductStock('${p.id}', 0)">🚫 售罄</button>
-                      <button type="button" class="nav-mode-btn" onclick="updateProductStock('${p.id}', 4)">♻️ 4单</button>
-                    </div>
-                    <div class="admin-stock-controls" style="margin-top:8px;padding-top:8px;">
-                      <span style="font-size:12px;color:rgba(255,240,204,0.85);white-space:nowrap;">💰 改价 ¥</span>
-                      <input type="number" step="0.01" min="0.01" max="99999" class="stock-num-input price-num-input" style="width:92px;" id="price_in_${p.id}" value="${priceInputVal}" oninput="onDraftPriceInput('${p.id}', this.value)" />
-                      <button type="button" class="ship-btn" onclick="saveProductPriceFromInput('${p.id}')">💾 保存改价</button>
-                    </div>
-                    <div class="admin-stock-controls" style="margin-top:8px;padding-top:8px;">
-                      <span style="font-size:12px;color:rgba(255,240,204,0.85);white-space:nowrap;">🖼️ 收款码</span>
-                      <input type="file" accept="image/*" id="qr_alipay_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','alipay',this)" />
-                      <input type="file" accept="image/*" id="qr_wechat_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','wechat',this)" />
-                      <button type="button" class="nav-mode-btn" onclick="document.getElementById('qr_alipay_${p.id}').click()">💙 换支付宝码</button>
-                      <button type="button" class="nav-mode-btn" onclick="document.getElementById('qr_wechat_${p.id}').click()">💚 换微信码</button>
-                      ${(stockConfigMap[p.id] && (stockConfigMap[p.id].alipayQr || stockConfigMap[p.id].wechatQr)) ? `<span style="font-size:11px;color:#9bf6c3;">已自定义</span>` : ''}
+                    <div class="prod-section-rows">
+                      <div class="admin-stock-controls">
+                        <span class="control-row-label">库存</span>
+                        <div class="stepper-group">
+                          <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">−</button>
+                          <input type="number" min="0" max="9999" class="stock-num-input" id="stock_in_${p.id}" value="${inputVal}" oninput="onDraftStockInput('${p.id}', this.value)" />
+                          <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
+                        </div>
+                        <button type="button" class="ship-btn" onclick="saveProductStockFromInput('${p.id}')">保存</button>
+                        <button type="button" class="del-btn" onclick="updateProductStock('${p.id}', 0)">售罄</button>
+                        <button type="button" class="btn-secondary" onclick="updateProductStock('${p.id}', 4)">补4单</button>
+                      </div>
+                      <div class="admin-stock-controls">
+                        <span class="control-row-label">改价</span>
+                        <div class="price-input-wrap">
+                          <span class="price-prefix">¥</span>
+                          <input type="number" step="0.01" min="0.01" max="99999" class="price-num-input" id="price_in_${p.id}" value="${priceInputVal}" oninput="onDraftPriceInput('${p.id}', this.value)" />
+                        </div>
+                        <button type="button" class="ship-btn" onclick="saveProductPriceFromInput('${p.id}')">保存改价</button>
+                      </div>
+                      <div class="admin-stock-controls">
+                        <span class="control-row-label">图片</span>
+                        <input type="file" accept="image/*" id="icon_file_${p.id}" style="display:none;" onchange="uploadProductIcon('${p.id}',this)" />
+                        <input type="file" accept="image/*" id="qr_alipay_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','alipay',this)" />
+                        <input type="file" accept="image/*" id="qr_wechat_${p.id}" style="display:none;" onchange="uploadProductQr('${p.id}','wechat',this)" />
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('icon_file_${p.id}').click()">换商品图</button>
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('qr_alipay_${p.id}').click()">换支付宝码</button>
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('qr_wechat_${p.id}').click()">换微信码</button>
+                        ${(stockConfigMap[p.id] && (stockConfigMap[p.id].alipayQr || stockConfigMap[p.id].wechatQr)) ? `<span class="qr-custom-tag">已换码</span>` : ''}
+                        ${p.isCustom ? `<button type="button" class="del-btn" style="margin-left:auto;" onclick="deleteCustomProduct('${p.id}')">删除</button>` : ''}
+                      </div>
                     </div>
                   </div>
                 `;
@@ -1064,7 +2058,7 @@
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") + `</div>`;
     }
 
     function onDraftPriceInput(productId, rawVal) {
@@ -1082,8 +2076,225 @@
       updateProductPrice(productId, num);
     }
 
+    async function saveStockConfigMap(nextMap) {
+      if (IS_LOCAL_PREVIEW) {
+        devPushMsg({ session_id: STOCK_CONFIG_SID, sender: "system", content: JSON.stringify(nextMap), image_url: null });
+        stockConfigMap = nextMap;
+        return true;
+      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({
+          session_id: STOCK_CONFIG_SID,
+          sender: "system",
+          content: JSON.stringify(nextMap),
+          image_url: null
+        })
+      });
+      if (!res.ok) return false;
+      stockConfigMap = nextMap;
+      return true;
+    }
+
+    async function uploadShopImageFile(file, prefix) {
+      if (IS_LOCAL_PREVIEW) {
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+      const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
+      const filePath = `shop/${prefix}_${Date.now()}.${ext}`;
+      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": file.type || "image/jpeg",
+          "x-upsert": "true"
+        },
+        body: file
+      });
+      if (!upRes.ok) throw new Error("upload failed");
+      return `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
+    }
+
+    function openCreateProductModal() {
+      document.getElementById("newProdName").value = "";
+      document.getElementById("newProdSub").value = "";
+      document.getElementById("newProdPrice").value = "";
+      document.getElementById("newProdStock").value = "4";
+      document.getElementById("newProdZone").value = "muse";
+      document.getElementById("newProdCustomZone").value = "";
+      document.getElementById("customZoneWrap").style.display = "none";
+      ["newProdIcon", "newProdAlipay", "newProdWechat"].forEach(prefix => {
+        const f = document.getElementById(`${prefix}File`);
+        const box = document.getElementById(`${prefix}Box`);
+        const img = document.getElementById(`${prefix}Preview`);
+        const hint = document.getElementById(`${prefix}Hint`);
+        if (f) f.value = "";
+        if (box) box.classList.remove("has-preview");
+        if (img) img.src = "";
+        if (hint) hint.textContent = prefix === "newProdIcon" ? "点击选择图片" : "选填（默认店铺码）";
+      });
+      document.getElementById("createProductModalMask").classList.add("open");
+    }
+
+    function closeCreateProductModal() {
+      document.getElementById("createProductModalMask").classList.remove("open");
+    }
+
+    function onCreateZoneChange() {
+      const val = document.getElementById("newProdZone").value;
+      document.getElementById("customZoneWrap").style.display = val === "__custom__" ? "block" : "none";
+    }
+
+    function previewCreateFile(inputEl, boxId, imgId, hintId) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById(imgId);
+        const box = document.getElementById(boxId);
+        const hint = document.getElementById(hintId);
+        if (img) img.src = reader.result;
+        if (box) box.classList.add("has-preview");
+        if (hint) hint.textContent = file.name.slice(0, 14);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitCreateProduct() {
+      const name = document.getElementById("newProdName").value.trim();
+      const sub = document.getElementById("newProdSub").value.trim() || "专属数字服务 · 极速发货";
+      const priceNum = parseFloat(document.getElementById("newProdPrice").value);
+      const stockNum = Math.max(0, parseInt(document.getElementById("newProdStock").value, 10) || 0);
+      const zoneSel = document.getElementById("newProdZone").value;
+      const customZoneName = document.getElementById("newProdCustomZone").value.trim();
+      const iconFile = document.getElementById("newProdIconFile").files[0];
+      const alipayFile = document.getElementById("newProdAlipayFile").files[0];
+      const wechatFile = document.getElementById("newProdWechatFile").files[0];
+
+      if (!name) { alert("请输入商品名称！"); return; }
+      if (isNaN(priceNum) || priceNum <= 0) { alert("请输入大于 0 的有效价格！"); return; }
+      if (zoneSel === "__custom__" && !customZoneName) { alert("请输入新栏目名称！"); return; }
+
+      const btn = document.getElementById("createProdSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "正在上传并上架...";
+      try {
+        const prodId = `custom_${Date.now()}`;
+        const iconUrl = iconFile ? await uploadShopImageFile(iconFile, `icon_${prodId}`) : "./images/muse-icon.png";
+        const alipayUrl = alipayFile ? await uploadShopImageFile(alipayFile, `qr_${prodId}_alipay`) : "";
+        const wechatUrl = wechatFile ? await uploadShopImageFile(wechatFile, `qr_${prodId}_wechat`) : "";
+
+        const zoneKey = zoneSel === "__custom__" ? `zone_${Date.now()}` : zoneSel;
+        const zoneLabel = zoneSel === "__custom__" ? customZoneName : (zoneSel === "muse" ? "Muse 专区" : "Gemini 专区");
+        const formattedPrice = `¥${priceNum.toFixed(2)}`;
+
+        const newProduct = {
+          id: prodId,
+          zone: zoneKey,
+          zoneLabel,
+          name,
+          sub,
+          price: formattedPrice,
+          defaultStock: stockNum,
+          icon: iconUrl,
+          isCustom: true
+        };
+
+        const nextMap = { ...stockConfigMap };
+        const prevCustom = Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : [];
+        nextMap.__customProducts = [...prevCustom, newProduct];
+        nextMap[prodId] = {
+          stock: stockNum,
+          since: new Date().toISOString(),
+          price: formattedPrice,
+          icon: iconUrl,
+          ...(alipayUrl ? { alipayQr: alipayUrl } : {}),
+          ...(wechatUrl ? { wechatQr: wechatUrl } : {})
+        };
+
+        const ok = await saveStockConfigMap(nextMap);
+        if (!ok) {
+          alert("上架商品失败，请稍后重试！");
+          return;
+        }
+        closeCreateProductModal();
+        renderProductsPanel();
+        showToast(IS_LOCAL_PREVIEW ? `✅ [本地测试] 已上架新商品：${name}` : `✅ 已上架新商品：${name}（5秒内同步前台）`);
+        if (!IS_LOCAL_PREVIEW) await loadAll();
+      } catch (e) {
+        alert("图片上传或保存失败，请稍后重试！");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "创建并上架商品";
+      }
+    }
+
+    async function uploadProductIcon(productId, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const p = getAllShopProducts().find(item => item.id === productId);
+      if (!p) return;
+      showToast(`⏳ 正在更新 ${p.name} 的商品照片...`);
+      try {
+        const iconUrl = await uploadShopImageFile(file, `icon_${productId}`);
+        const nextMap = { ...stockConfigMap };
+        const prev = nextMap[productId] || {};
+        nextMap[productId] = {
+          ...prev,
+          stock: prev.stock !== undefined ? prev.stock : Number(p.defaultStock),
+          since: prev.since || DEFAULT_STOCK_START_AT,
+          icon: iconUrl
+        };
+        if (Array.isArray(nextMap.__customProducts)) {
+          nextMap.__customProducts = nextMap.__customProducts.map(item =>
+            item.id === productId ? { ...item, icon: iconUrl } : item
+          );
+        }
+        const ok = await saveStockConfigMap(nextMap);
+        if (!ok) {
+          alert("更新商品照片失败，请稍后重试！");
+          return;
+        }
+        renderProductsPanel();
+        showToast(IS_LOCAL_PREVIEW ? `✅ [本地测试] 已更换 ${p.name} 的商品照片` : `✅ 已更换 ${p.name} 的商品照片（5秒内同步前台）`);
+        if (!IS_LOCAL_PREVIEW) await loadAll();
+      } catch {
+        alert("上传商品照片失败，请稍后重试！");
+      } finally {
+        inputEl.value = "";
+      }
+    }
+
+    async function deleteCustomProduct(productId) {
+      const p = getAllShopProducts().find(item => item.id === productId);
+      if (!p || !p.isCustom) return;
+      if (!confirm(`确定要删除自定义商品「${p.name}」吗？删除后前台也会同步下架。`)) return;
+      const nextMap = { ...stockConfigMap };
+      nextMap.__customProducts = (Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : []).filter(item => item.id !== productId);
+      delete nextMap[productId];
+      const ok = await saveStockConfigMap(nextMap);
+      if (!ok) {
+        alert("删除商品失败，请稍后重试！");
+        return;
+      }
+      renderProductsPanel();
+      showToast(IS_LOCAL_PREVIEW ? `✅ [本地测试] 已删除商品：${p.name}` : `✅ 已删除商品：${p.name}`);
+      if (!IS_LOCAL_PREVIEW) await loadAll();
+    }
+
     async function updateProductPrice(productId, newPriceNum) {
-      const p = SHOP_PRODUCTS.find(item => item.id === productId);
+      const p = getAllShopProducts().find(item => item.id === productId);
       if (!p) return;
       const formattedPrice = `¥${Number(newPriceNum).toFixed(2)}`;
       const nextMap = { ...stockConfigMap };
@@ -1132,7 +2343,7 @@
     async function uploadProductQr(productId, payType, inputEl) {
       const file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
-      const p = SHOP_PRODUCTS.find(item => item.id === productId);
+      const p = getAllShopProducts().find(item => item.id === productId);
       if (!p) return;
       const label = payType === "alipay" ? "支付宝" : "微信";
       showToast(`⏳ 正在上传 ${p.name} 的${label}收款码...`);
@@ -1230,7 +2441,7 @@
     }
 
     async function updateProductStock(productId, newStock) {
-      const p = SHOP_PRODUCTS.find(item => item.id === productId);
+      const p = getAllShopProducts().find(item => item.id === productId);
       if (!p) return;
       const safeStock = Math.max(0, Number(newStock) || 0);
       const nextMap = { ...stockConfigMap };
@@ -1286,10 +2497,17 @@
       localStorage.setItem("xionger_blocked_sessions", JSON.stringify(blockedSessions));
       localStorage.setItem("xionger_blocked_ips", JSON.stringify(blockedIps));
       localStorage.setItem("xionger_blocked_fps", JSON.stringify(blockedFps));
+      localStorage.setItem("xionger_blocked_emails", JSON.stringify(blockedEmails));
       pushAdminSyncCloud();
     }
 
     function doLogin() {
+      const lockUntil = parseInt(localStorage.getItem("xionger_admin_login_lock") || "0", 10);
+      if (Date.now() < lockUntil) {
+        const sec = Math.ceil((lockUntil - Date.now()) / 1000);
+        alert(`⚠️ 登录失败次数过多，请 ${sec} 秒后再试！`);
+        return;
+      }
       const qq = document.getElementById("qqInput").value.trim();
       const pwd = document.getElementById("pwdInput").value;
       if (!qq) {
@@ -1297,9 +2515,19 @@
         return;
       }
       if (pwd !== ADMIN_PWD) {
-        alert("登录密码错误！");
+        const fails = parseInt(localStorage.getItem("xionger_admin_login_fails") || "0", 10) + 1;
+        if (fails >= 5) {
+          localStorage.setItem("xionger_admin_login_lock", String(Date.now() + 60000));
+          localStorage.setItem("xionger_admin_login_fails", "0");
+          alert("⚠️ 连续输错密码 5 次，已安全锁定登录 60 秒！");
+        } else {
+          localStorage.setItem("xionger_admin_login_fails", String(fails));
+          alert(`登录密码错误！（还可重试 ${5 - fails} 次）`);
+        }
         return;
       }
+      localStorage.removeItem("xionger_admin_login_fails");
+      localStorage.removeItem("xionger_admin_login_lock");
       staffQQ = qq;
       localStorage.setItem("xionger_staff_qq", staffQQ);
       localStorage.setItem("xionger_staff_logged_in", "1");
@@ -1317,6 +2545,18 @@
       document.getElementById("mainWrap").style.display = mode === "chat" ? "flex" : "none";
       document.getElementById("ordersPanel").classList.toggle("active", mode === "orders");
       document.getElementById("productsPanel").classList.toggle("active", mode === "products");
+
+      const titles = {
+        chat: ["客服收件箱", "实时响应客户咨询与内部协同"],
+        orders: ["订单中心", "查看待处理订单并一键发货同步客户端"],
+        products: ["商品与库存", "实时控制库存、售罄状态、改价与收款码"]
+      };
+      const [t, sub] = titles[mode] || titles.chat;
+      const titleEl = document.getElementById("workspaceTitle");
+      const subEl = document.getElementById("workspaceSubtitle");
+      if (titleEl) titleEl.textContent = t;
+      if (subEl) subEl.textContent = sub;
+
       if (mode === "orders") loadOrders();
       if (mode === "products") {
         loadOrders().then(renderProductsPanel);
@@ -1338,7 +2578,7 @@
         cachedOrders = orders;
         const visibleOrders = orders.filter(o => !hiddenOrders.includes(o.order_no));
         const pending = visibleOrders.filter(o => o.status !== "已发货").length;
-        document.getElementById("pendingOrderBadge").textContent = pending > 0 ? `(${pending})` : "";
+        document.getElementById("pendingOrderBadge").textContent = pending > 0 ? `${pending}` : "";
 
         if (knownOrderCount !== -1 && orders.length > knownOrderCount) {
           playDingDong();
@@ -1347,14 +2587,30 @@
 
         const panel = document.getElementById("ordersPanel");
         const shippedVisible = visibleOrders.filter(o => o.status === "已发货");
+        const kpiHtml = `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">当前列表订单</div>
+              <div class="kpi-value">${visibleOrders.length}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">待发货订单</div>
+              <div class="kpi-value ${pending > 0 ? 'warning' : ''}">${pending}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">已发货订单</div>
+              <div class="kpi-value success">${shippedVisible.length}</div>
+            </div>
+          </div>
+        `;
         const toolbarHtml = shippedVisible.length > 0
-          ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button class="del-btn" onclick="hideAllShippedOrders()">🧹 一键移出全部已发货 (${shippedVisible.length})</button></div>`
-          : "";
+          ? `<div class="orders-toolbar"><span style="font-size:12px;color:var(--text-muted);">点击任意订单卡片即可打开详情与发货面板</span><button class="btn-secondary" onclick="hideAllShippedOrders()">移出全部已发货 (${shippedVisible.length})</button></div>`
+          : `<div class="orders-toolbar"><span style="font-size:12px;color:var(--text-muted);">点击任意订单卡片即可打开详情与发货面板</span></div>`;
 
         if (!visibleOrders.length) {
-          panel.innerHTML = `<div style="text-align:center;color:#999;padding:40px;">暂无待处理订单</div>`;
+          panel.innerHTML = `<div class="panel-container">${kpiHtml}<div class="empty-state">暂无待处理订单</div></div>`;
         } else {
-          panel.innerHTML = toolbarHtml + visibleOrders.map(o => {
+          panel.innerHTML = `<div class="panel-container">${kpiHtml}${toolbarHtml}` + visibleOrders.map(o => {
             const shipped = o.status === "已发货";
             const timeStr = new Date(o.created_at).toLocaleString();
             const hasDelivery = Boolean(o.delivery_info && o.delivery_info.trim());
@@ -1362,26 +2618,29 @@
               <div class="admin-order-card" onclick="openOrderModal('${o.order_no}')">
                 <div class="admin-order-head">
                   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <strong style="color:#ffe184;">订单号：${escapeHtml(o.order_no)}</strong>
-                    <span style="font-size:12px;color:#ffd97d;background:rgba(245,193,86,0.16);border:1px solid rgba(245,193,86,0.4);padding:2px 10px;border-radius:999px;">🕒 ${timeStr}</span>
+                    <span class="order-no-code">${escapeHtml(o.order_no)}</span>
+                    <span class="order-status-pill ${shipped ? 'shipped' : 'pending'}">${escapeHtml(o.status)}</span>
+                    <span class="order-time-pill">${timeStr}</span>
                   </div>
                   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                    <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal('${o.order_no}')">${shipped ? '✏️ 详情 / 修改发货' : '📦 详情 / 发货'}</button>
+                    <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal('${o.order_no}')">${shipped ? '修改发货' : '去发货'}</button>
                     ${shipped
-                      ? `<button class="del-btn" style="background:rgba(245,193,86,0.18);color:#ffe184;border-color:#f5c156;" onclick="event.stopPropagation(); hideShippedOrder('${o.order_no}')">🧹 移出列表</button>`
+                      ? `<button class="btn-secondary" onclick="event.stopPropagation(); hideShippedOrder('${o.order_no}')">移出列表</button>`
                       : ``
                     }
-                    <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder('${o.order_no}')">🗑️ 删除假单</button>
+                    <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder('${o.order_no}')">删除假单</button>
                   </div>
                 </div>
-                <div>商品：<strong>${escapeHtml(o.product_name)}</strong>（${escapeHtml(o.price || '')}） · 付款方式：<strong>${escapeHtml(o.pay_method)}</strong></div>
-                <div>邀请码 / 邮箱：<strong style="color:#9bf6c3;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.invite_code)}</strong></div>
-                <div>联系方式 / 查询密码：<strong style="color:#ffd97d;user-select:all;" onclick="event.stopPropagation()">${escapeHtml(o.contact)}</strong></div>
-                <div style="font-size:12px;color:rgba(255,240,204,0.75);margin-top:4px;">状态：<strong>${escapeHtml(o.status)}</strong></div>
-                <div class="delivery-preview">${hasDelivery ? `📄 发货内容：${escapeHtml(o.delivery_info)}` : '💡 点击此订单卡片打开弹窗，查看详情并填写发货内容/链接'}</div>
+                <div class="order-meta-grid">
+                  <div class="order-meta-item">商品：<strong>${escapeHtml(o.product_name)}</strong>（${escapeHtml(o.price || '')}）</div>
+                  <div class="order-meta-item">付款方式：<strong>${escapeHtml(o.pay_method)}</strong></div>
+                  <div class="order-meta-item">邀请码 / 邮箱：<strong class="mono-highlight" onclick="event.stopPropagation()">${escapeHtml(o.invite_code)}</strong></div>
+                  <div class="order-meta-item">联系方式 / 查询码：<strong class="mono-highlight" onclick="event.stopPropagation()">${escapeHtml(o.contact)}</strong></div>
+                </div>
+                <div class="delivery-preview">${hasDelivery ? `发货内容：${escapeHtml(o.delivery_info)}` : '尚未填写发货内容 — 点击卡片打开弹窗并填写发货信息'}</div>
               </div>
             `;
-          }).join("");
+          }).join("") + `</div>`;
         }
 
         if (currentAdminMode === "products") {
@@ -1397,20 +2656,39 @@
       const shipped = o.status === "已发货";
       const timeStr = new Date(o.created_at).toLocaleString();
 
-      document.getElementById("orderModalTitle").textContent = `📦 订单详情 · ${o.order_no}`;
+      document.getElementById("orderModalTitle").textContent = `订单详情 · ${o.order_no}`;
       document.getElementById("orderModalDetail").innerHTML = `
-        <div><strong>订单号：</strong><span style="color:#ffe184;user-select:all;">${escapeHtml(o.order_no)}</span></div>
-        <div><strong>下单时间：</strong>${timeStr}</div>
-        <div><strong>商品：</strong>${escapeHtml(o.product_name)}（${escapeHtml(o.price || '')}）</div>
-        <div><strong>付款方式：</strong>${escapeHtml(o.pay_method)}</div>
-        <div><strong>邀请码 / 邮箱：</strong><strong style="color:#9bf6c3;user-select:all;">${escapeHtml(o.invite_code)}</strong></div>
-        <div><strong>联系方式 / 查询密码：</strong><strong style="color:#ffd97d;user-select:all;">${escapeHtml(o.contact)}</strong></div>
-        <div><strong>当前状态：</strong><strong style="color:${shipped ? '#9bf6c3' : '#ffd97d'};">${escapeHtml(o.status)}</strong></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;">
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:2px;">订单编号</div>
+            <div class="order-no-code" style="user-select:all;">${escapeHtml(o.order_no)}</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:2px;">当前状态</div>
+            <span class="order-status-pill ${shipped ? 'shipped' : 'pending'}">${escapeHtml(o.status)}</span>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:2px;">购买商品</div>
+            <div style="font-weight:600;color:var(--text-primary);">${escapeHtml(o.product_name)} <span style="color:var(--accent-text);">${escapeHtml(o.price || '')}</span></div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:2px;">付款方式 / 下单时间</div>
+            <div style="color:var(--text-primary);font-size:12.5px;">${escapeHtml(o.pay_method)} · ${timeStr}</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:2px;">邀请码 / 备注信息</div>
+            <div style="font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--accent-text);user-select:all;word-break:break-all;">${escapeHtml(o.invite_code)}</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:2px;">客户账号邮箱（唯一凭证）</div>
+            <div style="font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--text-primary);user-select:all;word-break:break-all;">${escapeHtml(o.contact)}</div>
+          </div>
+        </div>
       `;
 
       const textarea = document.getElementById("orderModalDeliveryInput");
       textarea.value = o.delivery_info || "";
-      document.getElementById("orderModalSubmitBtn").textContent = shipped ? "💾 更新发货内容" : "📦 确认发货并发送";
+      document.getElementById("orderModalSubmitBtn").textContent = shipped ? "更新发货内容" : "确认发货并发送";
       document.getElementById("orderModalMask").classList.add("open");
       setTimeout(() => textarea.focus(), 50);
     }
@@ -1543,16 +2821,40 @@
       }
     }
 
+    async function fetchNewCloudMessages() {
+      if (fetchMsgsInFlight) return fetchMsgsInFlight;
+      fetchMsgsInFlight = (async () => {
+        const PAGE_SIZE = 1000;
+        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+        while (true) {
+          const url = `${SUPABASE_URL}/rest/v1/chat_messages?id=gt.${lastFetchedMsgId}&order=id.asc&limit=${PAGE_SIZE}`;
+          const res = await fetch(url, { headers });
+          if (!res.ok) return false;
+          const batch = await res.json();
+          if (!Array.isArray(batch) || batch.length === 0) break;
+          for (const m of batch) {
+            if (m.id > lastFetchedMsgId) lastFetchedMsgId = m.id;
+            if (!fetchedMsgIdSet.has(m.id)) {
+              fetchedMsgIdSet.add(m.id);
+              allMsgs.push(m);
+            }
+          }
+          if (batch.length < PAGE_SIZE) break;
+        }
+        return true;
+      })().finally(() => {
+        fetchMsgsInFlight = null;
+      });
+      return fetchMsgsInFlight;
+    }
+
     async function loadAll() {
       try {
         if (IS_LOCAL_PREVIEW) {
           allMsgs = devReadMsgs();
         } else {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?order=created_at.asc`, {
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-          });
-          if (!res.ok) return;
-          allMsgs = await res.json();
+          const ok = await fetchNewCloudMessages();
+          if (!ok) return;
         }
 
         const shopConfigMsgs = allMsgs.filter(m => m.session_id === SHOP_CONFIG_SID);
@@ -1576,6 +2878,7 @@
             const info = JSON.parse(m.content || "{}");
             if (info.sid && info.ip) sessionIpMap[info.sid] = info.ip;
             if (info.sid && info.fp) sessionFpMap[info.sid] = info.fp;
+            if (info.sid && info.email) sessionEmailMap[info.sid] = String(info.email).toLowerCase();
           } catch {}
         });
 
@@ -1585,6 +2888,7 @@
         const cloudBlockedSet = new Set();
         const cloudBlockedIpSet = new Set();
         const cloudBlockedFpSet = new Set();
+        const cloudBlockedEmailSet = new Set();
         const cloudArchivedMap = {};
         syncMsgs.forEach(sm => {
           try {
@@ -1600,6 +2904,9 @@
             }
             if (Array.isArray(syncData.blockedFps)) {
               syncData.blockedFps.forEach(fp => cloudBlockedFpSet.add(fp));
+            }
+            if (Array.isArray(syncData.blockedEmails)) {
+              syncData.blockedEmails.forEach(em => cloudBlockedEmailSet.add(String(em).toLowerCase()));
             }
             if (syncData.archivedMap && typeof syncData.archivedMap === "object") {
               Object.entries(syncData.archivedMap).forEach(([sid, id]) => {
@@ -1655,6 +2962,17 @@
           localStorage.setItem("xionger_blocked_fps", JSON.stringify(blockedFps));
         }
 
+        let blockedEmailChanged = false;
+        cloudBlockedEmailSet.forEach(em => {
+          if (!blockedEmails.includes(em)) {
+            blockedEmails.push(em);
+            blockedEmailChanged = true;
+          }
+        });
+        if (blockedEmailChanged) {
+          localStorage.setItem("xionger_blocked_emails", JSON.stringify(blockedEmails));
+        }
+
         let archivedChanged = false;
         Object.entries(cloudArchivedMap).forEach(([sid, id]) => {
           if (!archivedMap[sid] || id > archivedMap[sid]) {
@@ -1684,6 +3002,11 @@
         if (!needPushToCloud) {
           for (const fp of blockedFps) {
             if (!cloudBlockedFpSet.has(fp)) { needPushToCloud = true; break; }
+          }
+        }
+        if (!needPushToCloud) {
+          for (const em of blockedEmails) {
+            if (!cloudBlockedEmailSet.has(em)) { needPushToCloud = true; break; }
           }
         }
         if (!needPushToCloud) {
@@ -1731,8 +3054,10 @@
     }
 
     function formatCustomerName(sid) {
+      if (sessionEmailMap[sid]) return `客户 ${sessionEmailMap[sid]}`;
       if (sid.startsWith("user_")) return `客户 ${sid.slice(5)}`;
-      return `访客 ${sid.slice(-6)}`;
+      if (sid.startsWith("dev_user_")) return `客户 ${sid.slice(9)}`;
+      return `客户 ${sid.slice(-6)}`;
     }
 
     function renderSessions() {
@@ -1758,14 +3083,19 @@
           totalUnread += v;
         }
       });
-      document.title = totalUnread > 0 ? `【${totalUnread}条未读】多客服工作台` : "熊二AI店铺 · 多客服工作台";
+      document.title = totalUnread > 0 ? `【${totalUnread}条未读】熊二 AI 店铺后台` : "熊二 AI 店铺后台";
 
       const internalLast = latestMap.get(INTERNAL_SID);
       const internalUnread = unreadMap.get(INTERNAL_SID) || 0;
       const internalHtml = `
+        <div class="session-list-head">
+          <span>会话列表</span>
+          <span>${totalUnread > 0 ? `${totalUnread} 条未读` : '全部已读'}</span>
+        </div>
         <div class="session-item internal-group ${activeSid === INTERNAL_SID ? 'active' : ''}" onclick="selectSession('${INTERNAL_SID}')">
+          <div class="session-avatar">群</div>
           <div class="session-meta">
-            <div class="session-id">🛡️ 客服内部群聊</div>
+            <div class="session-id">客服内部群聊</div>
             <div class="session-preview">${internalLast ? `${escapeHtml(internalLast.sender)}: ${internalLast.image_url ? '[图片] ' : ''}${escapeHtml(internalLast.content || '')}` : '点击进入客服内部沟通频道'}</div>
           </div>
           ${internalUnread > 0 ? `<span class="unread-badge">${internalUnread}</span>` : ''}
@@ -1783,17 +3113,20 @@
       const customersHtml = customerSessions.length
         ? customerSessions.map(s => {
             const unread = unreadMap.get(s.session_id) || 0;
+            const cname = formatCustomerName(s.session_id);
+            const shortAvatar = cname.slice(-2);
             return `
               <div class="session-item ${s.session_id === activeSid ? 'active' : ''}" onclick="selectSession('${s.session_id}')">
+                <div class="session-avatar">${escapeHtml(shortAvatar)}</div>
                 <div class="session-meta">
-                  <div class="session-id">${formatCustomerName(s.session_id)}</div>
+                  <div class="session-id">${cname}</div>
                   <div class="session-preview">${s.image_url ? '[图片] ' : ''}${escapeHtml(s.content || '')}</div>
                 </div>
                 ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
               </div>
             `;
           }).join("")
-        : `<div style="padding:24px;font-size:13px;color:#999;text-align:center;">暂无待处理客户消息</div>`;
+        : `<div class="empty-state">暂无待处理客户消息</div>`;
 
       document.getElementById("sessionList").innerHTML = internalHtml + customersHtml;
     }
@@ -1834,7 +3167,7 @@
       lastRenderedChatSid = activeSid;
 
       if (!list.length) {
-        box.innerHTML = `<div style="text-align:center;color:rgba(255,240,204,0.5);padding:40px 0;font-size:13px;">暂无消息，发一条开始聊天吧</div>`;
+        box.innerHTML = `<div class="empty-state">暂无消息，发一条开始聊天吧</div>`;
         return;
       }
 
@@ -1892,6 +3225,7 @@
       const name = formatCustomerName(activeSid);
       const targetIp = sessionIpMap[activeSid] || "";
       const targetFp = sessionFpMap[activeSid] || "";
+      const targetEmail = sessionEmailMap[activeSid] || "";
       const extraParts = [];
       if (targetIp) extraParts.push(`公网 IP（${targetIp}）`);
       if (targetFp) extraParts.push(`设备指纹（${targetFp}）`);
@@ -1905,6 +3239,9 @@
       }
       if (targetFp && !blockedFps.includes(targetFp)) {
         blockedFps.push(targetFp);
+      }
+      if (targetEmail && !blockedEmails.includes(targetEmail)) {
+        blockedEmails.push(targetEmail);
       }
       saveBlockedSessions();
       showToast(extraParts.length ? `🚫 已永久拉黑 ${name} 并封禁 IP/设备指纹（全设备同步）` : `🚫 已永久拉黑 ${name}（全设备同步）`);
@@ -1990,7 +3327,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.9</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.1</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {

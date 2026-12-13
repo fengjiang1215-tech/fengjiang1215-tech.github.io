@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -966,6 +966,100 @@
       box-shadow: 0 0 12px rgba(255, 225, 132, 0.8);
     }
 
+    /* Client Auth Gate (Email + Password) */
+    .client-auth-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background:
+        radial-gradient(700px 360px at 50% 15%, rgba(99, 102, 241, 0.22), transparent 65%),
+        var(--c-canvas);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .client-auth-mask.open { display: grid; }
+    .client-auth-card {
+      width: min(410px, 100%);
+      background: var(--c-surface);
+      border: 1px solid var(--c-border-strong);
+      border-radius: 18px;
+      padding: 30px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .client-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--c-input);
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      padding: 4px;
+      margin: 18px 0 16px;
+    }
+    .client-auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--c-text-2);
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .client-auth-tab.active {
+      background: var(--c-accent);
+      color: #fff;
+    }
+    .client-auth-field { margin-bottom: 14px; }
+    .client-auth-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-text-2);
+      margin-bottom: 6px;
+    }
+    .client-auth-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--c-border-strong);
+      background: var(--c-input);
+      color: var(--c-text);
+      font-size: 14px;
+      outline: none;
+    }
+    .client-auth-field input:focus {
+      border-color: var(--c-accent);
+      box-shadow: 0 0 0 3px var(--c-accent-soft);
+    }
+    .client-auth-err {
+      font-size: 12px;
+      color: var(--c-danger-text);
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .client-user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--c-text-2);
+      background: var(--c-surface-2);
+      border: 1px solid var(--c-border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .client-user-pill button {
+      border: none;
+      background: transparent;
+      color: var(--c-danger-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding-left: 4px;
+    }
+
     @media (max-width: 760px) {
       html, body { height: 100dvh; overflow: hidden; }
       .header-inner { justify-content: center; padding: 8px 10px; gap: 6px; }
@@ -1045,6 +1139,1084 @@
       font-size: 14px;
       line-height: 1.8;
     }
+    /* ============================================================
+       International SaaS / AI Platform Theme Override (Linear / Vercel style)
+       ============================================================ */
+    :root {
+      --c-canvas: #09090b;
+      --c-surface: #121318;
+      --c-surface-2: #181a21;
+      --c-input: #0e0f14;
+      --c-hover: rgba(255, 255, 255, 0.05);
+      --c-border: rgba(255, 255, 255, 0.08);
+      --c-border-strong: rgba(255, 255, 255, 0.16);
+      --c-text: #f4f4f5;
+      --c-text-2: #a1a1aa;
+      --c-text-3: #71717a;
+      --c-accent: #6366f1;
+      --c-accent-hover: #4f46e5;
+      --c-accent-soft: rgba(99, 102, 241, 0.15);
+      --c-accent-text: #a5b4fc;
+      --c-success: #10b981;
+      --c-success-soft: rgba(16, 185, 129, 0.14);
+      --c-success-text: #34d399;
+      --c-danger: #ef4444;
+      --c-danger-soft: rgba(239, 68, 68, 0.14);
+      --c-danger-text: #f87171;
+      --c-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-light {
+      --c-canvas: #f8fafc;
+      --c-surface: #ffffff;
+      --c-surface-2: #f1f5f9;
+      --c-input: #f8fafc;
+      --c-hover: rgba(15, 23, 42, 0.04);
+      --c-border: #e2e8f0;
+      --c-border-strong: #cbd5e1;
+      --c-text: #0f172a;
+      --c-text-2: #475569;
+      --c-text-3: #64748b;
+      --c-accent: #4f46e5;
+      --c-accent-hover: #4338ca;
+      --c-accent-soft: rgba(79, 70, 229, 0.1);
+      --c-accent-text: #4338ca;
+      --c-success-soft: rgba(16, 185, 129, 0.1);
+      --c-success-text: #059669;
+      --c-danger-soft: rgba(239, 68, 68, 0.1);
+      --c-danger-text: #dc2626;
+      --c-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%),
+        var(--c-canvas) !important;
+      color: var(--c-text) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.theme-light {
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(79, 70, 229, 0.08), transparent 70%),
+        var(--c-canvas) !important;
+    }
+
+    .fx-glow, .fx-layer, .top-ribbon { display: none !important; }
+    .serif { font-family: inherit !important; letter-spacing: -0.015em !important; }
+
+    /* Header */
+    header {
+      background: rgba(12, 13, 16, 0.82) !important;
+      backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid var(--c-border) !important;
+      box-shadow: none !important;
+    }
+    body.theme-light header {
+      background: rgba(255, 255, 255, 0.88) !important;
+    }
+    .header-inner {
+      max-width: 1180px !important;
+      padding: 10px 20px !important;
+    }
+    .seal {
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 10px !important;
+      border: 1px solid var(--c-border-strong) !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25) !important;
+    }
+    .brand-info strong {
+      color: var(--c-text) !important;
+      background: none !important;
+      -webkit-text-fill-color: var(--c-text) !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      text-shadow: none !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .brand-info span {
+      color: var(--c-text-3) !important;
+      font-size: 11.5px !important;
+    }
+    .tab-bar {
+      background: var(--c-surface) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 10px !important;
+      padding: 4px !important;
+      gap: 4px !important;
+    }
+    .tab-btn {
+      color: var(--c-text-2) !important;
+      border-radius: 7px !important;
+      padding: 7px 16px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .tab-btn:hover {
+      color: var(--c-text) !important;
+      background: var(--c-hover) !important;
+    }
+    .tab-btn.active {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35) !important;
+    }
+    .client-theme-btn {
+      background: var(--c-surface);
+      color: var(--c-text-2);
+      border: 1px solid var(--c-border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .client-theme-btn:hover {
+      background: var(--c-surface-2);
+      color: var(--c-text);
+      border-color: var(--c-border-strong);
+    }
+
+    /* Remove legacy gold corner ornaments & scrollbar */
+    .slider-viewport::before,
+    .slider-viewport::after { display: none !important; content: none !important; }
+    .slide-panel::-webkit-scrollbar { width: 6px !important; }
+    .slide-panel::-webkit-scrollbar-track { background: transparent !important; }
+    .slide-panel::-webkit-scrollbar-thumb { background: rgba(128, 128, 148, 0.28) !important; border-radius: 999px !important; }
+
+    /* Main Stage */
+    .stage-wrap {
+      max-width: 1200px !important;
+      padding: 20px 24px 16px !important;
+    }
+    .slider-viewport {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    .slide-panel {
+      padding: 4px 6px 24px !important;
+    }
+
+    /* Premium Hero Banner (Raycast / Vercel / OpenAI Store style) */
+    .panel-banner {
+      position: relative !important;
+      overflow: hidden !important;
+      background:
+        radial-gradient(600px 220px at 88% -20%, rgba(99, 102, 241, 0.34), transparent 65%),
+        radial-gradient(420px 200px at 10% 120%, rgba(16, 185, 129, 0.16), transparent 65%),
+        linear-gradient(135deg, #131520 0%, #0f111a 55%, #161826 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 18px !important;
+      padding: 24px 28px !important;
+      margin-bottom: 22px !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28) !important;
+    }
+    body.theme-light .panel-banner {
+      background:
+        radial-gradient(600px 240px at 88% -20%, rgba(99, 102, 241, 0.18), transparent 65%),
+        radial-gradient(420px 200px at 10% 120%, rgba(14, 165, 233, 0.12), transparent 65%),
+        linear-gradient(135deg, #ffffff 0%, #f5f7ff 100%) !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+    }
+    .banner-badge {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 12px !important;
+      width: 44px !important;
+      height: 44px !important;
+      font-size: 16px !important;
+      font-weight: 800 !important;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35) !important;
+    }
+    .panel-banner h2 {
+      color: #ffffff !important;
+      font-size: 20px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em !important;
+    }
+    body.theme-light .panel-banner h2 { color: #0f172a !important; }
+    .panel-banner p {
+      color: rgba(255, 255, 255, 0.68) !important;
+      font-size: 13px !important;
+      margin-top: 4px !important;
+    }
+    body.theme-light .panel-banner p { color: #475569 !important; }
+    .swipe-tip {
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: rgba(255, 255, 255, 0.78) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 999px !important;
+      font-size: 12px !important;
+      padding: 6px 14px !important;
+      backdrop-filter: blur(8px) !important;
+    }
+    body.theme-light .swipe-tip {
+      background: #ffffff !important;
+      color: #475569 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    /* Zone Nav & Titles */
+    .zone-nav {
+      gap: 10px !important;
+      margin-bottom: 24px !important;
+    }
+    .zone-btn {
+      background: var(--c-surface) !important;
+      color: var(--c-text-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 999px !important;
+      padding: 8px 16px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+      transition: all 0.16s ease !important;
+    }
+    .zone-btn:hover {
+      color: var(--c-text) !important;
+      border-color: var(--c-border-strong) !important;
+      transform: translateY(-1px);
+    }
+    .zone-btn.active {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3) !important;
+    }
+    .zone-block { margin-bottom: 28px !important; }
+    .zone-title {
+      color: var(--c-text) !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      border-left: none !important;
+      padding-left: 0 !important;
+      margin-bottom: 14px !important;
+      text-shadow: none !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+    }
+    .zone-title::after {
+      content: "" !important;
+      flex: 1 !important;
+      height: 1px !important;
+      background: var(--c-border) !important;
+    }
+
+    /* Compact Showcase Product Cards (3-4 per row, clean & dense) */
+    .product-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+      gap: 14px !important;
+    }
+    .prod-card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0 !important;
+      background: var(--c-surface) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 14px !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12) !important;
+      backdrop-filter: none !important;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    body.theme-light .prod-card {
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    }
+    .prod-card:hover {
+      border-color: var(--c-accent) !important;
+      transform: translateY(-3px) !important;
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.16) !important;
+    }
+    .prod-card.sold-out {
+      opacity: 0.78 !important;
+    }
+    .prod-card.sold-out:hover {
+      transform: translateY(-1px) !important;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) !important;
+      border-color: var(--c-border-strong) !important;
+    }
+    .prod-visual-stage {
+      position: relative;
+      height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(150px 80px at 50% 50%, rgba(99, 102, 241, 0.16), transparent 72%),
+        var(--c-surface-2);
+      border-bottom: 1px solid var(--c-border);
+      padding: 12px;
+    }
+    body.theme-light .prod-visual-stage {
+      background:
+        radial-gradient(150px 80px at 50% 50%, rgba(79, 70, 229, 0.09), transparent 72%),
+        #f8fafc;
+    }
+    .prod-visual-stage .prod-stock {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+    }
+    .prod-icon {
+      width: 54px !important;
+      height: 54px !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--c-border-strong) !important;
+      background: #ffffff !important;
+      padding: 7px !important;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14) !important;
+      display: grid !important;
+      place-items: center !important;
+      overflow: hidden !important;
+      transition: transform 0.2s ease !important;
+    }
+    .prod-card:hover .prod-icon {
+      transform: scale(1.06) !important;
+    }
+    .prod-icon.cover { padding: 0 !important; }
+    .prod-icon img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+    }
+    .prod-icon.cover img { object-fit: cover !important; }
+    .prod-meta {
+      padding: 12px 14px 14px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 1 !important;
+      gap: 4px !important;
+    }
+    .prod-name {
+      color: var(--c-text) !important;
+      font-size: 14.5px !important;
+      font-weight: 700 !important;
+      line-height: 1.35 !important;
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+    }
+    .prod-sub {
+      color: var(--c-text-3) !important;
+      font-size: 12px !important;
+      line-height: 1.45 !important;
+      min-height: 32px;
+    }
+    .prod-stock {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      background: var(--c-success-soft) !important;
+      color: var(--c-success-text) !important;
+      border: 1px solid rgba(16, 185, 129, 0.32) !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      border-radius: 999px !important;
+      padding: 2px 8px !important;
+    }
+    .prod-stock::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .prod-stock.sold-out {
+      background: var(--c-danger-soft) !important;
+      color: var(--c-danger-text) !important;
+      border-color: rgba(239, 68, 68, 0.32) !important;
+    }
+    .prod-bottom {
+      margin-top: auto !important;
+      padding-top: 10px !important;
+      border-top: 1px solid var(--c-border) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+    }
+    .prod-price {
+      color: var(--c-text) !important;
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      font-variant-numeric: tabular-nums !important;
+      letter-spacing: -0.02em !important;
+      text-shadow: none !important;
+    }
+    .prod-cta {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 6px 12px !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.26) !important;
+      transition: background 0.15s !important;
+    }
+    .prod-card:hover .prod-cta:not(.sold-out) {
+      background: var(--c-accent-hover) !important;
+    }
+    .prod-cta.sold-out {
+      background: var(--c-surface-2) !important;
+      color: var(--c-text-3) !important;
+      border: 1px solid var(--c-border) !important;
+      box-shadow: none !important;
+    }
+    #zone-more > div:last-child {
+      background: var(--c-surface) !important;
+      border: 1px dashed var(--c-border-strong) !important;
+      color: var(--c-text-3) !important;
+      border-radius: 14px !important;
+      padding: 22px !important;
+    }
+
+    /* Order Query Panel */
+    .query-bar input {
+      background: var(--c-input) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      color: var(--c-text) !important;
+      border-radius: 9px !important;
+    }
+    .query-bar input:focus {
+      border-color: var(--c-accent) !important;
+      box-shadow: 0 0 0 3px var(--c-accent-soft) !important;
+    }
+    .query-bar button {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      border-radius: 9px !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+    }
+    .query-bar button:hover { background: var(--c-accent-hover) !important; }
+    .empty-slot, .order-card {
+      background: var(--c-surface-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 12px !important;
+      color: var(--c-text-2) !important;
+    }
+    .slot-title { color: var(--c-text) !important; text-shadow: none !important; }
+    .slot-desc { color: var(--c-text-2) !important; text-shadow: none !important; }
+
+    /* Support Chat Panel */
+    .chat-box {
+      background: var(--c-surface-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: var(--c-surface) !important;
+      border-bottom: 1px solid var(--c-border) !important;
+      color: var(--c-text) !important;
+    }
+    .chat-status { color: var(--c-success-text) !important; }
+    .switch-id-btn {
+      background: var(--c-surface-2) !important;
+      color: var(--c-text-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 7px !important;
+    }
+    .msg-row.admin .msg-bubble {
+      background: var(--c-surface) !important;
+      border: 1px solid var(--c-border) !important;
+      color: var(--c-text) !important;
+    }
+    .msg-row.user .msg-bubble {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+    .chat-input-bar {
+      background: var(--c-surface) !important;
+      border-top: 1px solid var(--c-border) !important;
+    }
+    .chat-input-bar input[type="text"] {
+      background: var(--c-input) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      color: var(--c-text) !important;
+      border-radius: 8px !important;
+    }
+    .chat-img-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      background: var(--c-surface-2) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      color: var(--c-text-2) !important;
+      border-radius: 8px !important;
+      padding: 0 12px !important;
+      height: 40px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+      transition: background 0.15s, color 0.15s, border-color 0.15s !important;
+    }
+    .chat-img-btn:hover {
+      background: var(--c-hover) !important;
+      color: var(--c-text) !important;
+      border-color: var(--c-accent) !important;
+    }
+    .msg-time {
+      color: var(--c-text-3) !important;
+      font-size: 11.5px !important;
+    }
+    .msg-copy-btn {
+      background: var(--c-surface) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      color: var(--c-text-2) !important;
+      font-size: 11px !important;
+      padding: 2px 8px !important;
+      border-radius: 6px !important;
+    }
+    .msg-copy-btn:hover {
+      background: var(--c-hover) !important;
+      color: var(--c-text) !important;
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--c-text-3) !important;
+      opacity: 1 !important;
+    }
+    .chat-send-btn {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+      font-weight: 600 !important;
+    }
+
+    /* Bottom Controls */
+    .arrow-btn {
+      background: var(--c-surface) !important;
+      color: var(--c-text-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 8px !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+    }
+    .arrow-btn:hover:not(:disabled) {
+      color: var(--c-text) !important;
+      border-color: var(--c-border-strong) !important;
+      background: var(--c-surface-2) !important;
+    }
+    .dot {
+      background: var(--c-border-strong) !important;
+    }
+    .dot.active {
+      background: var(--c-accent) !important;
+    }
+
+    /* Modals & Shop Closed Overlay */
+    .modal-mask, .shop-closed-mask {
+      background: rgba(0, 0, 0, 0.68) !important;
+      backdrop-filter: blur(6px) !important;
+    }
+    .modal-box, .shop-closed-card {
+      background: var(--c-surface) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      border-radius: 16px !important;
+      color: var(--c-text) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+    }
+    .modal-head {
+      border-bottom: 1px solid var(--c-border) !important;
+    }
+    .modal-head h3, .shop-closed-card h2 {
+      color: var(--c-text) !important;
+    }
+    .modal-close {
+      background: var(--c-surface-2) !important;
+      color: var(--c-text-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 8px !important;
+    }
+    .modal-box input, .modal-box textarea {
+      background: var(--c-input) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      color: var(--c-text) !important;
+      border-radius: 8px !important;
+    }
+    .submit-order-btn {
+      background: var(--c-accent) !important;
+      color: #ffffff !important;
+      border-radius: 9px !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+    }
+    .submit-order-btn:hover { background: var(--c-accent-hover) !important; }
+    .pay-tab {
+      background: var(--c-surface-2) !important;
+      color: var(--c-text-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 8px !important;
+    }
+    .pay-tab.active {
+      background: var(--c-accent-soft) !important;
+      color: var(--c-accent-text) !important;
+      border-color: var(--c-accent) !important;
+    }
+    /* Modal Inner High-Contrast SaaS Styling (Dark & Light) */
+    .modal-box .prod-summary,
+    .modal-box .modal-prod-card,
+    .modal-box .pm-summary {
+      background: var(--c-surface-2) !important;
+      border: 1px solid var(--c-border) !important;
+      border-radius: 12px !important;
+      color: var(--c-text) !important;
+    }
+    .modal-box #pmName,
+    .modal-box #pmPrice,
+    .modal-box #pmPayTitle {
+      color: var(--c-text) !important;
+      text-shadow: none !important;
+    }
+    .modal-box #pmPrice {
+      color: var(--c-accent-text) !important;
+    }
+    .modal-box #pmDesc,
+    .modal-box .detail-info-list,
+    .modal-box .delivery-full-box {
+      background: var(--c-surface-2) !important;
+      border: 1px solid var(--c-border) !important;
+      color: var(--c-text-2) !important;
+      border-radius: 10px !important;
+      line-height: 1.7 !important;
+    }
+    .modal-box #pmDesc strong,
+    .modal-box .detail-info-list strong {
+      color: var(--c-text) !important;
+    }
+    .modal-box .form-item label {
+      color: var(--c-text) !important;
+      font-weight: 600 !important;
+      font-size: 13px !important;
+    }
+    .modal-box .pay-opt {
+      background: var(--c-surface-2) !important;
+      color: var(--c-text) !important;
+      border: 1px solid var(--c-border-strong) !important;
+      border-radius: 9px !important;
+      font-weight: 600 !important;
+    }
+    .modal-box .pay-opt.active {
+      background: var(--c-accent-soft) !important;
+      color: var(--c-accent-text) !important;
+      border-color: var(--c-accent) !important;
+    }
+    /* ============================================================
+       Full International SaaS Store Architecture (OpenAI / Vercel / Linear)
+       ============================================================ */
+    html, body {
+      height: auto !important;
+      min-height: 100vh !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      display: block !important;
+    }
+
+    header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 60 !important;
+      height: 64px !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .header-inner {
+      width: 100% !important;
+      max-width: 1200px !important;
+      margin: 0 auto !important;
+      padding: 0 24px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 16px !important;
+    }
+    .brand-badge-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--c-accent-soft);
+      color: var(--c-accent-text);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      margin-left: 4px;
+    }
+    .header-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-success-text);
+      background: var(--c-success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .live-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .spa-main {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      min-height: calc(100vh - 140px);
+    }
+    .spa-view { display: none; animation: viewFadeIn 0.22s ease; }
+    .spa-view.active { display: block; }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Section */
+    .store-hero {
+      position: relative;
+      text-align: center;
+      padding: 44px 24px 36px;
+      margin-bottom: 32px;
+      border-radius: 22px;
+      background:
+        radial-gradient(680px 260px at 50% 0%, rgba(99, 102, 241, 0.22), transparent 70%),
+        var(--c-surface);
+      border: 1px solid var(--c-border);
+      overflow: hidden;
+    }
+    body.theme-light .store-hero {
+      background:
+        radial-gradient(680px 260px at 50% 0%, rgba(79, 70, 229, 0.1), transparent 70%),
+        #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-accent-text);
+      background: var(--c-accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: var(--c-text);
+      margin-bottom: 14px;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      max-width: 600px;
+      margin: 0 auto 26px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--c-text-2);
+    }
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .hero-btn-primary {
+      background: var(--c-accent);
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .hero-btn-primary:hover { background: var(--c-accent-hover); transform: translateY(-1px); }
+    .hero-btn-secondary {
+      background: var(--c-surface-2);
+      color: var(--c-text);
+      border: 1px solid var(--c-border-strong);
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .hero-btn-secondary:hover { background: var(--c-hover); border-color: var(--c-accent); }
+
+    .hero-bento-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 820px;
+      margin: 0 auto;
+      padding-top: 22px;
+      border-top: 1px solid var(--c-border);
+      text-align: left;
+    }
+    .hero-bento-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--c-surface-2);
+      border: 1px solid var(--c-border);
+    }
+    .hero-bento-item strong {
+      display: block;
+      font-size: 13px;
+      color: var(--c-text);
+      margin-bottom: 3px;
+    }
+    .hero-bento-item span {
+      font-size: 12px;
+      color: var(--c-text-3);
+    }
+
+    /* Filter & Search Bar */
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+    }
+    .catalog-toolbar .zone-nav {
+      margin-bottom: 0 !important;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .catalog-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--c-input);
+      border: 1px solid var(--c-border-strong);
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 38px;
+      min-width: 240px;
+      flex: 0 1 300px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .catalog-search:focus-within {
+      border-color: var(--c-accent);
+      box-shadow: 0 0 0 3px var(--c-accent-soft);
+    }
+    .catalog-search input {
+      border: none;
+      background: transparent;
+      color: var(--c-text);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+
+    /* Orders & Support Centered Views */
+    .centered-view-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .view-page-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .view-page-head h2 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--c-text);
+      margin-bottom: 8px;
+    }
+    .view-page-head p {
+      font-size: 14px;
+      color: var(--c-text-2);
+    }
+    .chat-box {
+      height: min(620px, calc(100vh - 240px)) !important;
+      min-height: 440px !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Footer */
+    .store-footer {
+      border-top: 1px solid var(--c-border);
+      padding: 24px;
+      color: var(--c-text-3);
+      font-size: 12.5px;
+    }
+    .store-footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+    .footer-links a {
+      color: var(--c-text-2);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--c-text); }
+
+    /* Client Auth Gate (Email + Password) */
+    .client-auth-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background:
+        radial-gradient(700px 360px at 50% 15%, rgba(99, 102, 241, 0.22), transparent 65%),
+        var(--c-canvas);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .client-auth-mask.open { display: grid; }
+    .client-auth-card {
+      width: min(410px, 100%);
+      background: var(--c-surface);
+      border: 1px solid var(--c-border-strong);
+      border-radius: 18px;
+      padding: 30px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .client-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--c-input);
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      padding: 4px;
+      margin: 18px 0 16px;
+    }
+    .client-auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--c-text-2);
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .client-auth-tab.active {
+      background: var(--c-accent);
+      color: #fff;
+    }
+    .client-auth-field { margin-bottom: 14px; }
+    .client-auth-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-text-2);
+      margin-bottom: 6px;
+    }
+    .client-auth-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--c-border-strong);
+      background: var(--c-input);
+      color: var(--c-text);
+      font-size: 14px;
+      outline: none;
+    }
+    .client-auth-field input:focus {
+      border-color: var(--c-accent);
+      box-shadow: 0 0 0 3px var(--c-accent-soft);
+    }
+    .client-auth-err {
+      font-size: 12px;
+      color: var(--c-danger-text);
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .client-user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--c-text-2);
+      background: var(--c-surface-2);
+      border: 1px solid var(--c-border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .client-user-pill button {
+      border: none;
+      background: transparent;
+      color: var(--c-danger-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding-left: 4px;
+    }
+
+    @media (max-width: 760px) {
+      .live-pill { display: none; }
+      .hero-bento-strip { grid-template-columns: 1fr; }
+      .catalog-search { width: 100%; flex: 1 1 100%; }
+      .spa-main { padding: 18px 14px 48px; }
+      .header-inner { padding: 0 12px !important; }
+      .brand-info span, .brand-badge-pill { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1059,138 +2231,187 @@
           <img src="./images/logo-xionger.jpg" alt="熊二AI店铺" />
         </div>
         <div class="brand-info">
-          <strong class="serif">熊二AI店铺</strong>
-          <span>AI商品 盛世国潮馆</span>
+          <strong class="serif">熊二AI <span class="brand-badge-pill">STORE</span></strong>
+          <span>AI 数字服务平台</span>
         </div>
       </a>
 
       <nav class="tab-bar" id="tabBar">
-        <button class="tab-btn active" data-index="0">🏮 商品栏</button>
-        <button class="tab-btn" data-index="1">📜 订单查询栏</button>
-        <button class="tab-btn" data-index="2">💬 客服连接栏</button>
+        <button class="tab-btn active" data-index="0">精选商品</button>
+        <button class="tab-btn" data-index="1">订单查询</button>
+        <button class="tab-btn" data-index="2">在线客服</button>
       </nav>
+
+      <div class="header-right-tools">
+        <span class="client-user-pill" id="clientUserPill"><span id="clientUserEmailText"></span><button type="button" onclick="logoutClientAuth()">退出</button></span>
+        <span class="live-pill">服务在线</span>
+        <button type="button" class="client-theme-btn" id="clientThemeBtn" onclick="toggleClientTheme()">🌙 深色</button>
+      </div>
     </div>
   </header>
 
-  <div class="stage-wrap">
-    <div class="slider-viewport" id="sliderViewport">
-      <div class="slider-track" id="sliderTrack">
-
-        <section class="slide-panel" id="panelProducts">
-          <div class="panel-banner">
-            <div class="banner-left">
-              <div class="banner-badge serif">壹</div>
-              <div>
-                <h2 class="serif">商品栏</h2>
-                <p>Ai商品热门数字服务，本栏支持向下滑动浏览全部商品</p>
-              </div>
-            </div>
-            <span class="swipe-tip">← 左右滑动切换栏目 →</span>
+  <main class="spa-main">
+    <!-- 视图 0：精选商品 -->
+    <section class="spa-view active" id="panelProducts">
+      <div class="store-hero">
+        <div class="hero-eyebrow">✨ 24/7 自动同步库存 · 跨设备随时查单</div>
+        <h1 class="hero-title">下一代 <span>AI 数字服务</span> 商店</h1>
+        <p class="hero-desc">精选 Muse 算力、Gemini 会员等热门 AI 服务，实时库存透明展示、极速发货交付，专属人工客服全程在线保障。</p>
+        <div class="hero-cta-row">
+          <button type="button" class="hero-btn-primary" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})">立即浏览商品</button>
+          <button type="button" class="hero-btn-secondary" onclick="goToSlide(1)">查询我的订单</button>
+          <button type="button" class="hero-btn-secondary" onclick="goToSlide(2)">联系在线客服</button>
+        </div>
+        <div class="hero-bento-strip">
+          <div class="hero-bento-item">
+            <strong>⚡ 5 秒实时同步</strong>
+            <span>商品价格、余量与上架状态全自动实时同步</span>
           </div>
-
-          <div class="zone-nav">
-            <button type="button" class="zone-btn active" onclick="scrollToZone('zone-muse', this)">⚡ Muse 专区</button>
-            <button type="button" class="zone-btn" onclick="scrollToZone('zone-gemini', this)">💎 Gemini 专区</button>
-            <button type="button" class="zone-btn" onclick="scrollToZone('zone-more', this)">✨ 更多专区（敬请期待）</button>
+          <div class="hero-bento-item">
+            <strong>🔒 账号唯一凭证查单</strong>
+            <span>您的注册账号（邮箱）即为查询订单的唯一凭证，跨设备随时取货</span>
           </div>
-
-          <div class="zone-block" id="zone-muse">
-            <div class="zone-title serif">⚡ Muse 专区</div>
-            <div class="product-grid" id="productsSlot"></div>
+          <div class="hero-bento-item">
+            <strong>💬 专属人工客服</strong>
+            <span>站内直连多客服工作台，支持发图核对与售后协助</span>
           </div>
+        </div>
+      </div>
 
-          <div class="zone-block" id="zone-gemini">
-            <div class="zone-title serif">💎 Gemini 专区</div>
-            <div class="product-grid" id="geminiProductsSlot"></div>
-          </div>
+      <div class="catalog-toolbar" id="catalogAnchor">
+        <div class="zone-nav" id="storeZoneNav">
+          <button type="button" class="zone-btn active" onclick="setStoreZoneFilter('all', this)">全部商品</button>
+          <button type="button" class="zone-btn" onclick="setStoreZoneFilter('muse', this)">⚡ Muse 专区</button>
+          <button type="button" class="zone-btn" onclick="setStoreZoneFilter('gemini', this)">💎 Gemini 专区</button>
+        </div>
+        <div class="catalog-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--c-text-3);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="storeSearchInput" placeholder="搜索商品名称或关键词..." oninput="onStoreSearchInput(this.value)" />
+        </div>
+      </div>
 
-          <div class="zone-block" id="zone-more">
-            <div class="zone-title serif">✨ 更多专区</div>
-            <div style="padding:18px;border-radius:14px;border:1px dashed rgba(255,215,110,0.4);background:rgba(46,10,10,0.22);font-size:13px;color:rgba(255,240,204,0.72);text-align:center;">
-              更多 AI 热门商品专区即将上架，敬请期待～
-            </div>
-          </div>
-        </section>
+      <div class="zone-block" id="zone-muse">
+        <div class="zone-title serif">⚡ Muse 专区</div>
+        <div class="product-grid" id="productsSlot"></div>
+      </div>
 
-        <section class="slide-panel" id="panelOrders">
-          <div class="panel-banner">
-            <div class="banner-left">
-              <div class="banner-badge serif">贰</div>
-              <div>
-                <h2 class="serif">订单查询栏</h2>
-                <p>支持跨设备查询！换手机或电脑，输入下单时预留的联系方式均可随时查单</p>
-              </div>
-            </div>
-            <span class="swipe-tip">← 左右滑动切换栏目 →</span>
-          </div>
+      <div class="zone-block" id="zone-gemini">
+        <div class="zone-title serif">💎 Gemini 专区</div>
+        <div class="product-grid" id="geminiProductsSlot"></div>
+      </div>
 
-          <div class="query-bar">
-            <input type="text" id="orderQueryInput" placeholder="请输入下单时填写的联系方式或查询密码" />
-            <button type="button" onclick="queryOrders()">查询订单</button>
-          </div>
-          <div class="order-list" id="orderQueryResult">
-            <div class="empty-slot" style="min-height:200px;">
-              <div class="slot-title serif">📜 输入联系方式或查询密码查单</div>
-              <div class="slot-desc">支持跨设备查询！无论使用哪台手机或电脑，输入下单时预留的联系方式/查询密码即可查到全部订单</div>
-            </div>
-          </div>
-        </section>
+      <div id="customZonesSlot"></div>
+    </section>
 
-        <section class="slide-panel" id="panelSupport">
-          <div class="panel-banner">
-            <div class="banner-left">
-              <div class="banner-badge serif">叁</div>
-              <div>
-                <h2 class="serif">客服连接栏</h2>
-                <p>实时在线人工答疑、发送付款截图与极速发货对接</p>
-              </div>
-            </div>
-            <span class="swipe-tip">← 左右滑动切换栏目 →</span>
+    <!-- 视图 1：订单查询 -->
+    <section class="spa-view" id="panelOrders">
+      <div class="centered-view-wrap">
+        <div class="view-page-head">
+          <h2>订单与发货查询</h2>
+          <p>您的注册账号（邮箱）就是订单查询的唯一凭证，输入您的账号即可查看全部订单与发货内容</p>
+        </div>
+        <div class="query-bar">
+          <input type="text" id="orderQueryInput" placeholder="请填写您的账号（注册邮箱，查询订单的唯一凭证）" onkeydown="if(event.key==='Enter') queryOrders()" />
+          <button type="button" onclick="queryOrders()">查询订单</button>
+        </div>
+        <div class="order-list" id="orderQueryResult">
+          <div class="empty-slot" style="min-height:200px;">
+            <div class="slot-title serif">请输入您的账号查询订单</div>
+            <div class="slot-desc">您的注册账号（邮箱）就是订单查询的唯一凭证，输入后点击「查询订单」即可查看全部订单与发货内容</div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <div class="chat-box" id="supportSlot">
-            <div class="chat-gate" id="chatGate" style="display:none;">
-              <h3 class="serif">🔄 换机同步聊天记录</h3>
-              <p>当前设备专属凭证：<strong id="currentSidShow" style="color:#ffe184;user-select:all;"></strong> <a href="javascript:copyCurrentSid()" style="color:#9bf6c3;text-decoration:underline;margin-left:4px;">复制</a></p>
-              <p style="font-size:12px;">换新手机时，输入上面保存的凭证（或您绑定的 QQ / 手机号）即可找回全部历史记录。</p>
-              <input type="text" id="guestIdInput" placeholder="输入凭证 / QQ号 / 手机号" />
-              <div style="display:flex;gap:10px;">
-                <button type="button" id="cancelGateBtn" style="background:rgba(255,255,255,0.16);color:#fff;">取消</button>
-                <button type="button" id="enterChatBtn">确认同步</button>
-              </div>
-            </div>
-            <div class="chat-header">
-              <span>🐻 熊二AI店铺 · <span id="guestLabel">专属在线客服</span></span>
-              <div>
-                <span class="chat-status" id="chatStatus">● 在线免代理直连</span>
-                <button type="button" class="switch-id-btn" id="switchIdBtn">换机同步</button>
-              </div>
-            </div>
-            <div class="chat-messages" id="chatMessages">
-              <div class="msg-row admin">
-                <div class="msg-bubble">您好！欢迎来到熊二AI店铺～咨询账号充值、Muse账号注册或发送付款截图，请直接在下方发消息或点 📷 发图！</div>
-              </div>
-            </div>
-            <div class="chat-input-bar">
-              <input type="file" id="chatFileInput" accept="image/*" style="display:none;" />
-              <button type="button" class="chat-img-btn" id="chatImgBtn" title="发送照片/截图">📷</button>
-              <input type="text" id="chatTextInput" placeholder="输入消息咨询客服..." />
-              <button type="button" class="chat-send-btn" id="chatSendBtn">发送</button>
+    <!-- 视图 2：在线客服 -->
+    <section class="spa-view" id="panelSupport">
+      <div class="centered-view-wrap">
+        <div class="view-page-head">
+          <h2>在线人工客服</h2>
+          <p>咨询商品详情、发送付款截图或售后问题，客服工作台实时响应</p>
+        </div>
+        <div class="chat-box" id="supportSlot">
+          <div class="chat-gate" id="chatGate" style="display:none;">
+            <h3 class="serif">换机同步聊天记录</h3>
+            <p>当前设备专属凭证：<strong id="currentSidShow" style="color:var(--c-accent-text);user-select:all;"></strong> <a href="javascript:copyCurrentSid()" style="color:var(--c-success-text);text-decoration:underline;margin-left:4px;">复制</a></p>
+            <p style="font-size:12px;">换新手机时，输入上面保存的凭证（或您绑定的 QQ / 手机号）即可找回全部历史记录。</p>
+            <input type="text" id="guestIdInput" placeholder="输入凭证 / QQ号 / 手机号" />
+            <div style="display:flex;gap:10px;">
+              <button type="button" id="cancelGateBtn" style="background:var(--c-surface-2);color:var(--c-text);">取消</button>
+              <button type="button" id="enterChatBtn">确认同步</button>
             </div>
           </div>
-        </section>
+          <div class="chat-header">
+            <span>熊二AI · <span id="guestLabel">专属在线客服</span></span>
+            <div>
+              <span class="chat-status" id="chatStatus">● 在线直连</span>
+              <button type="button" class="switch-id-btn" id="switchIdBtn">换机同步</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg-row admin">
+              <div class="msg-bubble">您好！欢迎来到熊二AI店铺～咨询账号充值、Muse账号注册或发送付款截图，请直接在下方发消息或点图标发图！</div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <input type="file" id="chatFileInput" accept="image/*" style="display:none;" />
+            <button type="button" class="chat-img-btn" id="chatImgBtn" title="上传图片或付款截图">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>发图</span>
+            </button>
+            <input type="text" id="chatTextInput" placeholder="输入消息咨询客服..." />
+            <button type="button" class="chat-send-btn" id="chatSendBtn">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
+  <footer class="store-footer">
+    <div class="store-footer-inner">
+      <span>© 2026 熊二AI数字服务商店 · 全天候实时同步</span>
+      <div class="footer-links">
+        <a href="javascript:goToSlide(0)">精选商品</a>
+        <a href="javascript:goToSlide(1)">订单查询</a>
+        <a href="javascript:goToSlide(2)">联系客服</a>
       </div>
     </div>
+  </footer>
 
-    <div class="bottom-controls">
-      <button class="arrow-btn" id="prevBtn" onclick="stepSlide(-1)" disabled>← 上一栏</button>
-      <div class="dots" id="dotsWrap">
-        <button class="dot active" onclick="goToSlide(0)" aria-label="商品栏"></button>
-        <button class="dot" onclick="goToSlide(1)" aria-label="订单查询栏"></button>
-        <button class="dot" onclick="goToSlide(2)" aria-label="客服连接栏"></button>
+  <!-- 客户端邮箱 + 密码 注册/登录门禁 -->
+  <div class="client-auth-mask" id="clientAuthMask">
+    <div class="client-auth-card">
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:grid;place-items:center;margin:0 auto 12px;font-weight:800;font-size:18px;">熊</div>
+        <h2 style="font-size:20px;font-weight:800;color:var(--c-text);margin-bottom:4px;">欢迎访问熊二 AI 商店</h2>
+        <p style="font-size:12.5px;color:var(--c-text-2);">请使用邮箱与密码登录或注册，支持跨设备随时访问</p>
       </div>
-      <button class="arrow-btn" id="nextBtn" onclick="stepSlide(1)">下一栏 →</button>
+      <div class="client-auth-tabs">
+        <button type="button" class="client-auth-tab active" id="authTabLogin" onclick="switchClientAuthTab('login')">账号登录</button>
+        <button type="button" class="client-auth-tab" id="authTabRegister" onclick="switchClientAuthTab('register')">新用户注册</button>
+      </div>
+      <div class="client-auth-field">
+        <label for="authEmailInput">电子邮箱（必须为真实有效的标准邮箱）</label>
+        <input type="email" id="authEmailInput" placeholder="例如：name@example.com" autocomplete="email" oninput="validateAuthFormState()" />
+        <div id="authEmailHint" style="font-size:11.5px;color:var(--c-danger-text);min-height:16px;margin-top:4px;"></div>
+      </div>
+      <div class="client-auth-field">
+        <label for="authPwdInput">账号密码（至少 6 位）</label>
+        <div style="position:relative;display:flex;align-items:center;">
+          <input type="password" id="authPwdInput" placeholder="请输入密码" autocomplete="current-password" style="padding-right:44px;" oninput="validateAuthFormState()" onkeydown="if(event.key==='Enter') submitClientAuth()" />
+          <button type="button" id="togglePwdBtn" onclick="toggleAuthPwdVisibility()" title="显示/隐藏密码" style="position:absolute;right:8px;border:none;background:transparent;color:var(--c-text-2);cursor:pointer;padding:4px 6px;font-size:12px;font-weight:600;border-radius:6px;">显示</button>
+        </div>
+      </div>
+      <div class="client-auth-field" id="authOtpWrap" style="display:none;">
+        <label for="authOtpInput">邮箱 6 位验证码</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="authOtpInput" placeholder="输入邮件中的 6 位验证码" maxlength="8" inputmode="numeric" style="flex:1;" oninput="validateAuthFormState()" onkeydown="if(event.key==='Enter') submitClientAuth()" />
+          <button type="button" id="sendOtpBtn" class="hero-btn-secondary" style="padding:10px 14px;font-size:12.5px;white-space:nowrap;flex-shrink:0;" disabled onclick="sendRegisterOtp()">获取验证码</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--c-text-3);margin-top:6px;">请先填写真实邮箱与密码，点击右侧「获取验证码」查收真实邮件。</div>
+      </div>
+      <div class="client-auth-err" id="clientAuthErr"></div>
+      <button type="button" class="hero-btn-primary" id="clientAuthSubmitBtn" style="width:100%;" disabled onclick="submitClientAuth()">登录进入</button>
     </div>
   </div>
 
@@ -1239,8 +2460,8 @@
             <div id="inviteCodeHint" style="display:none;font-size:12px;color:#ffd97d;opacity:0.88;margin-top:5px;"></div>
           </div>
           <div class="form-item">
-            <label id="contactLabel">联系方式（也是查询订单的凭证）*</label>
-            <input type="text" id="orderContact" required placeholder="请输入您的 QQ号 / 手机号" />
+            <label id="contactLabel">请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*</label>
+            <input type="text" id="orderContact" required placeholder="请填写您的账号邮箱（须与当前登录邮箱一致）" />
           </div>
           <div class="form-item">
             <label>选择付款方式 *</label>
@@ -1299,27 +2520,19 @@
   <script>
     let currentSlide = 0;
     const totalSlides = 3;
-    const track = document.getElementById("sliderTrack");
-    const viewport = document.getElementById("sliderViewport");
     const tabBtns = document.querySelectorAll(".tab-btn");
-    const dots = document.querySelectorAll(".dot");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-
-    viewport.addEventListener("scroll", () => {
-      if (viewport.scrollLeft !== 0) viewport.scrollLeft = 0;
-    });
+    const spaViews = [
+      document.getElementById("panelProducts"),
+      document.getElementById("panelOrders"),
+      document.getElementById("panelSupport")
+    ];
 
     function goToSlide(index) {
       currentSlide = Math.max(0, Math.min(totalSlides - 1, index));
-      viewport.scrollLeft = 0;
-      track.style.transform = `translateX(-${currentSlide * (100 / totalSlides)}%)`;
       try { sessionStorage.setItem("xionger_active_slide", String(currentSlide)); } catch {}
-
       tabBtns.forEach((b, i) => b.classList.toggle("active", i === currentSlide));
-      dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
-      prevBtn.disabled = currentSlide === 0;
-      nextBtn.disabled = currentSlide === totalSlides - 1;
+      spaViews.forEach((v, i) => { if (v) v.classList.toggle("active", i === currentSlide); });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function stepSlide(delta) {
@@ -1337,28 +2550,38 @@
       }
     } catch {}
 
-    let startX = 0;
-    let startY = 0;
-    viewport.addEventListener("touchstart", (e) => {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }, { passive: true });
+    let activeZoneFilter = "all";
+    let storeSearchKeyword = "";
 
-    viewport.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (dx < 0) stepSlide(1);
-        else stepSlide(-1);
-      }
-    }, { passive: true });
+    function setStoreZoneFilter(zoneKey, btnEl) {
+      activeZoneFilter = zoneKey;
+      document.querySelectorAll("#storeZoneNav .zone-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      applyCatalogFilters();
+    }
 
-    window.addEventListener("keydown", (e) => {
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.key === "ArrowRight") stepSlide(1);
-      if (e.key === "ArrowLeft") stepSlide(-1);
-    });
+    function onStoreSearchInput(val) {
+      storeSearchKeyword = (val || "").trim().toLowerCase();
+      applyCatalogFilters();
+    }
+
+    function applyCatalogFilters() {
+      const museBlock = document.getElementById("zone-muse");
+      const geminiBlock = document.getElementById("zone-gemini");
+      const customSlot = document.getElementById("customZonesSlot");
+      if (museBlock) museBlock.style.display = (activeZoneFilter === "all" || activeZoneFilter === "muse") ? "" : "none";
+      if (geminiBlock) geminiBlock.style.display = (activeZoneFilter === "all" || activeZoneFilter === "gemini") ? "" : "none";
+      if (customSlot) customSlot.style.display = (activeZoneFilter === "all" || (activeZoneFilter !== "muse" && activeZoneFilter !== "gemini")) ? "" : "none";
+
+      document.querySelectorAll(".prod-card").forEach(card => {
+        if (!storeSearchKeyword) {
+          card.style.display = "";
+          return;
+        }
+        const text = (card.textContent || "").toLowerCase();
+        card.style.display = text.includes(storeSearchKeyword) ? "" : "none";
+      });
+    }
 
     (function initChinaFX() {
       const layer = document.getElementById("fxLayer");
@@ -1792,26 +3015,45 @@
       enforceBanLock();
     }
 
+    let isShopClosedState = false;
+    let shopStatusChecked = false;
+    try { isShopClosedState = localStorage.getItem("xionger_shop_closed") === "1"; } catch {}
+    if (isShopClosedState && !isUserBanned) {
+      const closedMask = document.getElementById("shopClosedMask");
+      if (closedMask) closedMask.classList.add("open");
+    }
+
     async function sendMessage(content, imageUrl = null) {
       if (isUserBanned) return;
+      if (isShopClosedState) {
+        alert("店铺当前已打烊，暂不支持发送消息。");
+        return;
+      }
+      if (!shopStatusChecked) {
+        alert("正在同步店铺状态，请稍等 1 秒再试。");
+        return;
+      }
       const now = Date.now();
       if (!imageUrl) {
         if (String(content || "").length > 500) {
           alert("单条消息最多 500 字，请精简后再发送。");
           return;
         }
-        if (now - lastChatSendAt < 3000) {
-          alert("发送太快了，请 3 秒后再试。");
+        const safety = XiongerGuard.checkChatContentSafety(content);
+        if (!safety.ok) {
+          if (safety.reason) alert(safety.reason);
+          if (safety.banNow) enforceBanLock();
           return;
         }
-        chatSendTimestamps = chatSendTimestamps.filter(t => now - t < 60000);
-        if (chatSendTimestamps.length >= 10) {
-          alert("发送过于频繁，请 1 分钟后再试。");
+        if (!XiongerGuard.checkRateLimit("chat", { minIntervalMs: 3000, windowMs: 60000, maxInWindow: 8, minPageAgeMs: 1200, label: "发送消息" })) {
           return;
         }
-        lastChatSendAt = now;
-        chatSendTimestamps.push(now);
+      } else {
+        if (!XiongerGuard.checkRateLimit("image", { minIntervalMs: 15000, windowMs: 60000, maxInWindow: 3, minPageAgeMs: 1200, label: "发送图片" })) {
+          return;
+        }
       }
+      if (!XiongerGuard.acquire("chat_send")) return;
       chatSendBtn.disabled = true;
       try {
         if (IS_LOCAL_PREVIEW) {
@@ -1844,6 +3086,7 @@
           }
         }
       } finally {
+        XiongerGuard.release("chat_send");
         chatSendBtn.disabled = isUserBanned;
       }
     }
@@ -1908,7 +3151,7 @@
     });
 
     fetchMessages();
-    setInterval(fetchMessages, 2500);
+    setInterval(() => { if (!XiongerGuard.shouldPausePolling()) fetchMessages(); }, 2500);
 
     function scrollToZone(zoneId, btn) {
       document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
@@ -2021,6 +3264,35 @@
     let pendingOrder = null;
     let lastCreatedOrder = null;
 
+    function getAllProducts() {
+      const customRaw = Array.isArray(stockConfigMap.__customProducts) ? stockConfigMap.__customProducts : [];
+      const customNormalized = customRaw.map(cp => ({
+        id: cp.id,
+        zone: cp.zone || "muse",
+        zoneLabel: cp.zoneLabel || cp.zone || "✨ 精选专区",
+        name: cp.name,
+        sub: cp.sub || "专属数字服务 · 极速发货",
+        price: cp.price || "¥0.00",
+        stock: Number(cp.defaultStock ?? 4),
+        icon: cp.icon || "./images/muse-icon.png",
+        iconCover: false,
+        descHtml: `<strong>✨ ${cp.name}</strong><br/>${cp.sub || "专属数字服务，下单后请联系客服或查单获取发货信息。"}`,
+        payQr: {
+          alipay: "./images/pay-alipay.jpg",
+          wechat: "./images/pay-wechat.jpg"
+        },
+        inviteLabel: "接收账号 / 备注信息（必填）",
+        invitePlaceholder: "请填写您的邮箱、邀请码或备注信息",
+        isCustom: true
+      }));
+      return [...PRODUCTS, ...customNormalized];
+    }
+
+    function getProductIcon(p) {
+      const cfg = stockConfigMap[p.id];
+      return (cfg && cfg.icon) ? cfg.icon : p.icon;
+    }
+
     function getProductPrice(p) {
       const cfg = stockConfigMap[p.id];
       return (cfg && cfg.price) ? cfg.price : p.price;
@@ -2069,7 +3341,8 @@
             recentOrderRows = await ordRes.json();
           }
         }
-        const sig = (stockSyncedOnce ? "1|" : "0|") + PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
+        const allProds = getAllProducts();
+        const sig = (stockSyncedOnce ? "1|" : "0|") + allProds.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}:${getProductIcon(p)}`).join("|");
         if (!stockSyncedOnce || sig !== lastRenderedStockSig) {
           stockSyncedOnce = true;
           renderProducts();
@@ -2087,15 +3360,15 @@
         if (!stockSyncedOnce) {
           return `
             <article class="prod-card" style="opacity:0.8;cursor:wait;">
-              <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
-                <img src="${p.icon}" alt="${p.name}" />
+              <div class="prod-visual-stage">
+                <span class="prod-stock">同步中...</span>
+                <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
+                  <img src="${getProductIcon(p)}" alt="${p.name}" />
+                </div>
               </div>
               <div class="prod-meta">
                 <div class="prod-name">${p.name}</div>
                 <div class="prod-sub">${p.sub}</div>
-                <div>
-                  <span class="prod-stock">库存同步中...</span>
-                </div>
                 <div class="prod-bottom">
                   <span class="prod-price">${getProductPrice(p)}</span>
                   <span class="prod-cta sold-out">加载中...</span>
@@ -2109,15 +3382,15 @@
         const curPrice = getProductPrice(p);
         return `
           <article class="prod-card ${soldOut ? 'sold-out' : ''}" onclick="${soldOut ? "alert('该商品当前已售罄，请联系客服补货～')" : `openProductModal('${p.id}')`}">
-            <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
-              <img src="${p.icon}" alt="${p.name}" />
+            <div class="prod-visual-stage">
+              <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
+              <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
+                <img src="${getProductIcon(p)}" alt="${p.name}" />
+              </div>
             </div>
             <div class="prod-meta">
               <div class="prod-name">${p.name}</div>
               <div class="prod-sub">${p.sub}</div>
-              <div>
-                <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
-              </div>
               <div class="prod-bottom">
                 <span class="prod-price">${curPrice}</span>
                 <span class="prod-cta ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : '立即下单'}</span>
@@ -2129,22 +3402,40 @@
     }
 
     function renderProducts() {
-      lastRenderedStockSig = (stockSyncedOnce ? "1|" : "0|") + PRODUCTS.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}`).join("|");
+      const allProds = getAllProducts();
+      lastRenderedStockSig = (stockSyncedOnce ? "1|" : "0|") + allProds.map(p => `${p.id}:${getRemainingStock(p)}:${getProductPrice(p)}:${getProductIcon(p)}`).join("|");
       const museSlot = document.getElementById("productsSlot");
       if (museSlot) {
-        museSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "muse"));
+        museSlot.innerHTML = buildProductCardsHtml(allProds.filter(p => p.zone === "muse"));
       }
       const geminiSlot = document.getElementById("geminiProductsSlot");
       if (geminiSlot) {
-        geminiSlot.innerHTML = buildProductCardsHtml(PRODUCTS.filter(p => p.zone === "gemini"));
+        geminiSlot.innerHTML = buildProductCardsHtml(allProds.filter(p => p.zone === "gemini"));
+      }
+      const customZonesSlot = document.getElementById("customZonesSlot");
+      if (customZonesSlot) {
+        const extraZones = new Map();
+        allProds.forEach(p => {
+          if (p.zone !== "muse" && p.zone !== "gemini") {
+            if (!extraZones.has(p.zone)) extraZones.set(p.zone, { title: p.zoneLabel || p.zone, items: [] });
+            extraZones.get(p.zone).items.push(p);
+          }
+        });
+        customZonesSlot.innerHTML = Array.from(extraZones.values()).map(z => `
+          <div class="zone-block">
+            <div class="zone-title serif">✨ ${z.title}</div>
+            <div class="product-grid">${buildProductCardsHtml(z.items)}</div>
+          </div>
+        `).join("");
       }
     }
     renderProducts();
     syncProductStocks();
-    setInterval(syncProductStocks, 5000);
+    setInterval(() => { if (!XiongerGuard.shouldPausePolling()) syncProductStocks(); }, 5000);
 
     function openProductModal(productId) {
-      const p = PRODUCTS.find(item => item.id === productId) || PRODUCTS[0];
+      const allProds = getAllProducts();
+      const p = allProds.find(item => item.id === productId) || allProds[0];
       if (getRemainingStock(p) <= 0) {
         alert("该商品当前已售罄，请联系客服补货～");
         return;
@@ -2153,7 +3444,7 @@
       document.getElementById("pmTitle").textContent = p.name;
       const iconWrap = document.getElementById("pmIconWrap");
       iconWrap.classList.toggle("cover", Boolean(p.iconCover));
-      document.getElementById("pmImg").src = p.icon;
+      document.getElementById("pmImg").src = getProductIcon(p);
       document.getElementById("pmImg").alt = p.name;
       document.getElementById("pmName").textContent = p.name;
       const curPrice = getProductPrice(p);
@@ -2197,8 +3488,8 @@
         inviteHint.style.display = "none";
       }
 
-      document.getElementById("contactLabel").textContent = p.contactLabel || "联系方式（也是查询订单的凭证）*";
-      document.getElementById("orderContact").placeholder = p.contactPlaceholder || "请输入您的 QQ号 / 手机号";
+      document.getElementById("contactLabel").textContent = "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
+      document.getElementById("orderContact").placeholder = "请填写您的账号邮箱（须与当前登录邮箱一致）";
 
       document.getElementById("submitOrderBtn").textContent = `下一步：扫码付款（${curPrice}）`;
       document.getElementById("pmFormView").style.display = "block";
@@ -2226,10 +3517,24 @@
         closeProductModal();
         return;
       }
+      if (!XiongerGuard.acquire("order_submit")) return;
+      const submitBtnEl = document.getElementById("submitOrderBtn");
+      if (submitBtnEl) submitBtnEl.disabled = true;
       const inviteCode = activeProduct.needInviteCode
-        ? document.getElementById("orderInviteCode").value.trim()
+        ? document.getElementById("orderInviteCode").value.trim().slice(0, 120)
         : "成品号无需邀请码";
-      const contact = document.getElementById("orderContact").value.trim();
+      const contact = document.getElementById("orderContact").value.trim().slice(0, 60);
+      const loginEmail = (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase();
+      if (!loginEmail || contact.toLowerCase() !== loginEmail) {
+        XiongerGuard.release("order_submit");
+        if (submitBtnEl) submitBtnEl.disabled = false;
+        alert(`❌ 输入的账号与当前登录账号不一致！\n\n请准确填写您的注册账号（${loginEmail || "当前登录邮箱"}），您的账号就是订单查询的唯一凭证。`);
+        return;
+      }
+      setTimeout(() => {
+        XiongerGuard.release("order_submit");
+        if (submitBtnEl) submitBtnEl.disabled = false;
+      }, 2000);
 
       const curPrice = getProductPrice(activeProduct);
       pendingOrder = {
@@ -2261,20 +3566,12 @@
         }).catch(() => {});
       }
 
-      // 2. 立即绑定客户聊天身份
+      // 2. 保持客户注册邮箱作为唯一聊天身份，不再被下单联系方式覆盖
       if (contact) {
-        saveLastQueryContact(contact);
-        document.getElementById("orderQueryInput").value = contact;
-        persistSession(`${DEV_PREFIX}user_${contact}`);
-        renderedIds.clear();
-        chatInited = false;
-        maxAdminMsgId = 0;
-        chatMessagesEl.innerHTML = `
-          <div class="msg-row admin">
-            <div class="msg-bubble">您好 ${contact}！已自动为您绑定专属身份，付款后点击下方 📷 发送付款截图即可安排发货！</div>
-          </div>
-        `;
-        fetchMessages();
+        const loginEmail = (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase();
+        if (loginEmail) {
+          persistSession(`${DEV_PREFIX}user_${loginEmail}`);
+        }
       }
 
       const isWechat = selectedPayMethod === "微信";
@@ -2291,6 +3588,8 @@
         if (IS_LOCAL_PREVIEW) {
           const rows = devReadMsgs().filter(m => m.session_id === SHOP_CONFIG_SID);
           const isClosed = rows.length > 0 && rows[rows.length - 1].content === "CLOSED";
+          isShopClosedState = isClosed;
+          shopStatusChecked = true;
           document.getElementById("shopClosedMask").classList.toggle("open", isClosed);
           return;
         }
@@ -2302,6 +3601,9 @@
         if (shopRes.ok) {
           const rows = await shopRes.json();
           const isClosed = rows.length > 0 && rows[0].content === "CLOSED";
+          isShopClosedState = isClosed;
+          shopStatusChecked = true;
+          try { localStorage.setItem("xionger_shop_closed", isClosed ? "1" : "0"); } catch {}
           document.getElementById("shopClosedMask").classList.toggle("open", isClosed);
         }
         if (syncRes.ok) {
@@ -2309,6 +3611,7 @@
           const blockedSet = new Set();
           const blockedIpSet = new Set();
           const blockedFpSet = new Set();
+          const blockedEmailSet = new Set();
           syncRows.forEach(r => {
             try {
               const d = JSON.parse(r.content || "{}");
@@ -2321,20 +3624,28 @@
               if (Array.isArray(d.blockedFps)) {
                 d.blockedFps.forEach(fp => blockedFpSet.add(fp));
               }
+              if (Array.isArray(d.blockedEmails)) {
+                d.blockedEmails.forEach(em => blockedEmailSet.add(String(em).toLowerCase()));
+              }
             } catch {}
           });
-          if (blockedSet.has(sessionId) || (visitorIp && blockedIpSet.has(visitorIp)) || (visitorFp && blockedFpSet.has(visitorFp))) {
+          const activeEmail = (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase();
+          if (blockedSet.has(sessionId) || (visitorIp && blockedIpSet.has(visitorIp)) || (visitorFp && blockedFpSet.has(visitorFp)) || (activeEmail && blockedEmailSet.has(activeEmail))) {
             enforceBanLock();
           }
         }
       } catch {}
     }
     checkShopStatus();
-    setInterval(checkShopStatus, 5000);
+    setInterval(() => { if (!XiongerGuard.shouldPausePolling()) checkShopStatus(); }, 5000);
 
     async function confirmOrderPaid() {
       if (isUserBanned) {
         enforceBanLock();
+        return;
+      }
+      if (isShopClosedState || !shopStatusChecked) {
+        alert("店铺当前已打烊或正在同步状态，暂不支持下单。");
         return;
       }
       if (!pendingOrder) return;
@@ -2458,11 +3769,16 @@
     }
 
     async function queryOrders(silent = false) {
-      const contact = document.getElementById("orderQueryInput").value.trim();
+      const contact = document.getElementById("orderQueryInput").value.trim().slice(0, 60);
       const box = document.getElementById("orderQueryResult");
       if (!contact) {
         if (!silent) alert("请输入下单时填写的联系方式或查询密码！");
         return;
+      }
+      if (!silent) {
+        if (!XiongerGuard.checkRateLimit("query", { minIntervalMs: 2000, windowMs: 60000, maxInWindow: 12, label: "查询订单" })) {
+          return;
+        }
       }
       saveLastQueryContact(contact);
       if (!silent) {
@@ -2518,15 +3834,10 @@
       }).join("");
     }
 
-    (function restoreLastOrders() {
-      const lastContact = getLastQueryContact();
-      if (lastContact) {
-        document.getElementById("orderQueryInput").value = lastContact;
-        queryOrders(true);
-      }
-    })();
+    // 订单查询默认保持空白，必须由用户手动输入查询凭据后才显示结果
+    try { localStorage.removeItem("xionger_last_query_contact"); } catch {}
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.10.9</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.1</div>
   <script>
     (function () {
       if (window.visualViewport && window.innerWidth <= 760) {
@@ -2552,6 +3863,493 @@
         if (v) { v.textContent = "【本地预览】" + v.textContent; v.style.color = "rgba(155,246,195,0.75)"; }
       }
     })();
+  </script>
+  <script>
+    // ============================================================
+    // Xionger Security Guard — 前端防刷单 / 防连点 / 防撞库 / 防并发熔断
+    // ============================================================
+    const XiongerGuard = (() => {
+      const PAGE_OPEN_AT = Date.now();
+      const LOCK_KEY = "xionger_sec_lock_until";
+      const RISK_KEY = "xionger_sec_risk_hits";
+      const RL_PREFIX = "xionger_sec_rl_";
+      const inFlight = new Set();
+
+      function getLockRemainingSec() {
+        const until = parseInt(localStorage.getItem(LOCK_KEY) || "0", 10);
+        const diff = Math.ceil((until - Date.now()) / 1000);
+        return diff > 0 ? diff : 0;
+      }
+
+      function recordViolation() {
+        const now = Date.now();
+        let hits = [];
+        try { hits = JSON.parse(localStorage.getItem(RISK_KEY) || "[]"); } catch {}
+        hits = hits.filter(t => now - t < 120000);
+        hits.push(now);
+        localStorage.setItem(RISK_KEY, JSON.stringify(hits));
+        if (hits.length >= 5) {
+          localStorage.setItem(LOCK_KEY, String(now + 180000));
+          localStorage.setItem(RISK_KEY, "[]");
+          return true;
+        }
+        return false;
+      }
+
+      function checkRateLimit(action, { minIntervalMs = 2000, windowMs = 60000, maxInWindow = 10, minPageAgeMs = 0, label = "操作" } = {}) {
+        const lockSec = getLockRemainingSec();
+        if (lockSec > 0) {
+          alert(`⚠️ 检测到高频异常操作，系统已启动安全保护，请 ${lockSec} 秒后再试。`);
+          return false;
+        }
+        if (minPageAgeMs > 0 && Date.now() - PAGE_OPEN_AT < minPageAgeMs) {
+          recordViolation();
+          alert(`⚠️ 操作过快，请稍候再试。`);
+          return false;
+        }
+        if (inFlight.has(action)) {
+          return false;
+        }
+        const now = Date.now();
+        let logs = [];
+        try { logs = JSON.parse(localStorage.getItem(RL_PREFIX + action) || "[]"); } catch {}
+        logs = logs.filter(t => now - t < windowMs);
+        const last = logs.length ? logs[logs.length - 1] : 0;
+        if (last && now - last < minIntervalMs) {
+          const waitSec = Math.max(1, Math.ceil((minIntervalMs - (now - last)) / 1000));
+          const locked = recordViolation();
+          alert(locked ? "⚠️ 触发高频安全风控，已临时冷静 3 分钟。" : `操作过于频繁，请 ${waitSec} 秒后再进行${label}。`);
+          return false;
+        }
+        if (logs.length >= maxInWindow) {
+          const locked = recordViolation();
+          alert(locked ? "⚠️ 触发高频安全风控，已临时冷静 3 分钟。" : `${label}次数已达上限，请稍后再试。`);
+          return false;
+        }
+        logs.push(now);
+        localStorage.setItem(RL_PREFIX + action, JSON.stringify(logs));
+        return true;
+      }
+
+      // 客服防骚扰：违禁词/辱骂/广告拦截 + 重复刷屏检测
+      const BAD_WORDS = [
+        "傻逼","煞笔","沙比","操你","草泥马","尼玛","妈的","死全家","滚蛋","去死","废物","脑残","智障",
+        "贱人","婊子","畜生","狗娘","弱智","有病","神经病","草你","日你","干你娘","cnm","nmsl","sb","tmd",
+        "加微","加v","加vx","刷单兼职","色情","裸聊","约炮","赌博","博彩","办证","代开发票"
+      ];
+      let lastSentText = "";
+      let badWordHits = 0;
+
+      function checkChatContentSafety(rawText) {
+        const clean = String(rawText || "").trim();
+        if (!clean) return { ok: false, reason: "" };
+        // 去除空格与常见干扰符号后再做违禁词匹配（防“傻.逼”“s b”绕过）
+        const normalized = clean.toLowerCase().replace(/[\s\p{P}\p{S}_\-*.·~]+/gu, "");
+        const hit = BAD_WORDS.find(w => normalized.includes(w));
+        if (hit) {
+          badWordHits++;
+          recordViolation();
+          if (badWordHits >= 2) {
+            try {
+              localStorage.setItem("xionger_is_banned", "1");
+              document.cookie = "xionger_banned=1; path=/; max-age=31536000";
+            } catch {}
+            return { ok: false, banNow: true, reason: "⚠️ 多次发送违规/不文明内容，系统已永久禁止您访问本站。" };
+          }
+          return { ok: false, reason: "⚠️ 请文明咨询，系统已拦截违规/不文明词汇（再次触发将自动封禁设备）。" };
+        }
+        // 防连续相同内容刷屏
+        if (clean === lastSentText && clean.length >= 2) {
+          recordViolation();
+          return { ok: false, reason: "⚠️ 请勿重复发送相同内容刷屏。" };
+        }
+        // 防无意义重复字符灌水（连续 5 个以上相同字符）
+        if (/(.)\1{5,}/.test(clean)) {
+          recordViolation();
+          return { ok: false, reason: "⚠️ 请勿发送无意义刷屏字符。" };
+        }
+        lastSentText = clean;
+        return { ok: true };
+      }
+
+      function acquire(action) {
+        if (inFlight.has(action)) return false;
+        inFlight.add(action);
+        return true;
+      }
+      function release(action) { inFlight.delete(action); }
+      function shouldPausePolling() {
+        return document.visibilityState === "hidden" || getLockRemainingSec() > 0;
+      }
+      return { checkRateLimit, checkChatContentSafety, acquire, release, shouldPausePolling, getLockRemainingSec };
+    })();
+
+    // ============================================================
+    // Supabase Auth 真实邮箱验证码注册 / 跨端登录 + 云端邮箱黑名单拦截
+    // ============================================================
+    const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const TEMP_EMAIL_DOMAINS = new Set([
+      "tempmail.com","10minutemail.com","guerrillamail.com","mailinator.com","yopmail.com",
+      "trashmail.com","dispostable.com","sharklasers.com","getnada.com","temp-mail.org"
+    ]);
+    let currentAuthMode = "login"; // "login" | "register"
+    let pendingVerifyEmail = "";
+    let otpCooldownSec = 0;
+    let otpCooldownTimer = null;
+    let currentUserEmail = (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase();
+
+    function isStrictValidEmail(raw) {
+      const email = String(raw || "").trim().toLowerCase();
+      if (!EMAIL_REGEX.test(email)) return false;
+      const [local, domain] = email.split("@");
+      if (!local || !domain || local.length < 3 || local.length > 64) return false;
+      if (domain.includes("..") || local.includes("..")) return false;
+      if (TEMP_EMAIL_DOMAINS.has(domain)) return false;
+      // 对 QQ 邮箱防胡编短号（真实 QQ 号至少 5 位数字）
+      if (domain === "qq.com" && /^\d+$/.test(local) && (local.length < 5 || local.length > 11 || /^(\d)\1+$/.test(local))) {
+        return false;
+      }
+      return true;
+    }
+
+    function validateAuthFormState() {
+      const emailEl = document.getElementById("authEmailInput");
+      const pwdEl = document.getElementById("authPwdInput");
+      const otpEl = document.getElementById("authOtpInput");
+      const hintEl = document.getElementById("authEmailHint");
+      const sendOtpBtn = document.getElementById("sendOtpBtn");
+      const submitBtn = document.getElementById("clientAuthSubmitBtn");
+      if (!emailEl || !pwdEl || !submitBtn) return;
+
+      const email = emailEl.value.trim();
+      const pwd = pwdEl.value;
+      const otp = (otpEl ? otpEl.value.trim() : "");
+      const emailOk = isStrictValidEmail(email);
+      const pwdOk = pwd.length >= 6;
+
+      if (hintEl) {
+        if (!email) {
+          hintEl.textContent = "";
+        } else if (!emailOk) {
+          hintEl.textContent = "请输入正确的邮件地址";
+        } else {
+          hintEl.textContent = "";
+        }
+      }
+
+      if (sendOtpBtn) {
+        sendOtpBtn.disabled = !(emailOk && pwdOk && otpCooldownSec <= 0);
+      }
+
+      if (currentAuthMode === "register") {
+        submitBtn.disabled = !(emailOk && pwdOk && otp.length >= 6);
+      } else {
+        submitBtn.disabled = !(emailOk && pwdOk);
+      }
+    }
+
+    function toggleAuthPwdVisibility() {
+      const inp = document.getElementById("authPwdInput");
+      const btn = document.getElementById("togglePwdBtn");
+      if (!inp || !btn) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "隐藏" : "显示";
+    }
+
+    function switchClientAuthTab(mode) {
+      currentAuthMode = mode;
+      pendingVerifyEmail = "";
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabRegister").classList.toggle("active", mode === "register");
+      const otpWrap = document.getElementById("authOtpWrap");
+      if (otpWrap) otpWrap.style.display = mode === "register" ? "block" : "none";
+      const otpInput = document.getElementById("authOtpInput");
+      if (otpInput) otpInput.value = "";
+      document.getElementById("clientAuthSubmitBtn").textContent = mode === "login" ? "登录进入" : "验证并完成注册";
+      document.getElementById("clientAuthErr").textContent = "";
+      validateAuthFormState();
+    }
+
+    async function sendRegisterOtp() {
+      const errEl = document.getElementById("clientAuthErr");
+      const sendBtn = document.getElementById("sendOtpBtn");
+      const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
+      const pwd = document.getElementById("authPwdInput").value;
+      errEl.style.color = "var(--c-danger-text)";
+      errEl.textContent = "";
+
+      if (!isStrictValidEmail(email)) {
+        document.getElementById("authEmailHint").textContent = "请输入正确的邮件地址";
+        validateAuthFormState();
+        return;
+      }
+      if (!pwd || pwd.length < 6) {
+        errEl.textContent = "请先输入至少 6 位密码后再获取验证码";
+        return;
+      }
+      if (!XiongerGuard.checkRateLimit("send_otp", { minIntervalMs: 15000, windowMs: 300000, maxInWindow: 5, label: "获取验证码" })) {
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "发送中...";
+      try {
+        if (await isEmailBlockedCloud(email)) {
+          localStorage.setItem("xionger_is_banned", "1");
+          document.cookie = "xionger_banned=1; path=/; max-age=31536000";
+          enforceBanLock();
+          return;
+        }
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+          body: JSON.stringify({ email, password: pwd })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = String(data.msg || data.error_description || data.message || "");
+          if (msg.toLowerCase().includes("already registered")) {
+            errEl.textContent = "该邮箱已注册，请切换到「账号登录」输入密码进入。";
+          } else if (msg.toLowerCase().includes("rate limit")) {
+            errEl.textContent = "发送邮件过于频繁，请稍后再试。";
+          } else {
+            errEl.textContent = msg || "发送验证邮件失败，请检查邮箱地址是否正确。";
+          }
+          sendBtn.textContent = "获取验证码";
+          validateAuthFormState();
+          return;
+        }
+        pendingVerifyEmail = email;
+        errEl.style.color = "var(--c-success-text)";
+        errEl.textContent = "✅ 验证邮件已发送至您的真实邮箱，请查收并输入 6 位验证码。";
+        otpCooldownSec = 60;
+        if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+        sendBtn.textContent = `${otpCooldownSec}s 后重发`;
+        otpCooldownTimer = setInterval(() => {
+          otpCooldownSec--;
+          if (otpCooldownSec <= 0) {
+            clearInterval(otpCooldownTimer);
+            otpCooldownTimer = null;
+            sendBtn.textContent = "获取验证码";
+            validateAuthFormState();
+          } else {
+            sendBtn.textContent = `${otpCooldownSec}s 后重发`;
+          }
+        }, 1000);
+      } catch {
+        errEl.textContent = "网络异常，请稍后重试。";
+        sendBtn.textContent = "获取验证码";
+        validateAuthFormState();
+      }
+    }
+
+    function updateClientUserPill() {
+      const pill = document.getElementById("clientUserPill");
+      const txt = document.getElementById("clientUserEmailText");
+      const mask = document.getElementById("clientAuthMask");
+      if (currentUserEmail && EMAIL_REGEX.test(currentUserEmail)) {
+        if (txt) txt.textContent = currentUserEmail;
+        if (pill) pill.style.display = "inline-flex";
+        if (mask) mask.classList.remove("open");
+      } else {
+        if (pill) pill.style.display = "none";
+        if (mask) mask.classList.add("open");
+      }
+    }
+
+    function logoutClientAuth() {
+      localStorage.removeItem("xionger_user_email");
+      localStorage.removeItem("xionger_auth_token");
+      currentUserEmail = "";
+      switchClientAuthTab("login");
+      function bindChatSessionToEmail(email) {
+      if (!email) return;
+      const targetSid = `${DEV_PREFIX}user_${email}`;
+      if (typeof persistSession === "function" && sessionId !== targetSid) {
+        persistSession(targetSid);
+        if (typeof renderedIds !== "undefined") renderedIds.clear();
+        if (typeof chatInited !== "undefined") chatInited = false;
+        if (typeof fetchMessages === "function") fetchMessages();
+      }
+      reportUserEmailToIpLog(email);
+    }
+
+    updateClientUserPill();
+    if (currentUserEmail && isStrictValidEmail(currentUserEmail)) {
+      bindChatSessionToEmail(currentUserEmail);
+    }
+    }
+
+    async function isEmailBlockedCloud(email) {
+      const target = String(email || "").trim().toLowerCase();
+      if (!target) return false;
+      let syncRows = [];
+      if (IS_LOCAL_PREVIEW) {
+        syncRows = devReadMsgs().filter(m => m.session_id === ADMIN_SYNC_SID);
+      } else {
+        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${ADMIN_SYNC_SID}&order=created_at.asc`, { headers });
+        if (res.ok) syncRows = await res.json();
+      }
+      for (const row of syncRows) {
+        try {
+          const d = JSON.parse(row.content || "{}");
+          if (Array.isArray(d.blockedEmails) && d.blockedEmails.map(e => String(e).toLowerCase()).includes(target)) {
+            return true;
+          }
+        } catch {}
+      }
+      return false;
+    }
+
+    async function reportUserEmailToIpLog(email) {
+      if (!email) return;
+      const payload = { sid: sessionId, ip: visitorIp || "", fp: deviceFp || "", email };
+      if (IS_LOCAL_PREVIEW) {
+        devPushMsg({ session_id: IP_LOG_SID, sender: "system", content: JSON.stringify(payload), image_url: null });
+        return;
+      }
+      fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+        body: JSON.stringify({ session_id: IP_LOG_SID, sender: "system", content: JSON.stringify(payload), image_url: null })
+      }).catch(() => {});
+    }
+
+    async function submitClientAuth() {
+      const errEl = document.getElementById("clientAuthErr");
+      const btn = document.getElementById("clientAuthSubmitBtn");
+      const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
+      const pwd = document.getElementById("authPwdInput").value;
+      const otpVal = (document.getElementById("authOtpInput").value || "").trim();
+      errEl.textContent = "";
+
+      if (!isStrictValidEmail(email)) {
+        document.getElementById("authEmailHint").textContent = "请输入正确的邮件地址";
+        errEl.textContent = "请输入正确的邮件地址";
+        validateAuthFormState();
+        return;
+      }
+      if (!pwd || pwd.length < 6) {
+        errEl.textContent = "密码长度不能少于 6 位";
+        return;
+      }
+      if (currentAuthMode === "register" && otpVal.length < 6) {
+        errEl.textContent = "请先点击右侧「获取验证码」并输入邮件中的 6 位验证码";
+        return;
+      }
+      if (!XiongerGuard.checkRateLimit("auth", { minIntervalMs: 1500, windowMs: 60000, maxInWindow: 15, label: "账号验证" })) {
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "验证中...";
+      try {
+        if (await isEmailBlockedCloud(email)) {
+          localStorage.setItem("xionger_is_banned", "1");
+          document.cookie = "xionger_banned=1; path=/; max-age=31536000";
+          enforceBanLock();
+          return;
+        }
+
+        // 统一走真实 Supabase Auth 邮箱验证码核验 / 密码登录（本地预览也不绕过）
+        const authHeaders = {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        };
+
+        if (currentAuthMode === "register") {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify({ email: pendingVerifyEmail || email, token: otpVal, type: "signup" })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            errEl.style.color = "var(--c-danger-text)";
+            errEl.textContent = "验证码无效或已过期，请核对邮件中的 6 位验证码。";
+            return;
+          }
+          localStorage.setItem("xionger_auth_token", data.access_token);
+        } else {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify({ email, password: pwd })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            const msg = String(data.error_description || data.msg || data.message || "").toLowerCase();
+            if (msg.includes("email not confirmed")) {
+              errEl.textContent = "该邮箱尚未完成验证，请查收验证邮件或切换到「新用户注册」输入验证码。";
+            } else {
+              errEl.textContent = "邮箱或密码错误（若未注册请先点击「新用户注册」）。";
+            }
+            return;
+          }
+          localStorage.setItem("xionger_auth_token", data.access_token);
+        }
+
+        errEl.style.color = "var(--c-danger-text)";
+        currentUserEmail = email;
+        localStorage.setItem("xionger_user_email", email);
+        function bindChatSessionToEmail(email) {
+      if (!email) return;
+      const targetSid = `${DEV_PREFIX}user_${email}`;
+      if (typeof persistSession === "function" && sessionId !== targetSid) {
+        persistSession(targetSid);
+        if (typeof renderedIds !== "undefined") renderedIds.clear();
+        if (typeof chatInited !== "undefined") chatInited = false;
+        if (typeof fetchMessages === "function") fetchMessages();
+      }
+      reportUserEmailToIpLog(email);
+    }
+
+    updateClientUserPill();
+    if (currentUserEmail && isStrictValidEmail(currentUserEmail)) {
+      bindChatSessionToEmail(currentUserEmail);
+    }
+        reportUserEmailToIpLog(email);
+      } catch {
+        errEl.style.color = "var(--c-danger-text)";
+        errEl.textContent = "网络异常，请稍后重试。";
+      } finally {
+        btn.textContent = currentAuthMode === "login" ? "登录进入" : "验证并完成注册";
+        validateAuthFormState();
+      }
+    }
+
+    function bindChatSessionToEmail(email) {
+      if (!email) return;
+      const targetSid = `${DEV_PREFIX}user_${email}`;
+      if (typeof persistSession === "function" && sessionId !== targetSid) {
+        persistSession(targetSid);
+        if (typeof renderedIds !== "undefined") renderedIds.clear();
+        if (typeof chatInited !== "undefined") chatInited = false;
+        if (typeof fetchMessages === "function") fetchMessages();
+      }
+      reportUserEmailToIpLog(email);
+    }
+
+    updateClientUserPill();
+    if (currentUserEmail && isStrictValidEmail(currentUserEmail)) {
+      bindChatSessionToEmail(currentUserEmail);
+    }
+
+    (function initClientTheme() {
+      const saved = localStorage.getItem("xionger_client_theme") || "dark";
+      document.body.classList.toggle("theme-light", saved === "light");
+      const btn = document.getElementById("clientThemeBtn");
+      if (btn) btn.textContent = saved === "light" ? "☀️ 浅色" : "🌙 深色";
+    })();
+    function toggleClientTheme() {
+      const isLight = document.body.classList.toggle("theme-light");
+      localStorage.setItem("xionger_client_theme", isLight ? "light" : "dark");
+      const btn = document.getElementById("clientThemeBtn");
+      if (btn) btn.textContent = isLight ? "☀️ 浅色" : "🌙 深色";
+    }
   </script>
 </body>
 </html>
