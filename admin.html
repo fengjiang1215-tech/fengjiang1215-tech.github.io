@@ -3173,6 +3173,7 @@
 
     function quickArchiveSession(sid) {
       if (!sid || sid === INTERNAL_SID) return;
+      if (!confirm(`确定要完结并移出「${formatCustomerName(sid)}」的会话吗？`)) return;
       const lastMsg = [...allMsgs].reverse().find(m => m.session_id === sid);
       archivedMap[sid] = lastMsg ? lastMsg.id : Date.now();
       saveArchivedMap();
@@ -3409,7 +3410,7 @@
       e.target.value = "";
     });
   </script>
-  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.4</div>
+  <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.5</div>
   <script>
     (function () {
       if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:") {
