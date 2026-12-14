@@ -1763,11 +1763,21 @@
         <div id="newProdCustomFieldsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
       <div class="form-field">
-        <label>订单主凭证框（账号邮箱框 · 用于查单与接收发货邮件，可自定义文字）</label>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <input type="text" id="newProdContactLabel" class="form-input" placeholder="框标题（留空使用默认：请填写您的账号邮箱...）" />
-          <input type="text" id="newProdContactPh" class="form-input" placeholder="框内提示语（留空使用默认：请填写您的账号邮箱...）" />
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <label style="margin-bottom:0;">订单主凭证框（账号邮箱框 · 用于查单与接收发货邮件）</label>
+          <button type="button" class="del-btn" id="toggleContactFieldBtn" style="padding:3px 9px;font-size:11.5px;" onclick="toggleCreateContactField()">隐藏此框</button>
         </div>
+        <div id="newProdContactFieldsWrap" style="display:flex;flex-direction:column;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-subtle);">
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">① 框上方显示的标题文字（客户看到的名称）</div>
+            <input type="text" id="newProdContactLabel" class="form-input" placeholder="例如：请填写您的账号邮箱 *" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">② 框内灰色提示语（客户未输入时的提示）</div>
+            <input type="text" id="newProdContactPh" class="form-input" placeholder="例如：请填写您的账号邮箱（须与当前登录邮箱一致）" />
+          </div>
+        </div>
+        <div id="newProdContactHiddenTip" style="display:none;font-size:12px;color:var(--text-muted);padding:8px 10px;border:1px dashed var(--border);border-radius:8px;">已隐藏此框（前台下单时不显示，系统将自动使用客户当前登录邮箱作为订单凭证）。</div>
       </div>
       <div class="form-field" style="margin-top:12px;">
         <label>商品照片与收款码（点击上传）</label>
@@ -2353,8 +2363,26 @@
 
     let editingProductId = null;
     let descImgRemoved = false;
+    let contactFieldHidden = false;
     const DEFAULT_CONTACT_LABEL = "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
     const DEFAULT_CONTACT_PH = "请填写您的账号邮箱（须与当前登录邮箱一致）";
+
+    function syncCreateContactFieldUI() {
+      const wrap = document.getElementById("newProdContactFieldsWrap");
+      const tip = document.getElementById("newProdContactHiddenTip");
+      const btn = document.getElementById("toggleContactFieldBtn");
+      if (wrap) wrap.style.display = contactFieldHidden ? "none" : "flex";
+      if (tip) tip.style.display = contactFieldHidden ? "block" : "none";
+      if (btn) {
+        btn.textContent = contactFieldHidden ? "+ 恢复显示此框" : "隐藏/删除此框";
+        btn.className = contactFieldHidden ? "btn-secondary" : "del-btn";
+      }
+    }
+
+    function toggleCreateContactField() {
+      contactFieldHidden = !contactFieldHidden;
+      syncCreateContactFieldUI();
+    }
 
     function clearCreateDescImg() {
       descImgRemoved = true;
@@ -2398,6 +2426,8 @@
       document.getElementById("newProdDesc").value = "";
       document.getElementById("newProdContactLabel").value = DEFAULT_CONTACT_LABEL;
       document.getElementById("newProdContactPh").value = DEFAULT_CONTACT_PH;
+      contactFieldHidden = false;
+      syncCreateContactFieldUI();
       descImgRemoved = false;
       const dFile = document.getElementById("newProdDescImgFile");
       const dBox = document.getElementById("newProdDescImgBox");
@@ -2444,6 +2474,8 @@
       document.getElementById("newProdDesc").value = p.descText || "";
       document.getElementById("newProdContactLabel").value = p.contactLabel || DEFAULT_CONTACT_LABEL;
       document.getElementById("newProdContactPh").value = p.contactPlaceholder || DEFAULT_CONTACT_PH;
+      contactFieldHidden = Boolean(p.hideContactField);
+      syncCreateContactFieldUI();
       descImgRemoved = false;
       const dFile = document.getElementById("newProdDescImgFile");
       const dBox = document.getElementById("newProdDescImgBox");
@@ -2590,6 +2622,7 @@
           customFields,
           contactLabel,
           contactPlaceholder,
+          hideContactField: contactFieldHidden,
           needInviteCode: false,
           price: formattedPrice,
           defaultStock: stockNum,
