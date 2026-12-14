@@ -2222,26 +2222,76 @@
       return true;
     }
 
+    async function normalizeShopImageFile(file, prefix) {
+      const isIcon = String(prefix || "").startsWith("icon_");
+      const maxDim = isIcon ? 512 : 1200;
+      const targetMime = isIcon ? "image/png" : "image/jpeg";
+      const targetExt = isIcon ? "png" : "jpg";
+      return await new Promise((resolve) => {
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width || 256;
+            let h = img.naturalHeight || img.height || 256;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * ratio));
+              h = Math.max(1, Math.round(h * ratio));
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (!isIcon) {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob((blob) => {
+              URL.revokeObjectURL(objUrl);
+              if (blob) {
+                resolve({ blob, mime: targetMime, ext: targetExt });
+              } else {
+                const fallbackExt = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
+                resolve({ blob: file, mime: file.type || "image/jpeg", ext: fallbackExt });
+              }
+            }, targetMime, isIcon ? undefined : 0.9);
+          } catch (_) {
+            URL.revokeObjectURL(objUrl);
+            const fallbackExt = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
+            resolve({ blob: file, mime: file.type || "image/jpeg", ext: fallbackExt });
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          const fallbackExt = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
+          resolve({ blob: file, mime: file.type || "image/jpeg", ext: fallbackExt });
+        };
+        img.src = objUrl;
+      });
+    }
+
     async function uploadShopImageFile(file, prefix) {
+      const { blob, mime, ext } = await normalizeShopImageFile(file, prefix);
       if (IS_LOCAL_PREVIEW) {
         return await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
           reader.onerror = reject;
-          reader.readAsDataURL(file);
+          reader.readAsDataURL(blob);
         });
       }
-      const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "") || "jpg";
       const filePath = `shop/${prefix}_${Date.now()}.${ext}`;
       const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
         method: "POST",
         headers: {
           apikey: SUPABASE_KEY,
           Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": file.type || "image/jpeg",
+          "Content-Type": mime,
           "x-upsert": "true"
         },
-        body: file
+        body: blob
       });
       if (!upRes.ok) throw new Error("upload failed");
       return `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
