@@ -3499,6 +3499,9 @@
           icon: cp.icon || "./images/muse-icon.png",
           iconCover: false,
           descHtml: `<strong>📌 商品详细信息：</strong><br/>${descLines}`,
+          descImg: cp.descImg || "",
+          contactLabel: cp.contactLabel || "",
+          contactPlaceholder: cp.contactPlaceholder || "",
           payQr: {
             alipay: "./images/pay-alipay.jpg",
             wechat: "./images/pay-wechat.jpg"
@@ -3533,6 +3536,9 @@
             price: ov.price || p.price,
             icon: ov.icon || p.icon,
             descHtml: nextDescHtml,
+            descImg: ov.descImg !== undefined ? ov.descImg : (p.descImg || ""),
+            contactLabel: ov.contactLabel || p.contactLabel || "",
+            contactPlaceholder: ov.contactPlaceholder || p.contactPlaceholder || "",
             customFields: hasCustomFieldsOv ? ov.customFields : (p.customFields || []),
             needInviteCode: hasCustomFieldsOv ? false : p.needInviteCode
           };
@@ -3765,8 +3771,8 @@
           dynWrap.innerHTML = "";
         }
       }
-      document.getElementById("contactLabel").textContent = "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
-      document.getElementById("orderContact").placeholder = "请填写您的账号邮箱（须与当前登录邮箱一致）";
+      document.getElementById("contactLabel").textContent = p.contactLabel || "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
+      document.getElementById("orderContact").placeholder = p.contactPlaceholder || "请填写您的账号邮箱（须与当前登录邮箱一致）";
 
       document.getElementById("submitOrderBtn").textContent = `下一步：扫码付款（${curPrice}）`;
       document.getElementById("pmFormView").style.display = "block";

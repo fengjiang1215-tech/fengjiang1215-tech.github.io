@@ -1745,10 +1745,29 @@
       </div>
       <div class="form-field">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <label style="margin-bottom:0;">客户下单自定义填写框（按需添加，可添加多个）</label>
+          <label style="margin-bottom:0;">商品详情配图（选填，展示在商品详情文字下方）</label>
+          <button type="button" class="del-btn" id="clearDescImgBtn" style="padding:3px 9px;font-size:11.5px;display:none;" onclick="clearCreateDescImg()">清除配图</button>
+        </div>
+        <div class="upload-drop-box" id="newProdDescImgBox" style="min-height:86px;" onclick="document.getElementById('newProdDescImgFile').click()">
+          <img id="newProdDescImgPreview" alt="商品详情配图预览" style="max-height:110px;object-fit:contain;" />
+          <span class="upload-drop-label">商品详情图 / 教程图</span>
+          <span class="upload-drop-hint" id="newProdDescImgHint">点击上传详情配图（选填）</span>
+          <input type="file" id="newProdDescImgFile" accept="image/*" style="display:none;" onchange="previewCreateFile(this,'newProdDescImgBox','newProdDescImgPreview','newProdDescImgHint');descImgRemoved=false;document.getElementById('clearDescImgBtn').style.display='inline-flex';" />
+        </div>
+      </div>
+      <div class="form-field">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <label style="margin-bottom:0;">客户下单自定义填写框（按需添加，可增删改）</label>
           <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="addNewProdCustomFieldRow()">+ 添加填写框</button>
         </div>
         <div id="newProdCustomFieldsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="form-field">
+        <label>订单主凭证框（账号邮箱框 · 用于查单与接收发货邮件，可自定义文字）</label>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="newProdContactLabel" class="form-input" placeholder="框标题（留空使用默认：请填写您的账号邮箱...）" />
+          <input type="text" id="newProdContactPh" class="form-input" placeholder="框内提示语（留空使用默认：请填写您的账号邮箱...）" />
+        </div>
       </div>
       <div class="form-field" style="margin-top:12px;">
         <label>商品照片与收款码（点击上传）</label>
@@ -1847,6 +1866,7 @@
         price: "¥1.69",
         defaultStock: 4,
         icon: "./images/muse-icon.png",
+        descImg: "https://halosmbgnsipuldmptmt.supabase.co/storage/v1/object/public/chat-images/shop/muse-account-guide.jpg",
         descText: "账号➕密码➕2fa\n全部均为ic邮箱注册 质量保证 非垃圾域名\n请使用密码登陆，然后用身份验证（2fa），即可登陆\n质保首登一小时！！！",
         customFields: [
           { label: "联系邮件", placeholder: "请输入您的联系邮箱" }
@@ -2332,6 +2352,23 @@
     }
 
     let editingProductId = null;
+    let descImgRemoved = false;
+    const DEFAULT_CONTACT_LABEL = "请填写您的账号邮箱（您的账号邮箱是订单查询的唯一凭证，也是接收发货详情的唯一邮件）*";
+    const DEFAULT_CONTACT_PH = "请填写您的账号邮箱（须与当前登录邮箱一致）";
+
+    function clearCreateDescImg() {
+      descImgRemoved = true;
+      const f = document.getElementById("newProdDescImgFile");
+      const box = document.getElementById("newProdDescImgBox");
+      const img = document.getElementById("newProdDescImgPreview");
+      const hint = document.getElementById("newProdDescImgHint");
+      const btn = document.getElementById("clearDescImgBtn");
+      if (f) f.value = "";
+      if (box) box.classList.remove("has-preview");
+      if (img) img.src = "";
+      if (hint) hint.textContent = "已清除配图（点击可重新上传）";
+      if (btn) btn.style.display = "none";
+    }
 
     function populateProductZoneSelect(selectedZone = "muse") {
       const zoneSel = document.getElementById("newProdZone");
@@ -2359,6 +2396,19 @@
       document.getElementById("newProdPrice").value = "";
       document.getElementById("newProdStock").value = "4";
       document.getElementById("newProdDesc").value = "";
+      document.getElementById("newProdContactLabel").value = DEFAULT_CONTACT_LABEL;
+      document.getElementById("newProdContactPh").value = DEFAULT_CONTACT_PH;
+      descImgRemoved = false;
+      const dFile = document.getElementById("newProdDescImgFile");
+      const dBox = document.getElementById("newProdDescImgBox");
+      const dImg = document.getElementById("newProdDescImgPreview");
+      const dHint = document.getElementById("newProdDescImgHint");
+      const dClear = document.getElementById("clearDescImgBtn");
+      if (dFile) dFile.value = "";
+      if (dBox) dBox.classList.remove("has-preview");
+      if (dImg) dImg.src = "";
+      if (dHint) dHint.textContent = "点击上传详情配图（选填）";
+      if (dClear) dClear.style.display = "none";
       const cfList = document.getElementById("newProdCustomFieldsList");
       if (cfList) cfList.innerHTML = "";
 
@@ -2392,6 +2442,26 @@
       document.getElementById("newProdPrice").value = curPriceNum;
       document.getElementById("newProdStock").value = String(curRemain);
       document.getElementById("newProdDesc").value = p.descText || "";
+      document.getElementById("newProdContactLabel").value = p.contactLabel || DEFAULT_CONTACT_LABEL;
+      document.getElementById("newProdContactPh").value = p.contactPlaceholder || DEFAULT_CONTACT_PH;
+      descImgRemoved = false;
+      const dFile = document.getElementById("newProdDescImgFile");
+      const dBox = document.getElementById("newProdDescImgBox");
+      const dImg = document.getElementById("newProdDescImgPreview");
+      const dHint = document.getElementById("newProdDescImgHint");
+      const dClear = document.getElementById("clearDescImgBtn");
+      if (dFile) dFile.value = "";
+      if (p.descImg) {
+        if (dImg) dImg.src = p.descImg;
+        if (dBox) dBox.classList.add("has-preview");
+        if (dHint) dHint.textContent = "点击更换详情配图";
+        if (dClear) dClear.style.display = "inline-flex";
+      } else {
+        if (dImg) dImg.src = "";
+        if (dBox) dBox.classList.remove("has-preview");
+        if (dHint) dHint.textContent = "点击上传详情配图（选填）";
+        if (dClear) dClear.style.display = "none";
+      }
 
       const cfList = document.getElementById("newProdCustomFieldsList");
       if (cfList) {
@@ -2475,6 +2545,9 @@
       const iconFile = document.getElementById("newProdIconFile").files[0];
       const alipayFile = document.getElementById("newProdAlipayFile").files[0];
       const wechatFile = document.getElementById("newProdWechatFile").files[0];
+      const descImgFile = document.getElementById("newProdDescImgFile").files[0];
+      const contactLabel = (document.getElementById("newProdContactLabel").value || "").trim() || DEFAULT_CONTACT_LABEL;
+      const contactPlaceholder = (document.getElementById("newProdContactPh").value || "").trim() || DEFAULT_CONTACT_PH;
 
       if (!name) { alert("请输入商品名称！"); return; }
       if (isNaN(priceNum) || priceNum <= 0) { alert("请输入大于 0 的有效价格！"); return; }
@@ -2498,6 +2571,9 @@
         const wechatUrl = wechatFile
           ? await uploadShopImageFile(wechatFile, `qr_${prodId}_wechat`)
           : (isEdit ? (prevCfg.wechatQr || "") : "");
+        const descImgUrl = descImgFile
+          ? await uploadShopImageFile(descImgFile, `desc_${prodId}`)
+          : (descImgRemoved ? "" : (isEdit && existingProd ? (existingProd.descImg || "") : ""));
 
         const zoneKey = zoneSel === "__custom__" ? `zone_${Date.now()}` : zoneSel;
         const zoneLabel = zoneSel === "__custom__" ? customZoneName : selectedZoneText;
@@ -2510,7 +2586,10 @@
           name,
           sub,
           descText,
+          descImg: descImgUrl,
           customFields,
+          contactLabel,
+          contactPlaceholder,
           needInviteCode: false,
           price: formattedPrice,
           defaultStock: stockNum,
