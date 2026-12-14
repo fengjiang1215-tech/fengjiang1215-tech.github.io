@@ -3512,7 +3512,31 @@
         };
       });
       const deletedIds = new Set(Array.isArray(stockConfigMap.__deletedProducts) ? stockConfigMap.__deletedProducts : []);
-      return [...PRODUCTS, ...customNormalized].filter(p => !deletedIds.has(p.id));
+      const overrides = (stockConfigMap.__productOverrides && typeof stockConfigMap.__productOverrides === "object")
+        ? stockConfigMap.__productOverrides
+        : {};
+      return [...PRODUCTS, ...customNormalized]
+        .filter(p => !deletedIds.has(p.id))
+        .map(p => {
+          const ov = overrides[p.id];
+          if (!ov) return p;
+          const nextDescHtml = (ov.descText && String(ov.descText).trim())
+            ? `<strong>📌 商品详细信息：</strong><br/>${String(ov.descText).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br/>")}`
+            : p.descHtml;
+          const hasCustomFieldsOv = Array.isArray(ov.customFields);
+          return {
+            ...p,
+            zone: ov.zone || p.zone,
+            zoneLabel: ov.zoneLabel || p.zoneLabel,
+            name: ov.name || p.name,
+            sub: ov.sub !== undefined ? ov.sub : p.sub,
+            price: ov.price || p.price,
+            icon: ov.icon || p.icon,
+            descHtml: nextDescHtml,
+            customFields: hasCustomFieldsOv ? ov.customFields : (p.customFields || []),
+            needInviteCode: hasCustomFieldsOv ? false : p.needInviteCode
+          };
+        });
     }
 
     function getProductIcon(p) {

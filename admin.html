@@ -1704,7 +1704,7 @@
   <div class="order-modal-mask" id="createProductModalMask" onclick="if(event.target===this) closeCreateProductModal()">
     <div class="order-modal-card" style="width:min(600px, 100%);">
       <div class="order-modal-head">
-        <h3>新增商品上架</h3>
+        <h3 id="createProdModalTitle">新增商品上架</h3>
         <button class="order-modal-close" onclick="closeCreateProductModal()" title="关闭">✕</button>
       </div>
       <div class="form-grid-2">
@@ -2037,7 +2037,12 @@
     function getAllShopProducts() {
       const deletedIds = new Set(Array.isArray(stockConfigMap.__deletedProducts) ? stockConfigMap.__deletedProducts : []);
       const customList = Array.isArray(stockConfigMap.__customProducts) ? stockConfigMap.__customProducts : [];
-      return [...SHOP_PRODUCTS, ...customList].filter(p => !deletedIds.has(p.id));
+      const overrides = (stockConfigMap.__productOverrides && typeof stockConfigMap.__productOverrides === "object")
+        ? stockConfigMap.__productOverrides
+        : {};
+      return [...SHOP_PRODUCTS, ...customList]
+        .filter(p => !deletedIds.has(p.id))
+        .map(p => overrides[p.id] ? { ...p, ...overrides[p.id], id: p.id } : p);
     }
 
     function getProductIcon(p) {
@@ -2142,7 +2147,10 @@
                         <div class="admin-prod-sub">${escapeHtml(p.sub || '')}</div>
                         <div class="admin-prod-meta">
                           <span class="admin-prod-price">${curPrice}</span>
-                          <button type="button" class="del-btn" style="padding:3px 9px;font-size:11px;" onclick="deleteAnyProduct('${p.id}')">删除</button>
+                          <div style="display:flex;gap:6px;align-items:center;">
+                            <button type="button" class="btn-secondary" style="padding:3px 9px;font-size:11px;" onclick="openEditProductModal('${p.id}')">编辑</button>
+                            <button type="button" class="del-btn" style="padding:3px 9px;font-size:11px;" onclick="deleteAnyProduct('${p.id}')">删除</button>
+                          </div>
                         </div>
                       </div>
                       <div class="prod-section-rows">
@@ -2311,16 +2319,9 @@
       list.appendChild(row);
     }
 
-    function openCreateProductModal() {
-      document.getElementById("newProdName").value = "";
-      document.getElementById("newProdSub").value = "";
-      document.getElementById("newProdPrice").value = "";
-      document.getElementById("newProdStock").value = "4";
-      document.getElementById("newProdDesc").value = "";
-      const cfList = document.getElementById("newProdCustomFieldsList");
-      if (cfList) cfList.innerHTML = "";
+    let editingProductId = null;
 
-      // 动态刷新上传栏目下拉框（包含已有自定义栏目）
+    function populateProductZoneSelect(selectedZone = "muse") {
       const zoneSel = document.getElementById("newProdZone");
       const existingZones = new Map([["muse", "Muse 专区"], ["gemini", "Gemini 专区"]]);
       getAllShopProducts().forEach(p => {
@@ -2329,9 +2330,27 @@
       zoneSel.innerHTML = Array.from(existingZones.entries())
         .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v)}</option>`).join("")
         + `<option value="__custom__">+ 自定义新栏目...</option>`;
-      zoneSel.value = "muse";
+      zoneSel.value = existingZones.has(selectedZone) ? selectedZone : "muse";
       document.getElementById("newProdCustomZone").value = "";
       document.getElementById("customZoneWrap").style.display = "none";
+    }
+
+    function openCreateProductModal() {
+      editingProductId = null;
+      const titleEl = document.getElementById("createProdModalTitle");
+      if (titleEl) titleEl.textContent = "新增商品上架";
+      const submitBtn = document.getElementById("createProdSubmitBtn");
+      if (submitBtn) submitBtn.textContent = "创建并上架商品";
+
+      document.getElementById("newProdName").value = "";
+      document.getElementById("newProdSub").value = "";
+      document.getElementById("newProdPrice").value = "";
+      document.getElementById("newProdStock").value = "4";
+      document.getElementById("newProdDesc").value = "";
+      const cfList = document.getElementById("newProdCustomFieldsList");
+      if (cfList) cfList.innerHTML = "";
+
+      populateProductZoneSelect("muse");
       ["newProdIcon", "newProdAlipay", "newProdWechat"].forEach(prefix => {
         const f = document.getElementById(`${prefix}File`);
         const box = document.getElementById(`${prefix}Box`);
@@ -2341,6 +2360,60 @@
         if (box) box.classList.remove("has-preview");
         if (img) img.src = "";
         if (hint) hint.textContent = prefix === "newProdIcon" ? "点击选择图片" : "选填（默认店铺码）";
+      });
+      document.getElementById("createProductModalMask").classList.add("open");
+    }
+
+    function openEditProductModal(productId) {
+      const p = getAllShopProducts().find(item => item.id === productId);
+      if (!p) return;
+      editingProductId = productId;
+      const titleEl = document.getElementById("createProdModalTitle");
+      if (titleEl) titleEl.textContent = `编辑商品：${p.name}`;
+      const submitBtn = document.getElementById("createProdSubmitBtn");
+      if (submitBtn) submitBtn.textContent = "保存商品修改";
+
+      const curPriceNum = String(getProductPrice(p)).replace(/[^\d.]/g, "");
+      const curRemain = getProductRemaining(p);
+      document.getElementById("newProdName").value = p.name || "";
+      document.getElementById("newProdSub").value = p.sub || "";
+      document.getElementById("newProdPrice").value = curPriceNum;
+      document.getElementById("newProdStock").value = String(curRemain);
+      document.getElementById("newProdDesc").value = p.descText || "";
+
+      const cfList = document.getElementById("newProdCustomFieldsList");
+      if (cfList) {
+        cfList.innerHTML = "";
+        if (Array.isArray(p.customFields) && p.customFields.length > 0) {
+          p.customFields.forEach(cf => addNewProdCustomFieldRow(cf.label || "", cf.placeholder || ""));
+        } else if (p.needInviteCode) {
+          addNewProdCustomFieldRow("邀请码", "请输入您的专属邀请码");
+        }
+      }
+
+      populateProductZoneSelect(p.zone || "muse");
+      const cfg = stockConfigMap[p.id] || {};
+      const previews = {
+        newProdIcon: { url: getProductIcon(p), defaultHint: "点击更换照片（不选保留原图）" },
+        newProdAlipay: { url: cfg.alipayQr || "", defaultHint: "选填（不选保留原码）" },
+        newProdWechat: { url: cfg.wechatQr || "", defaultHint: "选填（不选保留原码）" }
+      };
+      ["newProdIcon", "newProdAlipay", "newProdWechat"].forEach(prefix => {
+        const f = document.getElementById(`${prefix}File`);
+        const box = document.getElementById(`${prefix}Box`);
+        const img = document.getElementById(`${prefix}Preview`);
+        const hint = document.getElementById(`${prefix}Hint`);
+        const info = previews[prefix];
+        if (f) f.value = "";
+        if (info.url) {
+          if (img) img.src = info.url;
+          if (box) box.classList.add("has-preview");
+          if (hint) hint.textContent = "点击更换";
+        } else {
+          if (img) img.src = "";
+          if (box) box.classList.remove("has-preview");
+          if (hint) hint.textContent = info.defaultHint;
+        }
       });
       document.getElementById("createProductModalMask").classList.add("open");
     }
@@ -2395,20 +2468,30 @@
       if (isNaN(priceNum) || priceNum <= 0) { alert("请输入大于 0 的有效价格！"); return; }
       if (zoneSel === "__custom__" && !customZoneName) { alert("请输入新栏目名称！"); return; }
 
+      const isEdit = Boolean(editingProductId);
       const btn = document.getElementById("createProdSubmitBtn");
       btn.disabled = true;
-      btn.textContent = "正在上传并上架...";
+      btn.textContent = isEdit ? "正在保存修改..." : "正在上传并上架...";
       try {
-        const prodId = `custom_${Date.now()}`;
-        const iconUrl = iconFile ? await uploadShopImageFile(iconFile, `icon_${prodId}`) : "./images/muse-icon.png";
-        const alipayUrl = alipayFile ? await uploadShopImageFile(alipayFile, `qr_${prodId}_alipay`) : "";
-        const wechatUrl = wechatFile ? await uploadShopImageFile(wechatFile, `qr_${prodId}_wechat`) : "";
+        const prodId = isEdit ? editingProductId : `custom_${Date.now()}`;
+        const existingProd = isEdit ? getAllShopProducts().find(item => item.id === prodId) : null;
+        const prevCfg = (isEdit && stockConfigMap[prodId]) ? stockConfigMap[prodId] : {};
+
+        const iconUrl = iconFile
+          ? await uploadShopImageFile(iconFile, `icon_${prodId}`)
+          : (isEdit && existingProd ? getProductIcon(existingProd) : "./images/muse-icon.png");
+        const alipayUrl = alipayFile
+          ? await uploadShopImageFile(alipayFile, `qr_${prodId}_alipay`)
+          : (isEdit ? (prevCfg.alipayQr || "") : "");
+        const wechatUrl = wechatFile
+          ? await uploadShopImageFile(wechatFile, `qr_${prodId}_wechat`)
+          : (isEdit ? (prevCfg.wechatQr || "") : "");
 
         const zoneKey = zoneSel === "__custom__" ? `zone_${Date.now()}` : zoneSel;
         const zoneLabel = zoneSel === "__custom__" ? customZoneName : selectedZoneText;
         const formattedPrice = `¥${priceNum.toFixed(2)}`;
 
-        const newProduct = {
+        const updatedFields = {
           id: prodId,
           zone: zoneKey,
           zoneLabel,
@@ -2419,36 +2502,66 @@
           needInviteCode: false,
           price: formattedPrice,
           defaultStock: stockNum,
-          icon: iconUrl,
-          isCustom: true
+          icon: iconUrl
         };
 
         const nextMap = { ...stockConfigMap };
-        const prevCustom = Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : [];
-        nextMap.__customProducts = [...prevCustom, newProduct];
-        nextMap[prodId] = {
-          stock: stockNum,
-          since: new Date().toISOString(),
-          price: formattedPrice,
-          icon: iconUrl,
-          ...(alipayUrl ? { alipayQr: alipayUrl } : {}),
-          ...(wechatUrl ? { wechatQr: wechatUrl } : {})
-        };
+        if (isEdit) {
+          const prevCustom = Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : [];
+          const customIdx = prevCustom.findIndex(item => item.id === prodId);
+          if (customIdx >= 0) {
+            const nextCustom = [...prevCustom];
+            nextCustom[customIdx] = { ...prevCustom[customIdx], ...updatedFields, isCustom: true };
+            nextMap.__customProducts = nextCustom;
+          }
+          const prevOverrides = (nextMap.__productOverrides && typeof nextMap.__productOverrides === "object")
+            ? nextMap.__productOverrides
+            : {};
+          nextMap.__productOverrides = {
+            ...prevOverrides,
+            [prodId]: { ...(prevOverrides[prodId] || {}), ...updatedFields }
+          };
+          nextMap[prodId] = {
+            ...prevCfg,
+            stock: stockNum,
+            since: new Date().toISOString(),
+            price: formattedPrice,
+            icon: iconUrl,
+            ...(alipayUrl ? { alipayQr: alipayUrl } : {}),
+            ...(wechatUrl ? { wechatQr: wechatUrl } : {})
+          };
+        } else {
+          const prevCustom = Array.isArray(nextMap.__customProducts) ? nextMap.__customProducts : [];
+          nextMap.__customProducts = [...prevCustom, { ...updatedFields, isCustom: true }];
+          nextMap[prodId] = {
+            stock: stockNum,
+            since: new Date().toISOString(),
+            price: formattedPrice,
+            icon: iconUrl,
+            ...(alipayUrl ? { alipayQr: alipayUrl } : {}),
+            ...(wechatUrl ? { wechatQr: wechatUrl } : {})
+          };
+        }
 
         const ok = await saveStockConfigMap(nextMap);
         if (!ok) {
-          alert("上架商品失败，请稍后重试！");
+          alert(isEdit ? "保存商品修改失败，请稍后重试！" : "上架商品失败，请稍后重试！");
           return;
         }
+        editingProductId = null;
         closeCreateProductModal();
         renderProductsPanel();
-        showToast(IS_LOCAL_PREVIEW ? `✅ [本地测试] 已上架新商品：${name}` : `✅ 已上架新商品：${name}（5秒内同步前台）`);
+        showToast(
+          isEdit
+            ? (IS_LOCAL_PREVIEW ? `✅ [本地测试] 已保存商品修改：${name}` : `✅ 已保存商品修改：${name}（5秒内同步前台）`)
+            : (IS_LOCAL_PREVIEW ? `✅ [本地测试] 已上架新商品：${name}` : `✅ 已上架新商品：${name}（5秒内同步前台）`)
+        );
         if (!IS_LOCAL_PREVIEW) await loadAll();
       } catch (e) {
         alert("图片上传或保存失败，请稍后重试！");
       } finally {
         btn.disabled = false;
-        btn.textContent = "创建并上架商品";
+        btn.textContent = editingProductId ? "保存商品修改" : "创建并上架商品";
       }
     }
 
