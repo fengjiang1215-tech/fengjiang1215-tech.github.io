@@ -2775,9 +2775,24 @@
       const museBlock = document.getElementById("zone-muse");
       const geminiBlock = document.getElementById("zone-gemini");
       const customSlot = document.getElementById("customZonesSlot");
-      if (museBlock) museBlock.style.display = (activeZoneFilter === "all" || activeZoneFilter === "muse") ? "" : "none";
-      if (geminiBlock) geminiBlock.style.display = (activeZoneFilter === "all" || activeZoneFilter === "gemini") ? "" : "none";
-      if (customSlot) customSlot.style.display = (activeZoneFilter === "all" || (activeZoneFilter !== "muse" && activeZoneFilter !== "gemini")) ? "" : "none";
+      if (museBlock) {
+        const hasMuse = museBlock.dataset.hasItems !== "0";
+        museBlock.style.display = (hasMuse && (activeZoneFilter === "all" || activeZoneFilter === "muse")) ? "" : "none";
+      }
+      if (geminiBlock) {
+        const hasGemini = geminiBlock.dataset.hasItems !== "0";
+        geminiBlock.style.display = (hasGemini && (activeZoneFilter === "all" || activeZoneFilter === "gemini")) ? "" : "none";
+      }
+      if (customSlot) {
+        const customBlocks = customSlot.querySelectorAll(".zone-block[data-zone]");
+        let anyCustomVisible = false;
+        customBlocks.forEach(block => {
+          const show = (activeZoneFilter === "all" || activeZoneFilter === block.dataset.zone);
+          block.style.display = show ? "" : "none";
+          if (show) anyCustomVisible = true;
+        });
+        customSlot.style.display = anyCustomVisible ? "" : "none";
+      }
 
       document.querySelectorAll(".prod-card").forEach(card => {
         if (!storeSearchKeyword) {
@@ -3686,29 +3701,69 @@
       const museZone = document.getElementById("zone-muse");
       const museSlot = document.getElementById("productsSlot");
       if (museSlot) museSlot.innerHTML = buildProductCardsHtml(museList);
-      if (museZone) museZone.style.display = museList.length ? "" : "none";
+      if (museZone) {
+        museZone.dataset.hasItems = museList.length ? "1" : "0";
+        museZone.style.display = museList.length ? "" : "none";
+      }
 
       const geminiList = allProds.filter(p => p.zone === "gemini");
       const geminiZone = document.getElementById("zone-gemini");
       const geminiSlot = document.getElementById("geminiProductsSlot");
       if (geminiSlot) geminiSlot.innerHTML = buildProductCardsHtml(geminiList);
-      if (geminiZone) geminiZone.style.display = geminiList.length ? "" : "none";
+      if (geminiZone) {
+        geminiZone.dataset.hasItems = geminiList.length ? "1" : "0";
+        geminiZone.style.display = geminiList.length ? "" : "none";
+      }
+      const extraZones = new Map();
+      allProds.forEach(p => {
+        if (p.zone !== "muse" && p.zone !== "gemini") {
+          if (!extraZones.has(p.zone)) extraZones.set(p.zone, { key: p.zone, title: p.zoneLabel || p.zone, items: [] });
+          extraZones.get(p.zone).items.push(p);
+        }
+      });
       const customZonesSlot = document.getElementById("customZonesSlot");
       if (customZonesSlot) {
-        const extraZones = new Map();
-        allProds.forEach(p => {
-          if (p.zone !== "muse" && p.zone !== "gemini") {
-            if (!extraZones.has(p.zone)) extraZones.set(p.zone, { title: p.zoneLabel || p.zone, items: [] });
-            extraZones.get(p.zone).items.push(p);
-          }
-        });
         customZonesSlot.innerHTML = Array.from(extraZones.values()).map(z => `
-          <div class="zone-block">
-            <div class="zone-title serif">✨ ${z.title}</div>
+          <div class="zone-block" data-zone="${escapeHtml(z.key)}">
+            <div class="zone-title serif">✨ ${escapeHtml(z.title)}</div>
             <div class="product-grid">${buildProductCardsHtml(z.items)}</div>
           </div>
         `).join("");
       }
+
+      // 动态更新顶部专区筛选栏：只显示当前仍有商品的专区；商品删光后自动移除该专区
+      const zoneNav = document.getElementById("storeZoneNav");
+      if (zoneNav) {
+        const navZones = [];
+        if (museList.length > 0) navZones.push({ key: "muse", label: "⚡ Muse 专区" });
+        if (geminiList.length > 0) navZones.push({ key: "gemini", label: "💎 Gemini 专区" });
+        extraZones.forEach(z => {
+          if (z.items.length > 0) {
+            const cleanTitle = String(z.title || z.key).trim();
+            navZones.push({ key: z.key, label: cleanTitle.startsWith("✨") ? cleanTitle : `✨ ${cleanTitle}` });
+          }
+        });
+        if (activeZoneFilter !== "all" && !navZones.some(z => z.key === activeZoneFilter)) {
+          activeZoneFilter = "all";
+        }
+        zoneNav.innerHTML = "";
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "zone-btn" + (activeZoneFilter === "all" ? " active" : "");
+        allBtn.textContent = "全部商品";
+        allBtn.onclick = () => setStoreZoneFilter("all", allBtn);
+        zoneNav.appendChild(allBtn);
+
+        navZones.forEach(z => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "zone-btn" + (activeZoneFilter === z.key ? " active" : "");
+          btn.textContent = z.label;
+          btn.onclick = () => setStoreZoneFilter(z.key, btn);
+          zoneNav.appendChild(btn);
+        });
+      }
+      applyCatalogFilters();
     }
     renderProducts();
     syncProductStocks();
