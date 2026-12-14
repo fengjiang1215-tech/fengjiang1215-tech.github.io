@@ -3010,6 +3010,12 @@
         img.src = msg.image_url;
         img.alt = "聊天图片";
         img.onclick = () => window.open(msg.image_url, "_blank");
+        img.onerror = () => {
+          const tip = document.createElement("div");
+          tip.style.cssText = "font-size:12px;color:#b45309;background:rgba(254,243,199,0.85);padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,0.35);";
+          tip.textContent = "⚠️ 图片加载失败或为空文件，请重新保存/截图后发送";
+          img.replaceWith(tip);
+        };
         bubble.appendChild(img);
       }
       if (msg.content) {
@@ -3328,6 +3334,11 @@
         e.target.value = "";
         return;
       }
+      if (file.size === 0) {
+        alert("所选图片为空文件或尚未下载完成，请重新保存/截图后再发送。");
+        e.target.value = "";
+        return;
+      }
       if (file.size > 3 * 1024 * 1024) {
         alert("图片大小不能超过 3MB。");
         e.target.value = "";
@@ -3343,23 +3354,31 @@
       chatSendBtn.disabled = true;
       chatStatus.textContent = "● 正在上传图片...";
       try {
+        const buf = await file.arrayBuffer();
+        if (!buf || buf.byteLength === 0) {
+          alert("无法读取图片内容（空文件），请重新保存或截图后再试。");
+          return;
+        }
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
         const filePath = `${sessionId}/${Date.now()}.${ext}`;
+        const mimeType = file.type || "image/jpeg";
         const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
           method: "POST",
           headers: {
             apikey: SUPABASE_KEY,
             Authorization: `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": file.type || "image/jpeg"
+            "Content-Type": mimeType
           },
-          body: file
+          body: new Blob([buf], { type: mimeType })
         });
         if (uploadRes.ok) {
           const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
           await sendMessage("", publicUrl);
         } else {
-          alert("图片上传失败，请确认已在 Supabase 运行初始化 SQL。");
+          alert("图片上传失败，请稍后重试。");
         }
+      } catch {
+        alert("读取或上传图片失败，请重新保存/截图后再试。");
       } finally {
         chatFileInput.value = "";
         chatSendBtn.disabled = false;
