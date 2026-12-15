@@ -2399,6 +2399,67 @@
       .chat-box { height: calc(100dvh - 210px) !important; min-height: 340px !important; }
       .modal-box { width: calc(100vw - 24px) !important; max-width: 100% !important; padding: 16px 14px !important; }
     }
+
+    /* 右下角悬浮快捷入口（订单查询 + 在线客服） */
+    .quick-dock {
+      position: fixed;
+      right: 22px;
+      bottom: 26px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quick-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    body:not(.theme-light) .quick-dock-btn {
+      background: rgba(24, 24, 32, 0.92);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+    .quick-dock-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.22);
+    }
+    .quick-dock-btn.primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34);
+    }
+    .quick-dock-btn.primary:hover {
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.46);
+    }
+    .quick-dock-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .quick-dock { right: 14px; bottom: 18px; }
+      .quick-dock-btn { padding: 9px 13px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -2573,8 +2634,11 @@
         <input type="email" id="authEmailInput" placeholder="例如：name@example.com" autocomplete="email" oninput="validateAuthFormState()" />
         <div id="authEmailHint" style="font-size:11.5px;color:var(--c-danger-text);min-height:16px;margin-top:4px;"></div>
       </div>
-      <div class="client-auth-field">
-        <label for="authPwdInput">账号密码（至少 6 位）</label>
+      <div class="client-auth-field" id="authPwdField">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <label for="authPwdInput" style="margin-bottom:0;">账号密码（至少 6 位）</label>
+          <button type="button" id="forgotPwdLinkBtn" onclick="openForgotPwdMode()" style="border:none;background:transparent;color:#6366f1;font-size:12px;font-weight:700;cursor:pointer;padding:0;">忘记密码？</button>
+        </div>
         <div style="position:relative;display:flex;align-items:center;">
           <input type="password" id="authPwdInput" placeholder="请输入密码" autocomplete="current-password" style="padding-right:44px;" oninput="validateAuthFormState()" onkeydown="if(event.key==='Enter') submitClientAuth()" />
           <button type="button" id="togglePwdBtn" onclick="toggleAuthPwdVisibility()" title="显示/隐藏密码" style="position:absolute;right:8px;border:none;background:transparent;color:var(--c-text-2);cursor:pointer;padding:4px 6px;font-size:12px;font-weight:600;border-radius:6px;">显示</button>
@@ -2588,6 +2652,32 @@
         </div>
         <div style="font-size:11.5px;color:var(--c-text-3);margin-top:6px;">请先填写真实邮箱与密码，点击右侧「获取验证码」查收真实邮件。</div>
       </div>
+
+      <!-- 忘记密码 / 邮箱重置密码面板 -->
+      <div id="forgotPwdPanel" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span style="font-size:14px;font-weight:800;color:var(--c-text);">🔑 邮箱重置密码</span>
+          <button type="button" onclick="closeForgotPwdMode()" style="border:none;background:transparent;color:#6366f1;font-size:12px;font-weight:700;cursor:pointer;">← 返回账号登录</button>
+        </div>
+        <div class="client-auth-field" id="resetEmailFieldWrap">
+          <label for="resetEmailInput">注册过的电子邮箱</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="email" id="resetEmailInput" placeholder="输入您注册时的邮箱" autocomplete="email" style="flex:1;" />
+            <button type="button" id="sendResetMailBtn" class="hero-btn-secondary" style="padding:10px 12px;font-size:12px;white-space:nowrap;flex-shrink:0;" onclick="sendPasswordResetEmail()">发送重置邮件</button>
+          </div>
+        </div>
+        <div class="client-auth-field" id="resetOtpFieldWrap">
+          <label for="resetOtpInput">邮件中的 6 位重置验证码（若点邮件链接进入则无需填写）</label>
+          <input type="text" id="resetOtpInput" placeholder="输入邮箱收到的 6 位验证码" maxlength="8" inputmode="numeric" />
+        </div>
+        <div class="client-auth-field">
+          <label for="resetNewPwdInput">设置新密码（至少 6 位）</label>
+          <input type="password" id="resetNewPwdInput" placeholder="请输入新密码" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitPasswordReset()" />
+        </div>
+        <div class="client-auth-err" id="resetPwdMsg" style="min-height:18px;"></div>
+        <button type="button" class="hero-btn-primary" id="submitResetPwdBtn" style="width:100%;" onclick="submitPasswordReset()">确认重置密码</button>
+      </div>
+
       <div class="client-auth-err" id="clientAuthErr"></div>
       <button type="button" class="hero-btn-primary" id="clientAuthSubmitBtn" style="width:100%;" disabled onclick="submitClientAuth()">登录进入</button>
     </div>
@@ -2775,24 +2865,9 @@
       const museBlock = document.getElementById("zone-muse");
       const geminiBlock = document.getElementById("zone-gemini");
       const customSlot = document.getElementById("customZonesSlot");
-      if (museBlock) {
-        const hasMuse = museBlock.dataset.hasItems !== "0";
-        museBlock.style.display = (hasMuse && (activeZoneFilter === "all" || activeZoneFilter === "muse")) ? "" : "none";
-      }
-      if (geminiBlock) {
-        const hasGemini = geminiBlock.dataset.hasItems !== "0";
-        geminiBlock.style.display = (hasGemini && (activeZoneFilter === "all" || activeZoneFilter === "gemini")) ? "" : "none";
-      }
-      if (customSlot) {
-        const customBlocks = customSlot.querySelectorAll(".zone-block[data-zone]");
-        let anyCustomVisible = false;
-        customBlocks.forEach(block => {
-          const show = (activeZoneFilter === "all" || activeZoneFilter === block.dataset.zone);
-          block.style.display = show ? "" : "none";
-          if (show) anyCustomVisible = true;
-        });
-        customSlot.style.display = anyCustomVisible ? "" : "none";
-      }
+      if (museBlock) museBlock.style.display = (activeZoneFilter === "all" || activeZoneFilter === "muse") ? "" : "none";
+      if (geminiBlock) geminiBlock.style.display = (activeZoneFilter === "all" || activeZoneFilter === "gemini") ? "" : "none";
+      if (customSlot) customSlot.style.display = (activeZoneFilter === "all" || (activeZoneFilter !== "muse" && activeZoneFilter !== "gemini")) ? "" : "none";
 
       document.querySelectorAll(".prod-card").forEach(card => {
         if (!storeSearchKeyword) {
@@ -3025,12 +3100,6 @@
         img.src = msg.image_url;
         img.alt = "聊天图片";
         img.onclick = () => window.open(msg.image_url, "_blank");
-        img.onerror = () => {
-          const tip = document.createElement("div");
-          tip.style.cssText = "font-size:12px;color:#b45309;background:rgba(254,243,199,0.85);padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,0.35);";
-          tip.textContent = "⚠️ 图片加载失败或为空文件，请重新保存/截图后发送";
-          img.replaceWith(tip);
-        };
         bubble.appendChild(img);
       }
       if (msg.content) {
@@ -3349,11 +3418,6 @@
         e.target.value = "";
         return;
       }
-      if (file.size === 0) {
-        alert("所选图片为空文件或尚未下载完成，请重新保存/截图后再发送。");
-        e.target.value = "";
-        return;
-      }
       if (file.size > 3 * 1024 * 1024) {
         alert("图片大小不能超过 3MB。");
         e.target.value = "";
@@ -3369,31 +3433,23 @@
       chatSendBtn.disabled = true;
       chatStatus.textContent = "● 正在上传图片...";
       try {
-        const buf = await file.arrayBuffer();
-        if (!buf || buf.byteLength === 0) {
-          alert("无法读取图片内容（空文件），请重新保存或截图后再试。");
-          return;
-        }
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
         const filePath = `${sessionId}/${Date.now()}.${ext}`;
-        const mimeType = file.type || "image/jpeg";
         const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
           method: "POST",
           headers: {
             apikey: SUPABASE_KEY,
             Authorization: `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": mimeType
+            "Content-Type": file.type || "image/jpeg"
           },
-          body: new Blob([buf], { type: mimeType })
+          body: file
         });
         if (uploadRes.ok) {
           const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
           await sendMessage("", publicUrl);
         } else {
-          alert("图片上传失败，请稍后重试。");
+          alert("图片上传失败，请确认已在 Supabase 运行初始化 SQL。");
         }
-      } catch {
-        alert("读取或上传图片失败，请重新保存/截图后再试。");
       } finally {
         chatFileInput.value = "";
         chatSendBtn.disabled = false;
@@ -3701,69 +3757,29 @@
       const museZone = document.getElementById("zone-muse");
       const museSlot = document.getElementById("productsSlot");
       if (museSlot) museSlot.innerHTML = buildProductCardsHtml(museList);
-      if (museZone) {
-        museZone.dataset.hasItems = museList.length ? "1" : "0";
-        museZone.style.display = museList.length ? "" : "none";
-      }
+      if (museZone) museZone.style.display = museList.length ? "" : "none";
 
       const geminiList = allProds.filter(p => p.zone === "gemini");
       const geminiZone = document.getElementById("zone-gemini");
       const geminiSlot = document.getElementById("geminiProductsSlot");
       if (geminiSlot) geminiSlot.innerHTML = buildProductCardsHtml(geminiList);
-      if (geminiZone) {
-        geminiZone.dataset.hasItems = geminiList.length ? "1" : "0";
-        geminiZone.style.display = geminiList.length ? "" : "none";
-      }
-      const extraZones = new Map();
-      allProds.forEach(p => {
-        if (p.zone !== "muse" && p.zone !== "gemini") {
-          if (!extraZones.has(p.zone)) extraZones.set(p.zone, { key: p.zone, title: p.zoneLabel || p.zone, items: [] });
-          extraZones.get(p.zone).items.push(p);
-        }
-      });
+      if (geminiZone) geminiZone.style.display = geminiList.length ? "" : "none";
       const customZonesSlot = document.getElementById("customZonesSlot");
       if (customZonesSlot) {
+        const extraZones = new Map();
+        allProds.forEach(p => {
+          if (p.zone !== "muse" && p.zone !== "gemini") {
+            if (!extraZones.has(p.zone)) extraZones.set(p.zone, { title: p.zoneLabel || p.zone, items: [] });
+            extraZones.get(p.zone).items.push(p);
+          }
+        });
         customZonesSlot.innerHTML = Array.from(extraZones.values()).map(z => `
-          <div class="zone-block" data-zone="${escapeHtml(z.key)}">
-            <div class="zone-title serif">✨ ${escapeHtml(z.title)}</div>
+          <div class="zone-block">
+            <div class="zone-title serif">✨ ${z.title}</div>
             <div class="product-grid">${buildProductCardsHtml(z.items)}</div>
           </div>
         `).join("");
       }
-
-      // 动态更新顶部专区筛选栏：只显示当前仍有商品的专区；商品删光后自动移除该专区
-      const zoneNav = document.getElementById("storeZoneNav");
-      if (zoneNav) {
-        const navZones = [];
-        if (museList.length > 0) navZones.push({ key: "muse", label: "⚡ Muse 专区" });
-        if (geminiList.length > 0) navZones.push({ key: "gemini", label: "💎 Gemini 专区" });
-        extraZones.forEach(z => {
-          if (z.items.length > 0) {
-            const cleanTitle = String(z.title || z.key).trim();
-            navZones.push({ key: z.key, label: cleanTitle.startsWith("✨") ? cleanTitle : `✨ ${cleanTitle}` });
-          }
-        });
-        if (activeZoneFilter !== "all" && !navZones.some(z => z.key === activeZoneFilter)) {
-          activeZoneFilter = "all";
-        }
-        zoneNav.innerHTML = "";
-        const allBtn = document.createElement("button");
-        allBtn.type = "button";
-        allBtn.className = "zone-btn" + (activeZoneFilter === "all" ? " active" : "");
-        allBtn.textContent = "全部商品";
-        allBtn.onclick = () => setStoreZoneFilter("all", allBtn);
-        zoneNav.appendChild(allBtn);
-
-        navZones.forEach(z => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-btn" + (activeZoneFilter === z.key ? " active" : "");
-          btn.textContent = z.label;
-          btn.onclick = () => setStoreZoneFilter(z.key, btn);
-          zoneNav.appendChild(btn);
-        });
-      }
-      applyCatalogFilters();
     }
     renderProducts();
     syncProductStocks();
@@ -4752,6 +4768,235 @@
       const btn = document.getElementById("clientThemeBtn");
       if (btn) btn.textContent = isLight ? "☀️ 浅色" : "🌙 深色";
     }
+  </script>
+  <!-- 右下角悬浮快捷入口（订单查询 + 在线客服） -->
+  <div class="quick-dock" aria-label="快捷入口">
+    <button type="button" class="quick-dock-btn" onclick="goToSlide(1)">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      <span>订单查询</span>
+    </button>
+    <button type="button" class="quick-dock-btn primary" onclick="goToSlide(2)">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>在线客服</span>
+    </button>
+  </div>
+  <script>
+    // 忘记密码 / 邮箱重置密码完整逻辑（支持 6 位验证码重置 + 邮件重置链接跳转）
+    let recoveryAccessTokenFromLink = "";
+    let resetCooldownSec = 0;
+    let resetCooldownTimer = null;
+
+    function openForgotPwdMode(fromLinkToken) {
+      recoveryAccessTokenFromLink = fromLinkToken || "";
+      const tabs = document.querySelector(".client-auth-tabs");
+      const emailField = document.getElementById("authEmailInput")?.closest(".client-auth-field");
+      const pwdField = document.getElementById("authPwdField");
+      const otpWrap = document.getElementById("authOtpWrap");
+      const errEl = document.getElementById("clientAuthErr");
+      const submitBtn = document.getElementById("clientAuthSubmitBtn");
+      const panel = document.getElementById("forgotPwdPanel");
+
+      if (tabs) tabs.style.display = "none";
+      if (emailField) emailField.style.display = "none";
+      if (pwdField) pwdField.style.display = "none";
+      if (otpWrap) otpWrap.style.display = "none";
+      if (errEl) errEl.style.display = "none";
+      if (submitBtn) submitBtn.style.display = "none";
+      if (panel) panel.style.display = "block";
+
+      const curEmail = (document.getElementById("authEmailInput")?.value || "").trim();
+      const resetEmailInput = document.getElementById("resetEmailInput");
+      if (resetEmailInput && curEmail && !resetEmailInput.value) {
+        resetEmailInput.value = curEmail;
+      }
+
+      const isLinkMode = Boolean(recoveryAccessTokenFromLink);
+      const emailWrap = document.getElementById("resetEmailFieldWrap");
+      const otpFieldWrap = document.getElementById("resetOtpFieldWrap");
+      const msgEl = document.getElementById("resetPwdMsg");
+      if (emailWrap) emailWrap.style.display = isLinkMode ? "none" : "block";
+      if (otpFieldWrap) otpFieldWrap.style.display = isLinkMode ? "none" : "block";
+      if (msgEl) {
+        msgEl.style.color = isLinkMode ? "var(--c-success-text)" : "var(--c-danger-text)";
+        msgEl.textContent = isLinkMode ? "✅ 已通过重置邮件验证，请直接设置您的新密码。" : "";
+      }
+    }
+
+    function closeForgotPwdMode() {
+      recoveryAccessTokenFromLink = "";
+      const tabs = document.querySelector(".client-auth-tabs");
+      const emailField = document.getElementById("authEmailInput")?.closest(".client-auth-field");
+      const pwdField = document.getElementById("authPwdField");
+      const errEl = document.getElementById("clientAuthErr");
+      const submitBtn = document.getElementById("clientAuthSubmitBtn");
+      const panel = document.getElementById("forgotPwdPanel");
+
+      if (panel) panel.style.display = "none";
+      if (tabs) tabs.style.display = "";
+      if (emailField) emailField.style.display = "";
+      if (pwdField) pwdField.style.display = "";
+      if (errEl) errEl.style.display = "";
+      if (submitBtn) submitBtn.style.display = "";
+      if (typeof switchClientAuthTab === "function") switchClientAuthTab("login");
+    }
+
+    async function sendPasswordResetEmail() {
+      const email = (document.getElementById("resetEmailInput")?.value || "").trim().toLowerCase();
+      const msgEl = document.getElementById("resetPwdMsg");
+      const btn = document.getElementById("sendResetMailBtn");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msgEl.style.color = "var(--c-danger-text)";
+        msgEl.textContent = "请输入正确的注册邮箱地址。";
+        return;
+      }
+      if (resetCooldownSec > 0) return;
+
+      btn.disabled = true;
+      btn.textContent = "发送中...";
+      msgEl.textContent = "";
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          },
+          body: JSON.stringify({ email, redirect_to: redirectTo })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          msgEl.style.color = "var(--c-danger-text)";
+          const raw = String(data.msg || data.error_description || data.message || "");
+          msgEl.textContent = raw.toLowerCase().includes("rate limit")
+            ? "发送过于频繁，请稍后再试。"
+            : (raw || "发送重置邮件失败，请确认该邮箱已注册。");
+          btn.disabled = false;
+          btn.textContent = "发送重置邮件";
+          return;
+        }
+        msgEl.style.color = "var(--c-success-text)";
+        msgEl.textContent = "✅ 重置邮件已发送！请查收邮箱中的 6 位验证码（或直接点击邮件内的重置链接）。";
+        resetCooldownSec = 60;
+        if (resetCooldownTimer) clearInterval(resetCooldownTimer);
+        btn.textContent = `${resetCooldownSec}s 后重发`;
+        resetCooldownTimer = setInterval(() => {
+          resetCooldownSec--;
+          if (resetCooldownSec <= 0) {
+            clearInterval(resetCooldownTimer);
+            resetCooldownTimer = null;
+            btn.disabled = false;
+            btn.textContent = "发送重置邮件";
+          } else {
+            btn.textContent = `${resetCooldownSec}s 后重发`;
+          }
+        }, 1000);
+      } catch {
+        msgEl.style.color = "var(--c-danger-text)";
+        msgEl.textContent = "网络异常，请稍后重试。";
+        btn.disabled = false;
+        btn.textContent = "发送重置邮件";
+      }
+    }
+
+    async function submitPasswordReset() {
+      const email = (document.getElementById("resetEmailInput")?.value || "").trim().toLowerCase();
+      const otp = (document.getElementById("resetOtpInput")?.value || "").trim();
+      const newPwd = document.getElementById("resetNewPwdInput")?.value || "";
+      const msgEl = document.getElementById("resetPwdMsg");
+      const btn = document.getElementById("submitResetPwdBtn");
+
+      if (!newPwd || newPwd.length < 6) {
+        msgEl.style.color = "var(--c-danger-text)";
+        msgEl.textContent = "新密码长度不能少于 6 位。";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "重置中...";
+      try {
+        let token = recoveryAccessTokenFromLink;
+        if (!token) {
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            msgEl.style.color = "var(--c-danger-text)";
+            msgEl.textContent = "请输入您注册时的邮箱。";
+            return;
+          }
+          if (otp.length < 6) {
+            msgEl.style.color = "var(--c-danger-text)";
+            msgEl.textContent = "请先发送重置邮件，并输入邮件中的 6 位验证码。";
+            return;
+          }
+          const verifyRes = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`
+            },
+            body: JSON.stringify({ email, token: otp, type: "recovery" })
+          });
+          const verifyData = await verifyRes.json().catch(() => ({}));
+          if (!verifyRes.ok || !verifyData.access_token) {
+            msgEl.style.color = "var(--c-danger-text)";
+            msgEl.textContent = "验证码无效或已过期，请重新获取重置邮件。";
+            return;
+          }
+          token = verifyData.access_token;
+        }
+
+        const updRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ password: newPwd })
+        });
+        const updData = await updRes.json().catch(() => ({}));
+        if (!updRes.ok) {
+          msgEl.style.color = "var(--c-danger-text)";
+          msgEl.textContent = updData.msg || updData.message || "重置密码失败，请重试。";
+          return;
+        }
+
+        if (window.location.hash && window.location.hash.includes("type=recovery")) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+        closeForgotPwdMode();
+        const emailInput = document.getElementById("authEmailInput");
+        if (emailInput && email) emailInput.value = email;
+        const pwdInput = document.getElementById("authPwdInput");
+        if (pwdInput) pwdInput.value = "";
+        const authErr = document.getElementById("clientAuthErr");
+        if (authErr) {
+          authErr.style.color = "var(--c-success-text)";
+          authErr.textContent = "✅ 密码已重置成功！请使用新密码登录。";
+        }
+        if (typeof validateAuthFormState === "function") validateAuthFormState();
+      } catch {
+        msgEl.style.color = "var(--c-danger-text)";
+        msgEl.textContent = "网络异常，请稍后重试。";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "确认重置密码";
+      }
+    }
+
+    (function checkRecoveryHashOnLoad() {
+      const hash = window.location.hash || "";
+      if (hash.includes("type=recovery") && hash.includes("access_token=")) {
+        const params = new URLSearchParams(hash.replace(/^#/, ""));
+        const token = params.get("access_token");
+        if (token) {
+          const mask = document.getElementById("clientAuthMask");
+          if (mask) mask.classList.add("open");
+          openForgotPwdMode(token);
+        }
+      }
+    })();
   </script>
 </body>
 </html>
