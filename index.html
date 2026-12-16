@@ -3086,12 +3086,70 @@
       return d.toTimeString().slice(0, 5);
     }
 
+    const recalledMsgIdSet = new Set();
+
+    function removeRecalledMessageDom(targetId) {
+      if (!targetId) return;
+      recalledMsgIdSet.add(String(targetId));
+      const el = chatMessagesEl && chatMessagesEl.querySelector(`[data-msg-id="${CSS.escape(String(targetId))}"]`);
+      if (el) el.remove();
+    }
+
+    async function recallClientMsg(msgId, createdAt, rowEl) {
+      if (!sessionId || !msgId) return;
+      if (Date.now() - new Date(createdAt).getTime() >= 120000) {
+        alert("该消息发送已超过 2 分钟，无法撤回。");
+        return;
+      }
+      removeRecalledMessageDom(msgId);
+      if (rowEl && rowEl.parentNode) rowEl.remove();
+
+      const payload = {
+        session_id: sessionId,
+        sender: "system",
+        content: `__RECALL__:${msgId}`,
+        image_url: null
+      };
+      if (IS_LOCAL_PREVIEW) {
+        const list = devReadMsgs().filter(m => String(m.id) !== String(msgId));
+        list.push({ id: Date.now(), ...payload, created_at: new Date().toISOString() });
+        devWriteMsgs(list);
+        return;
+      }
+      const headers = {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      };
+      try {
+        await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+          }),
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?id=eq.${encodeURIComponent(msgId)}`, {
+            method: "DELETE",
+            headers
+          })
+        ]);
+      } catch {}
+    }
+
     function appendMessage(msg) {
+      if (!msg) return;
+      if (msg.sender === "system" && typeof msg.content === "string" && msg.content.startsWith("__RECALL__:")) {
+        const targetId = msg.content.slice("__RECALL__:".length).trim();
+        removeRecalledMessageDom(targetId);
+        return;
+      }
+      if (recalledMsgIdSet.has(String(msg.id))) return;
       if (renderedIds.has(msg.id)) return;
       renderedIds.add(msg.id);
 
       const row = document.createElement("div");
       row.className = "msg-row " + (msg.sender === "admin" ? "admin" : "user");
+      row.dataset.msgId = String(msg.id);
 
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
@@ -3143,6 +3201,22 @@
         tm.appendChild(copyBtn);
       }
 
+      // 自己发送的消息在 2 分钟内显示「撤回」按钮
+      if (msg.sender !== "admin" && msg.created_at) {
+        const elapsed = Date.now() - new Date(msg.created_at).getTime();
+        if (elapsed < 120000) {
+          const recallBtn = document.createElement("button");
+          recallBtn.type = "button";
+          recallBtn.className = "msg-copy-btn";
+          recallBtn.style.color = "#ef4444";
+          recallBtn.textContent = "撤回";
+          recallBtn.onclick = () => recallClientMsg(msg.id, msg.created_at, row);
+          tm.appendChild(recallBtn);
+          const remainMs = Math.max(0, 120000 - elapsed);
+          setTimeout(() => { if (recallBtn.parentNode) recallBtn.remove(); }, remainMs);
+        }
+      }
+
       const isNearBottom = !chatInited || (chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight) < 80 || msg.sender === "user";
       row.appendChild(bubble);
       row.appendChild(tm);
@@ -3171,10 +3245,18 @@
           if (!res.ok) return;
           data = await res.json();
         }
+        // 先处理所有撤回指令，确保被撤回消息从双方界面彻底消失
+        data.forEach(m => {
+          if (m && m.sender === "system" && typeof m.content === "string" && m.content.startsWith("__RECALL__:")) {
+            removeRecalledMessageDom(m.content.slice("__RECALL__:".length).trim());
+          }
+        });
         let newestAdminId = maxAdminMsgId;
         let latestAdminMsg = null;
         let newAdminCount = 0;
         data.forEach(m => {
+          if (m.sender === "system" && typeof m.content === "string" && m.content.startsWith("__RECALL__:")) return;
+          if (recalledMsgIdSet.has(String(m.id))) return;
           if (m.sender === "admin" && m.id > maxAdminMsgId) {
             newAdminCount++;
             if (m.id > newestAdminId) {

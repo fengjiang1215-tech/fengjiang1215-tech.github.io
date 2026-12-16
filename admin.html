@@ -3534,8 +3534,10 @@
       const unreadMap = new Map();
       const myInternalSender = `QQ:${staffQQ}`;
 
+      syncRecalledIdsFromAllMsgs();
       allMsgs.forEach(m => {
         if (isSystemSid(m.session_id) || blockedSessions.includes(m.session_id)) return;
+        if (!isVisibleChatMsg(m)) return;
         latestMap.set(m.session_id, m);
         const lastReadId = readMap[m.session_id] || 0;
         const isIncoming = m.sender === "user" || (m.session_id === INTERNAL_SID && m.sender !== myInternalSender);
@@ -3666,13 +3668,31 @@
 
     let lastRenderedChatSig = "";
     let lastRenderedChatSid = null;
+    const recalledMsgIdSet = new Set();
+
+    function syncRecalledIdsFromAllMsgs() {
+      for (const m of allMsgs) {
+        if (m && m.sender === "system" && typeof m.content === "string" && m.content.startsWith("__RECALL__:")) {
+          const targetId = m.content.slice("__RECALL__:".length).trim();
+          if (targetId) recalledMsgIdSet.add(targetId);
+        }
+      }
+    }
+
+    function isVisibleChatMsg(m) {
+      if (!m) return false;
+      if (m.sender === "system" && typeof m.content === "string" && m.content.startsWith("__RECALL__:")) return false;
+      if (recalledMsgIdSet.has(String(m.id))) return false;
+      return true;
+    }
 
     function renderChat() {
-      const list = activeSid ? allMsgs.filter(m => m.session_id === activeSid) : [];
+      syncRecalledIdsFromAllMsgs();
+      const list = activeSid ? allMsgs.filter(m => m.session_id === activeSid && isVisibleChatMsg(m)) : [];
       const box = document.getElementById("chatList");
       const isInternal = activeSid === INTERNAL_SID;
       const myInternalSender = `QQ:${staffQQ}`;
-      const sig = `${activeSid || ""}|${list.length}|${list.length ? list[list.length - 1].id : 0}`;
+      const sig = `${activeSid || ""}|${list.length}|${list.length ? list[list.length - 1].id : 0}|r${recalledMsgIdSet.size}`;
       if (sig === lastRenderedChatSig) return;
 
       const switchedSession = activeSid !== lastRenderedChatSid;
@@ -3686,19 +3706,22 @@
         return;
       }
 
+      const nowMs = Date.now();
       box.innerHTML = list.map((m, idx) => {
         const isMine = isInternal ? (m.sender === myInternalSender) : (m.sender === "admin");
         const senderLabel = isInternal ? `客服 ${m.sender}` : (m.sender === "admin" ? "客服" : "客户");
+        const canRecall = isMine && m.created_at && (nowMs - new Date(m.created_at).getTime()) < 120000;
         return `
-          <div class="msg ${isMine ? 'admin' : 'user'}">
+          <div class="msg ${isMine ? 'admin' : 'user'}" data-msg-id="${m.id}">
             ${isInternal ? `<div class="sender-name">${senderLabel}</div>` : ''}
             <div class="bubble">
-              ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" onerror="this.outerHTML='<div style=\\'font-size:12px;color:#b45309;background:rgba(254,243,199,0.85);padding:6px 10px;border-radius:8px;border:1px solid rgba(245,158,11,0.35);\\'>⚠️ 图片为空或加载失败（请让对方重新发送）</div>'" />` : ''}
+              ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" />` : ''}
               ${m.content ? `<div class="bubble-text">${escapeHtml(m.content)}</div>` : ''}
             </div>
             <div class="time">
               <span>${isInternal ? '' : senderLabel + ' · '}${new Date(m.created_at).toTimeString().slice(0,5)}</span>
               ${m.content ? `<button type="button" class="msg-copy-btn" onclick="copyAdminBubbleText(this)">复制</button>` : ''}
+              ${canRecall ? `<button type="button" class="msg-copy-btn msg-recall-btn" data-created="${m.created_at}" style="color:#ef4444;" onclick="recallAdminMsg('${m.id}', '${m.created_at}')">撤回</button>` : ''}
             </div>
           </div>
         `;
@@ -3709,6 +3732,62 @@
         box.scrollTop = prevScrollTop;
       }
     }
+
+    async function recallAdminMsg(msgId, createdAt) {
+      if (!activeSid || !msgId) return;
+      if (Date.now() - new Date(createdAt).getTime() >= 120000) {
+        alert("该消息发送已超过 2 分钟，无法撤回。");
+        lastRenderedChatSig = "";
+        renderChat();
+        return;
+      }
+      recalledMsgIdSet.add(String(msgId));
+      lastRenderedChatSig = "";
+      renderChat();
+
+      const payload = {
+        session_id: activeSid,
+        sender: "system",
+        content: `__RECALL__:${msgId}`,
+        image_url: null
+      };
+      if (IS_LOCAL_PREVIEW) {
+        const list = devReadMsgs().filter(m => String(m.id) !== String(msgId));
+        list.push({ id: Date.now(), ...payload, created_at: new Date().toISOString() });
+        devWriteMsgs(list);
+        allMsgs = list;
+        lastRenderedChatSig = "";
+        renderChat();
+        return;
+      }
+      const headers = {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      };
+      try {
+        await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+          }),
+          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?id=eq.${encodeURIComponent(msgId)}`, {
+            method: "DELETE",
+            headers
+          })
+        ]);
+      } catch {}
+    }
+
+    // 定时清理已超过 2 分钟的撤回按钮
+    setInterval(() => {
+      const now = Date.now();
+      document.querySelectorAll("#chatList .msg-recall-btn").forEach(btn => {
+        const ts = new Date(btn.dataset.created || "").getTime();
+        if (!ts || now - ts >= 120000) btn.remove();
+      });
+    }, 5000);
 
     async function copyAdminBubbleText(btn) {
       const msgEl = btn.closest(".msg");
@@ -3824,40 +3903,22 @@
     document.getElementById("adminFile").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file || !activeSid) return;
-      if (file.size === 0) {
-        alert("所选图片为空文件，请重新选择有效图片。");
-        e.target.value = "";
-        return;
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const filePath = `admin/${Date.now()}.${ext}`;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": file.type || "image/jpeg"
+        },
+        body: file
+      });
+      if (res.ok) {
+        const url = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
+        await postReply("", url);
       }
-      try {
-        const buf = await file.arrayBuffer();
-        if (!buf || buf.byteLength === 0) {
-          alert("无法读取图片内容（空文件），请重新选择。");
-          return;
-        }
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-        const filePath = `admin/${Date.now()}.${ext}`;
-        const mimeType = file.type || "image/jpeg";
-        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/chat-images/${filePath}`, {
-          method: "POST",
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": mimeType
-          },
-          body: new Blob([buf], { type: mimeType })
-        });
-        if (res.ok) {
-          const url = `${SUPABASE_URL}/storage/v1/object/public/chat-images/${filePath}`;
-          await postReply("", url);
-        } else {
-          alert("图片上传失败，请稍后重试。");
-        }
-      } catch {
-        alert("读取或上传图片失败，请重试。");
-      } finally {
-        e.target.value = "";
-      }
+      e.target.value = "";
     });
   </script>
   <div id="appVersionTag" style="position:fixed;right:8px;bottom:4px;font-size:10px;color:rgba(255,240,204,0.35);pointer-events:none;z-index:50;font-family:monospace;">v2026.12.13.19</div>
