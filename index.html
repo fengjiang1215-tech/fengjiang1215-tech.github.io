@@ -4654,19 +4654,40 @@
 
     async function isEmailBlockedCloud(email) {
       const target = String(email || "").trim().toLowerCase();
-      if (!target) return false;
+      // 补齐公网 IP（防止进站刚几秒就点注册导致 IP 尚未拿到）
+      if (!visitorIp && !IS_LOCAL_PREVIEW) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 2500);
+          const r = await fetch("https://api64.ipify.org?format=json", { signal: ctrl.signal });
+          clearTimeout(t);
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.ip) visitorIp = String(j.ip).trim();
+          }
+        } catch {}
+      }
+      const curIp = String(visitorIp || "").trim();
+      const curFp = String(deviceFp || "").trim();
+
       let syncRows = [];
       if (IS_LOCAL_PREVIEW) {
         syncRows = devReadMsgs().filter(m => m.session_id === ADMIN_SYNC_SID);
       } else {
         const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${ADMIN_SYNC_SID}&order=created_at.asc`, { headers });
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${ADMIN_SYNC_SID}&order=created_at.desc&limit=10`, { headers });
         if (res.ok) syncRows = await res.json();
       }
       for (const row of syncRows) {
         try {
           const d = JSON.parse(row.content || "{}");
-          if (Array.isArray(d.blockedEmails) && d.blockedEmails.map(e => String(e).toLowerCase()).includes(target)) {
+          if (target && Array.isArray(d.blockedEmails) && d.blockedEmails.map(e => String(e).toLowerCase()).includes(target)) {
+            return true;
+          }
+          if (curIp && Array.isArray(d.blockedIps) && d.blockedIps.map(x => String(x).trim()).includes(curIp)) {
+            return true;
+          }
+          if (curFp && Array.isArray(d.blockedFps) && d.blockedFps.map(x => String(x).trim()).includes(curFp)) {
             return true;
           }
         } catch {}
@@ -4937,6 +4958,12 @@
       btn.textContent = "发送中...";
       msgEl.textContent = "";
       try {
+        if (typeof isEmailBlockedCloud === "function" && await isEmailBlockedCloud(email)) {
+          localStorage.setItem("xionger_is_banned", "1");
+          document.cookie = "xionger_banned=1; path=/; max-age=31536000";
+          if (typeof enforceBanLock === "function") enforceBanLock();
+          return;
+        }
         const redirectTo = window.location.origin + window.location.pathname;
         const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
           method: "POST",
