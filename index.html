@@ -4668,7 +4668,7 @@
         } catch {}
       }
       const curIp = String(visitorIp || "").trim();
-      const curFp = String(deviceFp || "").trim();
+      const curFp = String(visitorFp || "").trim();
 
       let syncRows = [];
       if (IS_LOCAL_PREVIEW) {
@@ -4697,7 +4697,7 @@
 
     async function reportUserEmailToIpLog(email) {
       if (!email) return;
-      const payload = { sid: sessionId, ip: visitorIp || "", fp: deviceFp || "", email };
+      const payload = { sid: sessionId, ip: visitorIp || "", fp: visitorFp || "", email };
       if (IS_LOCAL_PREVIEW) {
         devPushMsg({ session_id: IP_LOG_SID, sender: "system", content: JSON.stringify(payload), image_url: null });
         return;
