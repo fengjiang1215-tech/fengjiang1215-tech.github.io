@@ -1588,10 +1588,12 @@
       </div>
       <h2>熊二 AI 店铺后台</h2>
       <p>登录客服工作台以管理会话、订单与实时库存</p>
+      <label class="login-field-label" for="adminEmailInput">管理员邮箱（店铺账号）</label>
+      <input type="email" id="adminEmailInput" placeholder="请输入管理员邮箱" autocomplete="username" />
       <label class="login-field-label" for="qqInput">客服 QQ 账号</label>
       <input type="text" id="qqInput" placeholder="请输入你的 QQ 账号（必填）" />
-      <label class="login-field-label" for="pwdInput">工作台密码</label>
-      <input type="password" id="pwdInput" placeholder="请输入客服登录密码" />
+      <label class="login-field-label" for="pwdInput">管理员账号密码</label>
+      <input type="password" id="pwdInput" placeholder="请输入管理员账号密码" autocomplete="current-password" />
       <button onclick="doLogin()">进入工作台</button>
     </div>
   </div>
@@ -1647,6 +1649,7 @@
       <div class="header-actions">
         <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切换深色/浅色主题">🌙 深色</button>
         <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
+        <button class="theme-btn" id="adminLogoutBtn" onclick="logoutAdmin()">退出登录</button>
         <button class="shop-status-btn" id="shopStatusBtn" onclick="openShopStatusConfirm()">🟢 营业中</button>
       </div>
     </header>
@@ -1813,8 +1816,8 @@
 
   <script>
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
-    const ADMIN_PWD = "fjfeng20051215";
+    const SUPABASE_KEY = 'sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g'; // publishable key（公开钥匙，非密钥）
+    // 安全改造：已删除明文后台密码，改用 Supabase Auth 管理员账号登录（见 supabase-security.sql 的 is_admin()）
     const IS_LOCAL_PREVIEW = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:";
     const DEV_PREFIX = IS_LOCAL_PREVIEW ? "dev_" : "";
     const INTERNAL_SID = `${DEV_PREFIX}staff_internal_group`;
@@ -1822,6 +1825,56 @@
     const STOCK_CONFIG_SID = `${DEV_PREFIX}sys_stock_config`;
     const ADMIN_SYNC_SID = `${DEV_PREFIX}sys_admin_sync`;
     const IP_LOG_SID = `${DEV_PREFIX}sys_ip_log`;
+    // ===== 安全改造：Supabase Auth 管理员会话（记住登录 + 自动刷新）=====
+    let ADMIN_ACCESS_TOKEN = localStorage.getItem("xionger_admin_access_token") || "";
+    function saveAdminSession(data, email) {
+      ADMIN_ACCESS_TOKEN = data.access_token || "";
+      localStorage.setItem("xionger_admin_access_token", ADMIN_ACCESS_TOKEN);
+      if (data.refresh_token) localStorage.setItem("xionger_admin_refresh_token", data.refresh_token);
+      if (email) localStorage.setItem("xionger_admin_email", email);
+      localStorage.setItem("xionger_staff_logged_in", "1");
+    }
+    function clearAdminSession() {
+      ADMIN_ACCESS_TOKEN = "";
+      ["xionger_admin_access_token","xionger_admin_refresh_token","xionger_admin_email","xionger_staff_logged_in"].forEach(k=>localStorage.removeItem(k));
+    }
+    function tokenExpiringSoon(tok) {
+      try { const p = JSON.parse(atob(tok.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); return !p.exp || (p.exp*1000 - Date.now() < 120000); } catch { return true; }
+    }
+    async function refreshAdminSession() {
+      const rt = localStorage.getItem("xionger_admin_refresh_token") || "";
+      if (!rt) return false;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+          body: JSON.stringify({ refresh_token: rt })
+        });
+        const data = await res.json().catch(()=>({}));
+        if (!res.ok || !data.access_token) return false;
+        saveAdminSession(data, localStorage.getItem("xionger_admin_email") || "");
+        return true;
+      } catch { return false; }
+    }
+    async function ensureAdminSession() {
+      if (!ADMIN_ACCESS_TOKEN || tokenExpiringSoon(ADMIN_ACCESS_TOKEN)) await refreshAdminSession();
+      return ADMIN_ACCESS_TOKEN;
+    }
+    async function checkIsAdmin() {
+      await ensureAdminSession();
+      if (!ADMIN_ACCESS_TOKEN) return false;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}` },
+          body: "{}"
+        });
+        return res.ok && (await res.json()) === true;
+      } catch { return false; }
+    }
+    function logoutAdmin() { clearAdminSession(); location.reload(); }
+    setInterval(()=>{ if (ADMIN_ACCESS_TOKEN) ensureAdminSession(); }, 5*60*1000);
+
 
     function devReadMsgs() {
       try { return JSON.parse(localStorage.getItem("xionger_dev_chat_messages") || "[]"); } catch { return []; }
@@ -1931,7 +1984,7 @@
           headers: {
             "Content-Type": "application/json",
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
+            Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
           },
           body: JSON.stringify({
             session_id: ADMIN_SYNC_SID,
@@ -2043,7 +2096,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
         },
         body: JSON.stringify({
           session_id: SHOP_CONFIG_SID,
@@ -2244,7 +2297,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
         },
         body: JSON.stringify({
           session_id: STOCK_CONFIG_SID,
@@ -2323,7 +2376,7 @@
         method: "POST",
         headers: {
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`,
           "Content-Type": mime,
           "x-upsert": "true"
         },
@@ -2752,7 +2805,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
         },
         body: JSON.stringify({
           session_id: STOCK_CONFIG_SID,
@@ -2808,7 +2861,7 @@
           method: "POST",
           headers: {
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
+            Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`,
             "Content-Type": file.type || "image/jpeg",
             "x-upsert": "true"
           },
@@ -2832,7 +2885,7 @@
           headers: {
             "Content-Type": "application/json",
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
+            Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
           },
           body: JSON.stringify({
             session_id: STOCK_CONFIG_SID,
@@ -2898,7 +2951,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
         },
         body: JSON.stringify({
           session_id: STOCK_CONFIG_SID,
@@ -2934,20 +2987,29 @@
       pushAdminSyncCloud();
     }
 
-    function doLogin() {
+    async function doLogin() {
       const lockUntil = parseInt(localStorage.getItem("xionger_admin_login_lock") || "0", 10);
       if (Date.now() < lockUntil) {
         const sec = Math.ceil((lockUntil - Date.now()) / 1000);
         alert(`⚠️ 登录失败次数过多，请 ${sec} 秒后再试！`);
         return;
       }
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
       const qq = document.getElementById("qqInput").value.trim();
       const pwd = document.getElementById("pwdInput").value;
-      if (!qq) {
-        alert("请先输入你的 QQ 账号！");
-        return;
-      }
-      if (pwd !== ADMIN_PWD) {
+      if (!email) { alert("请先输入管理员邮箱！"); return; }
+      if (!qq) { alert("请先输入你的 QQ 账号！"); return; }
+      if (!pwd) { alert("请先输入管理员账号密码！"); return; }
+      let data = {};
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+          body: JSON.stringify({ email, password: pwd })
+        });
+        data = await res.json().catch(()=>({}));
+        if (!res.ok || !data.access_token) throw new Error("bad credentials");
+      } catch {
         const fails = parseInt(localStorage.getItem("xionger_admin_login_fails") || "0", 10) + 1;
         if (fails >= 5) {
           localStorage.setItem("xionger_admin_login_lock", String(Date.now() + 60000));
@@ -2955,15 +3017,20 @@
           alert("⚠️ 连续输错密码 5 次，已安全锁定登录 60 秒！");
         } else {
           localStorage.setItem("xionger_admin_login_fails", String(fails));
-          alert(`登录密码错误！（还可重试 ${5 - fails} 次）`);
+          alert(`邮箱或密码错误！（还可重试 ${5 - fails} 次）`);
         }
+        return;
+      }
+      saveAdminSession(data, email);
+      if (!(await checkIsAdmin())) {
+        clearAdminSession();
+        alert("该账号不是管理员账号，已拒绝进入后台。");
         return;
       }
       localStorage.removeItem("xionger_admin_login_fails");
       localStorage.removeItem("xionger_admin_login_lock");
       staffQQ = qq;
       localStorage.setItem("xionger_staff_qq", staffQQ);
-      localStorage.setItem("xionger_staff_logged_in", "1");
       enterDashboard();
     }
 
@@ -3006,13 +3073,14 @@
     }
 
     async function loadOrders() {
+      await ensureAdminSession();
       try {
         let orders = [];
         if (IS_LOCAL_PREVIEW) {
           orders = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]");
         } else {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?order=created_at.desc`, {
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}` }
           });
           if (!res.ok) return;
           orders = await res.json();
@@ -3171,7 +3239,7 @@
           list = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]").filter(o => o.status === "已发货");
         } else {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?status=eq.${encodeURIComponent('已发货')}`, {
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}` }
           });
           if (res.ok) list = await res.json();
         }
@@ -3201,7 +3269,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
         },
         body: JSON.stringify({ status: "已发货", delivery_info: deliveryInfo })
       });
@@ -3225,7 +3293,7 @@
       }
       await fetch(`${SUPABASE_URL}/rest/v1/orders?order_no=eq.${encodeURIComponent(orderNo)}`, {
         method: "DELETE",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}` }
       });
       showToast(`🗑️ 已删除假单 ${orderNo}`);
       await loadOrders();
@@ -3267,9 +3335,16 @@
       }, { passive: true });
     })();
 
-    if (isLoggedIn && staffQQ) {
-      enterDashboard();
-    }
+    (async function restoreAdminLogin() {
+      const savedEmail = localStorage.getItem("xionger_admin_email") || "";
+      const emailEl = document.getElementById("adminEmailInput");
+      if (emailEl && savedEmail) emailEl.value = savedEmail;
+      if (staffQQ && (await ensureAdminSession()) && (await checkIsAdmin())) {
+        enterDashboard();
+      } else if (ADMIN_ACCESS_TOKEN) {
+        clearAdminSession();
+      }
+    })();
     document.getElementById("pwdInput").addEventListener("keydown", e => {
       if (e.key === "Enter") doLogin();
     });
@@ -3294,7 +3369,7 @@
       if (fetchMsgsInFlight) return fetchMsgsInFlight;
       fetchMsgsInFlight = (async () => {
         const PAGE_SIZE = 1000;
-        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}` };
         while (true) {
           const url = `${SUPABASE_URL}/rest/v1/chat_messages?id=gt.${lastFetchedMsgId}&order=id.asc&limit=${PAGE_SIZE}`;
           const res = await fetch(url, { headers });
@@ -3318,6 +3393,7 @@
     }
 
     async function loadAll() {
+      await ensureAdminSession();
       try {
         if (IS_LOCAL_PREVIEW) {
           allMsgs = devReadMsgs();
@@ -3763,7 +3839,7 @@
       const headers = {
         "Content-Type": "application/json",
         apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
+        Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
       };
       try {
         await Promise.all([
@@ -3877,7 +3953,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`
         },
         body: JSON.stringify({
           session_id: activeSid,
@@ -3909,7 +3985,7 @@
         method: "POST",
         headers: {
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}`,
           "Content-Type": file.type || "image/jpeg"
         },
         body: file

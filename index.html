@@ -2935,8 +2935,43 @@
       localStorage.setItem("xionger_dev_chat_messages", JSON.stringify(list));
       return item;
     }
-    const SUPABASE_KEY = "sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g";
+    const SUPABASE_KEY = 'sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g'; // publishable key（公开钥匙，非密钥）
     const STOCK_START_AT = "2026-12-09T13:37:00Z";
+    // ===== 安全改造：用户会话令牌（记住登录 + 自动刷新）与 RPC 调用 =====
+    function saveClientSession(data) {
+      if (data && data.access_token) localStorage.setItem("xionger_auth_token", data.access_token);
+      if (data && data.refresh_token) localStorage.setItem("xionger_refresh_token", data.refresh_token);
+    }
+    function clientTokenExpiringSoon(tok) {
+      try { const p = JSON.parse(atob(tok.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); return !p.exp || (p.exp*1000 - Date.now() < 120000); } catch { return true; }
+    }
+    async function getClientAccessToken() {
+      let tok = localStorage.getItem("xionger_auth_token") || "";
+      if (tok && !clientTokenExpiringSoon(tok)) return tok;
+      const rt = localStorage.getItem("xionger_refresh_token") || "";
+      if (!rt) return tok;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+          body: JSON.stringify({ refresh_token: rt })
+        });
+        const data = await res.json().catch(()=>({}));
+        if (res.ok && data.access_token) { saveClientSession(data); return data.access_token; }
+      } catch {}
+      return tok;
+    }
+    async function rpcCall(fn, args, useAuth) {
+      const tok = useAuth ? await getClientAccessToken() : "";
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${tok || SUPABASE_KEY}` },
+        body: JSON.stringify(args || {})
+      });
+      if (!res.ok) throw new Error(fn + " " + res.status);
+      return res.json().catch(()=>null);
+    }
+
 
     function setCookie(name, val) {
       document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
@@ -3116,24 +3151,7 @@
         devWriteMsgs(list);
         return;
       }
-      const headers = {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      };
-      try {
-        await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify(payload)
-          }),
-          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?id=eq.${encodeURIComponent(msgId)}`, {
-            method: "DELETE",
-            headers
-          })
-        ]);
-      } catch {}
+      try { await rpcCall("recall_message", { p_msg_id: Number(msgId), p_session_id: sessionId }, sessionId.startsWith("user_")); } catch {}
     }
 
     function appendMessage(msg) {
@@ -3233,17 +3251,18 @@
         if (IS_LOCAL_PREVIEW) {
           data = devReadMsgs().filter(m => m.session_id === sessionId);
         } else {
-          const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(sessionId)}&order=created_at.asc`,
-            {
-              headers: {
-                apikey: SUPABASE_KEY,
-                Authorization: `Bearer ${SUPABASE_KEY}`
-              }
-            }
-          );
-          if (!res.ok) return;
-          data = await res.json();
+          if (sessionId.startsWith("user_")) {
+            const tok = await getClientAccessToken();
+            if (!tok) return; // 登录后才能看自己的聊天记录
+            const res = await fetch(
+              `${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(sessionId)}&order=created_at.asc`,
+              { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${tok}` } }
+            );
+            if (!res.ok) return;
+            data = await res.json();
+          } else {
+            data = await rpcCall("guest_get_chat", { p_session_id: sessionId }, false) || [];
+          }
         }
         // 先处理所有撤回指令，确保被撤回消息从双方界面彻底消失
         data.forEach(m => {
@@ -3454,24 +3473,18 @@
           });
           appendMessage(item);
         } else {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`,
-              Prefer: "return=representation"
-            },
-            body: JSON.stringify({
-              session_id: sessionId,
-              sender: "user",
-              content: content || "",
-              image_url: imageUrl
-            })
-          });
-          if (res.ok) {
-            const rows = await res.json();
-            if (rows && rows[0]) appendMessage(rows[0]);
+          if (sessionId.startsWith("user_")) {
+            const tok = await getClientAccessToken();
+            if (!tok) { alert("请先登录后再发送消息。"); return; }
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${tok}`, Prefer: "return=representation" },
+              body: JSON.stringify({ session_id: sessionId, sender: "user", content: content || "", image_url: imageUrl })
+            });
+            if (res.ok) { const rows = await res.json(); if (rows && rows[0]) appendMessage(rows[0]); }
+          } else {
+            const row = await rpcCall("guest_send_message", { p_session_id: sessionId, p_content: content || "", p_image_url: imageUrl }, false);
+            if (row) appendMessage(Array.isArray(row) ? row[0] : row);
           }
         }
       } finally {
@@ -3521,7 +3534,7 @@
           method: "POST",
           headers: {
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
+            Authorization: `Bearer ${(await getClientAccessToken()) || SUPABASE_KEY}`,
             "Content-Type": file.type || "image/jpeg"
           },
           body: file
@@ -3758,9 +3771,9 @@
           recentOrderRows = JSON.parse(localStorage.getItem("xionger_dev_orders") || "[]");
         } else {
           const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
-          const [cfgRes, ordRes] = await Promise.all([
+          const [cfgRes, ordRows] = await Promise.all([
             fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${STOCK_CONFIG_SID}&order=created_at.desc&limit=1`, { headers }),
-            fetch(`${SUPABASE_URL}/rest/v1/orders?select=product_name,created_at&created_at=gte.${encodeURIComponent(STOCK_START_AT)}`, { headers })
+            rpcCall("get_order_stock_rows", { p_since: STOCK_START_AT }, false).catch(()=>null)
           ]);
           if (cfgRes.ok) {
             const cfgRows = await cfgRes.json();
@@ -3768,8 +3781,8 @@
               try { stockConfigMap = JSON.parse(cfgRows[0].content || "{}"); } catch {}
             }
           }
-          if (ordRes && ordRes.ok) {
-            recentOrderRows = await ordRes.json();
+          if (Array.isArray(ordRows)) {
+            recentOrderRows = ordRows;
           }
         }
         const allProds = getAllProducts();
@@ -4039,15 +4052,17 @@
       localStorage.setItem(storageKey, JSON.stringify(localOrders));
 
       if (!IS_LOCAL_PREVIEW) {
-        fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          },
-          body: JSON.stringify(pendingOrder)
-        }).catch(() => {});
+        (async () => {
+          try {
+            const tok = await getClientAccessToken();
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${tok}` },
+              body: JSON.stringify(pendingOrder)
+            });
+            if (!res.ok) alert("订单同步失败，请截图联系客服确认订单是否已记录。");
+          } catch { alert("订单同步失败，请截图联系客服确认订单是否已记录。"); }
+        })();
       }
 
       // 2. 保持客户注册邮箱作为唯一聊天身份，不再被下单联系方式覆盖
@@ -4080,9 +4095,9 @@
           return;
         }
         const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
-        const [shopRes, syncRes] = await Promise.all([
+        const [shopRes, blocked] = await Promise.all([
           fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${SHOP_CONFIG_SID}&order=created_at.desc&limit=1`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${ADMIN_SYNC_SID}&order=created_at.asc`, { headers })
+          rpcCall("check_blocked", { p_email: (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase(), p_ip: visitorIp || "", p_fp: visitorFp || "", p_session_id: sessionId || "" }, false).catch(()=>false)
         ]);
         if (shopRes.ok) {
           const rows = await shopRes.json();
@@ -4094,34 +4109,7 @@
           document.documentElement.classList.toggle("scroll-locked", isClosed);
           document.body.classList.toggle("scroll-locked", isClosed);
         }
-        if (syncRes.ok) {
-          const syncRows = await syncRes.json();
-          const blockedSet = new Set();
-          const blockedIpSet = new Set();
-          const blockedFpSet = new Set();
-          const blockedEmailSet = new Set();
-          syncRows.forEach(r => {
-            try {
-              const d = JSON.parse(r.content || "{}");
-              if (Array.isArray(d.blockedSessions)) {
-                d.blockedSessions.forEach(s => blockedSet.add(s));
-              }
-              if (Array.isArray(d.blockedIps)) {
-                d.blockedIps.forEach(ip => blockedIpSet.add(ip));
-              }
-              if (Array.isArray(d.blockedFps)) {
-                d.blockedFps.forEach(fp => blockedFpSet.add(fp));
-              }
-              if (Array.isArray(d.blockedEmails)) {
-                d.blockedEmails.forEach(em => blockedEmailSet.add(String(em).toLowerCase()));
-              }
-            } catch {}
-          });
-          const activeEmail = (localStorage.getItem("xionger_user_email") || "").trim().toLowerCase();
-          if (blockedSet.has(sessionId) || (visitorIp && blockedIpSet.has(visitorIp)) || (visitorFp && blockedFpSet.has(visitorFp)) || (activeEmail && blockedEmailSet.has(activeEmail))) {
-            enforceBanLock();
-          }
-        }
+        if (blocked === true) enforceBanLock();
       } catch {}
     }
     checkShopStatus();
@@ -4163,15 +4151,7 @@
       // 更新云端订单状态为「已付款·待发货」
       if (!IS_LOCAL_PREVIEW) {
         try {
-          await fetch(`${SUPABASE_URL}/rest/v1/orders?order_no=eq.${encodeURIComponent(pendingOrder.order_no)}`, {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`
-            },
-            body: JSON.stringify({ status: "已付款·待发货" })
-          });
+          await rpcCall("mark_order_paid", { p_order_no: pendingOrder.order_no }, true);
         } catch {}
       }
 
@@ -4276,11 +4256,12 @@
       let results = [];
       if (!IS_LOCAL_PREVIEW) {
         try {
-          const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/orders?contact=eq.${encodeURIComponent(contact)}&order=created_at.desc`,
-            { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-          );
-          if (res.ok) results = await res.json();
+          const tok = await getClientAccessToken();
+          if (!tok) {
+            if (!silent) alert("请先登录后再查询订单。");
+          } else {
+            results = await rpcCall("query_my_orders", { p_contact: contact }, true) || [];
+          }
         } catch {}
       }
 
@@ -4632,6 +4613,7 @@
     function logoutClientAuth() {
       localStorage.removeItem("xionger_user_email");
       localStorage.removeItem("xionger_auth_token");
+      localStorage.removeItem("xionger_refresh_token");
       currentUserEmail = "";
       switchClientAuthTab("login");
       function bindChatSessionToEmail(email) {
@@ -4670,29 +4652,10 @@
       const curIp = String(visitorIp || "").trim();
       const curFp = String(visitorFp || "").trim();
 
-      let syncRows = [];
-      if (IS_LOCAL_PREVIEW) {
-        syncRows = devReadMsgs().filter(m => m.session_id === ADMIN_SYNC_SID);
-      } else {
-        const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${ADMIN_SYNC_SID}&order=created_at.desc&limit=10`, { headers });
-        if (res.ok) syncRows = await res.json();
-      }
-      for (const row of syncRows) {
-        try {
-          const d = JSON.parse(row.content || "{}");
-          if (target && Array.isArray(d.blockedEmails) && d.blockedEmails.map(e => String(e).toLowerCase()).includes(target)) {
-            return true;
-          }
-          if (curIp && Array.isArray(d.blockedIps) && d.blockedIps.map(x => String(x).trim()).includes(curIp)) {
-            return true;
-          }
-          if (curFp && Array.isArray(d.blockedFps) && d.blockedFps.map(x => String(x).trim()).includes(curFp)) {
-            return true;
-          }
-        } catch {}
-      }
-      return false;
+      if (IS_LOCAL_PREVIEW) return false;
+      try {
+        return (await rpcCall("check_blocked", { p_email: target, p_ip: curIp, p_fp: curFp, p_session_id: sessionId || "" }, false)) === true;
+      } catch { return false; }
     }
 
     async function reportUserEmailToIpLog(email) {
@@ -4764,7 +4727,7 @@
             errEl.textContent = "验证码无效或已过期，请核对邮件中的 6 位验证码。";
             return;
           }
-          localStorage.setItem("xionger_auth_token", data.access_token);
+          saveClientSession(data);
         } else {
           const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
             method: "POST",
@@ -4781,7 +4744,7 @@
             }
             return;
           }
-          localStorage.setItem("xionger_auth_token", data.access_token);
+          saveClientSession(data);
         }
 
         errEl.style.color = "var(--c-danger-text)";
