@@ -2936,6 +2936,9 @@
       return item;
     }
     const SUPABASE_KEY = 'sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g'; // publishable key（公开钥匙，非密钥）
+    function escapeHtml(str){return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+    function jsStr(v){return escapeHtml(JSON.stringify(String(v??"")));}
+    function safeImgUrl(u){const v=String(u||"");return (v.startsWith(`${SUPABASE_URL}/storage/v1/object/public/chat-images/`)||v.startsWith("./images/"))?v:"";}
     const STOCK_START_AT = "2026-12-09T13:37:00Z";
     // ===== 安全改造：用户会话令牌（记住登录 + 自动刷新）与 RPC 调用 =====
     function saveClientSession(data) {
@@ -3080,7 +3083,7 @@
         if (lastContact) {
           saved = `user_${lastContact}`;
         } else {
-          saved = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          saved = "guest_" + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
         }
       }
       persistSession(saved);
@@ -3098,7 +3101,7 @@
       maxAdminMsgId = 0;
       chatMessagesEl.innerHTML = `
         <div class="msg-row admin">
-          <div class="msg-bubble">已同步身份「${val}」！正在为您加载历史聊天记录...</div>
+          <div class="msg-bubble">已同步身份「${escapeHtml(val)}」！正在为您加载历史聊天记录...</div>
         </div>
       `;
       fetchMessages();
@@ -3171,11 +3174,11 @@
 
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
-      if (msg.image_url) {
+      if (safeImgUrl(msg.image_url)) {
         const img = document.createElement("img");
-        img.src = msg.image_url;
+        img.src = safeImgUrl(msg.image_url);
         img.alt = "聊天图片";
-        img.onclick = () => window.open(msg.image_url, "_blank");
+        img.onclick = () => window.open(safeImgUrl(msg.image_url), "_blank");
         bubble.appendChild(img);
       }
       if (msg.content) {
@@ -3807,14 +3810,14 @@
               <div class="prod-visual-stage">
                 <span class="prod-stock">同步中...</span>
                 <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
-                  <img src="${getProductIcon(p)}" alt="${p.name}" />
+                  <img src="${escapeHtml(safeImgUrl(getProductIcon(p)))}" alt="${escapeHtml(p.name)}" />
                 </div>
               </div>
               <div class="prod-meta">
-                <div class="prod-name">${p.name}</div>
-                <div class="prod-sub">${p.sub}</div>
+                <div class="prod-name">${escapeHtml(p.name)}</div>
+                <div class="prod-sub">${escapeHtml(p.sub)}</div>
                 <div class="prod-bottom">
-                  <span class="prod-price">${getProductPrice(p)}</span>
+                  <span class="prod-price">${escapeHtml(getProductPrice(p))}</span>
                   <span class="prod-cta sold-out">加载中...</span>
                 </div>
               </div>
@@ -3825,18 +3828,18 @@
         const soldOut = remain <= 0;
         const curPrice = getProductPrice(p);
         return `
-          <article class="prod-card ${soldOut ? 'sold-out' : ''}" onclick="${soldOut ? "alert('该商品当前已售罄，请联系客服补货～')" : `openProductModal('${p.id}')`}">
+          <article class="prod-card ${soldOut ? 'sold-out' : ''}" onclick="${soldOut ? "alert('该商品当前已售罄，请联系客服补货～')" : `openProductModal(${jsStr(p.id)})`}">
             <div class="prod-visual-stage">
               <span class="prod-stock ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : `剩余 ${remain} 单`}</span>
               <div class="prod-icon ${p.iconCover ? 'cover' : ''}">
-                <img src="${getProductIcon(p)}" alt="${p.name}" />
+                <img src="${escapeHtml(safeImgUrl(getProductIcon(p)))}" alt="${escapeHtml(p.name)}" />
               </div>
             </div>
             <div class="prod-meta">
-              <div class="prod-name">${p.name}</div>
-              <div class="prod-sub">${p.sub}</div>
+              <div class="prod-name">${escapeHtml(p.name)}</div>
+              <div class="prod-sub">${escapeHtml(p.sub)}</div>
               <div class="prod-bottom">
-                <span class="prod-price">${curPrice}</span>
+                <span class="prod-price">${escapeHtml(curPrice)}</span>
                 <span class="prod-cta ${soldOut ? 'sold-out' : ''}">${soldOut ? '已售罄' : '立即下单'}</span>
               </div>
             </div>
@@ -4202,17 +4205,17 @@
       const deliv = (o.delivery_info || "").trim();
       document.getElementById("coTitle").textContent = `📦 订单详情 · ${o.order_no}`;
       document.getElementById("coMeta").innerHTML =
-        `订单号：<strong>${o.order_no}</strong><br />` +
-        `商品：${o.product_name}（${o.price || ''}）<br />` +
-        `邀请码 / 邮箱：${o.invite_code}<br />` +
-        `联系方式 / 查询密码：${o.contact}<br />` +
-        `付款方式：${o.pay_method} · 状态：<strong style="color:#9bf6c3;">${o.status || '待确认付款'}</strong><br />` +
+        `订单号：<strong>${escapeHtml(o.order_no)}</strong><br />` +
+        `商品：${escapeHtml(o.product_name)}（${escapeHtml(o.price || '')}）<br />` +
+        `邀请码 / 邮箱：${escapeHtml(o.invite_code)}<br />` +
+        `联系方式 / 查询密码：${escapeHtml(o.contact)}<br />` +
+        `付款方式：${escapeHtml(o.pay_method)} · 状态：<strong style="color:#9bf6c3;">${escapeHtml(o.status || '待确认付款')}</strong><br />` +
         `下单时间：${new Date(o.created_at).toLocaleString()}`;
 
       const delivBox = document.getElementById("coDeliveryText");
       const copyBtn = document.getElementById("coCopyBtn");
       if (deliv) {
-        delivBox.innerHTML = deliv.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+        delivBox.innerHTML = escapeHtml(deliv).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
         copyBtn.style.display = "block";
       } else {
         delivBox.textContent = "客服正在加急处理发货中，请稍后刷新查看或联系客服确认～";
@@ -4283,21 +4286,21 @@
         const delivHtml = deliv
           ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(21,143,126,0.25);border:1px solid #9bf6c3;color:#e6fff2;word-break:break-all;">
                <strong style="color:#ffe184;">📦 发货详情 / 收货地址：</strong><br />
-               <span>${deliv.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" onclick="event.stopPropagation()" style="color:#9bf6c3;text-decoration:underline;">$1</a>')}</span>
+               <span>${escapeHtml(deliv).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" onclick="event.stopPropagation()" style="color:#9bf6c3;text-decoration:underline;">$1</a>')}</span>
              </div>`
           : "";
         return `
-        <div class="order-item" onclick="openCustomerOrderModal('${o.order_no}')">
+        <div class="order-item" onclick="openCustomerOrderModal(${jsStr(o.order_no)})">
           <div class="order-item-head">
-            <strong style="color:var(--gold-bright);">订单号：${o.order_no}</strong>
-            <span class="order-status">${o.status || '待确认付款'}</span>
+            <strong style="color:var(--gold-bright);">订单号：${escapeHtml(o.order_no)}</strong>
+            <span class="order-status">${escapeHtml(o.status || '待确认付款')}</span>
           </div>
-          <div>商品：${o.product_name}（${o.price || ''}）</div>
-          <div>邀请码 / 邮箱：${o.invite_code}</div>
-          <div>付款方式：${o.pay_method} · 联系方式 / 查询密码：${o.contact}</div>
+          <div>商品：${escapeHtml(o.product_name)}（${escapeHtml(o.price || '')}）</div>
+          <div>邀请码 / 邮箱：${escapeHtml(o.invite_code)}</div>
+          <div>付款方式：${escapeHtml(o.pay_method)} · 联系方式 / 查询密码：${escapeHtml(o.contact)}</div>
           <div style="font-size:11px;color:rgba(255,240,204,0.6);margin-top:4px;">下单时间：${new Date(o.created_at).toLocaleString()}</div>
           ${delivHtml}
-          <button type="button" class="order-deliv-btn" onclick="event.stopPropagation(); openCustomerOrderModal('${o.order_no}')">📄 查看完整发货详情 / 一键复制</button>
+          <button type="button" class="order-deliv-btn" onclick="event.stopPropagation(); openCustomerOrderModal(${jsStr(o.order_no)})">📄 查看完整发货详情 / 一键复制</button>
         </div>
       `;
       }).join("");

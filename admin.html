@@ -2006,7 +2006,15 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    // 把任意字符串安全地嵌进 onclick 的 JS 参数位置（防会话ID/订单号/图片链接注入）
+    function jsStr(v) { return escapeHtml(JSON.stringify(String(v ?? ""))); }
+    // 聊天图片只允许本站图片桶与站内相对路径，其余一律不渲染
+    function safeImgUrl(u) {
+      const v = String(u || "");
+      return (v.startsWith(`${SUPABASE_URL}/storage/v1/object/public/chat-images/`) || v.startsWith("./images/")) ? v : "";
     }
 
     function playDingDong() {
@@ -2229,28 +2237,28 @@
                         <div class="admin-prod-meta">
                           <span class="admin-prod-price">${curPrice}</span>
                           <div style="display:flex;gap:6px;align-items:center;">
-                            <button type="button" class="btn-secondary" style="padding:3px 9px;font-size:11px;" onclick="openEditProductModal('${p.id}')">编辑</button>
-                            <button type="button" class="del-btn" style="padding:3px 9px;font-size:11px;" onclick="deleteAnyProduct('${p.id}')">删除</button>
+                            <button type="button" class="btn-secondary" style="padding:3px 9px;font-size:11px;" onclick="openEditProductModal(${jsStr(p.id)})">编辑</button>
+                            <button type="button" class="del-btn" style="padding:3px 9px;font-size:11px;" onclick="deleteAnyProduct(${jsStr(p.id)})">删除</button>
                           </div>
                         </div>
                       </div>
                       <div class="prod-section-rows">
                         <div class="admin-stock-controls">
                           <div class="stepper-group">
-                            <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', -1)">−</button>
+                            <button type="button" class="stock-step-btn" onclick="stepStockInput(${jsStr(p.id)}, -1)">−</button>
                             <input type="number" min="0" max="9999" class="stock-num-input" style="width:44px;" id="stock_in_${p.id}" value="${inputVal}" oninput="onDraftStockInput('${p.id}', this.value)" />
-                            <button type="button" class="stock-step-btn" onclick="stepStockInput('${p.id}', 1)">+</button>
+                            <button type="button" class="stock-step-btn" onclick="stepStockInput(${jsStr(p.id)}, 1)">+</button>
                           </div>
-                          <button type="button" class="ship-btn" style="padding:5px 9px;font-size:11.5px;" onclick="saveProductStockFromInput('${p.id}')">保存</button>
-                          <button type="button" class="del-btn" style="padding:5px 8px;font-size:11.5px;" onclick="updateProductStock('${p.id}', 0)">售罄</button>
-                          <button type="button" class="btn-secondary" style="padding:5px 8px;font-size:11.5px;" onclick="updateProductStock('${p.id}', 4)">+4</button>
+                          <button type="button" class="ship-btn" style="padding:5px 9px;font-size:11.5px;" onclick="saveProductStockFromInput(${jsStr(p.id)})">保存</button>
+                          <button type="button" class="del-btn" style="padding:5px 8px;font-size:11.5px;" onclick="updateProductStock(${jsStr(p.id)}, 0)">售罄</button>
+                          <button type="button" class="btn-secondary" style="padding:5px 8px;font-size:11.5px;" onclick="updateProductStock(${jsStr(p.id)}, 4)">+4</button>
                         </div>
                         <div class="admin-stock-controls">
                           <div class="price-input-wrap" style="flex:1;min-width:80px;">
                             <span class="price-prefix">¥</span>
                             <input type="number" step="0.01" min="0.01" max="99999" class="price-num-input" style="width:100%;" id="price_in_${p.id}" value="${priceInputVal}" oninput="onDraftPriceInput('${p.id}', this.value)" />
                           </div>
-                          <button type="button" class="ship-btn" style="padding:5px 10px;font-size:11.5px;" onclick="saveProductPriceFromInput('${p.id}')">改价</button>
+                          <button type="button" class="ship-btn" style="padding:5px 10px;font-size:11.5px;" onclick="saveProductPriceFromInput(${jsStr(p.id)})">改价</button>
                         </div>
                         <div class="admin-stock-controls">
                           <input type="file" accept="image/*" id="icon_file_${p.id}" style="display:none;" onchange="uploadProductIcon('${p.id}',this)" />
@@ -3124,7 +3132,7 @@
             const timeStr = new Date(o.created_at).toLocaleString();
             const hasDelivery = Boolean(o.delivery_info && o.delivery_info.trim());
             return `
-              <div class="admin-order-card" onclick="openOrderModal('${o.order_no}')">
+              <div class="admin-order-card" onclick="openOrderModal(${jsStr(o.order_no)})">
                 <div class="admin-order-head">
                   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                     <span class="order-no-code">${escapeHtml(o.order_no)}</span>
@@ -3132,12 +3140,12 @@
                     <span class="order-time-pill">${timeStr}</span>
                   </div>
                   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                    <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal('${o.order_no}')">${shipped ? '修改发货' : '去发货'}</button>
+                    <button class="ship-btn" onclick="event.stopPropagation(); openOrderModal(${jsStr(o.order_no)})">${shipped ? '修改发货' : '去发货'}</button>
                     ${shipped
-                      ? `<button class="btn-secondary" onclick="event.stopPropagation(); hideShippedOrder('${o.order_no}')">移出列表</button>`
+                      ? `<button class="btn-secondary" onclick="event.stopPropagation(); hideShippedOrder(${jsStr(o.order_no)})">移出列表</button>`
                       : ``
                     }
-                    <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder('${o.order_no}')">删除假单</button>
+                    <button class="del-btn" onclick="event.stopPropagation(); deleteFakeOrder(${jsStr(o.order_no)})">删除假单</button>
                   </div>
                 </div>
                 <div class="order-meta-grid">
@@ -3681,14 +3689,14 @@
             const cname = formatCustomerName(s.session_id);
             const shortAvatar = cname.slice(-2);
             return `
-              <div class="session-item ${s.session_id === activeSid ? 'active' : ''}" onclick="selectSession('${s.session_id}')">
+              <div class="session-item ${s.session_id === activeSid ? 'active' : ''}" onclick="selectSession(${jsStr(s.session_id)})">
                 <div class="session-avatar">${escapeHtml(shortAvatar)}</div>
                 <div class="session-meta">
-                  <div class="session-id">${cname}</div>
+                  <div class="session-id">${escapeHtml(cname)}</div>
                   <div class="session-preview">${s.image_url ? '[图片] ' : ''}${escapeHtml(s.content || '')}</div>
                 </div>
                 ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
-                <button type="button" class="session-quick-close" title="快速完结移出" onclick="event.stopPropagation(); quickArchiveSession('${s.session_id}')">✕</button>
+                <button type="button" class="session-quick-close" title="快速完结移出" onclick="event.stopPropagation(); quickArchiveSession(${jsStr(s.session_id)})">✕</button>
               </div>
             `;
           }).join("")
@@ -3804,16 +3812,16 @@
         const senderLabel = isInternal ? `客服 ${m.sender}` : (m.sender === "admin" ? "客服" : "客户");
         const canRecall = isMine && m.created_at && (nowMs - new Date(m.created_at).getTime()) < 120000;
         return `
-          <div class="msg ${isMine ? 'admin' : 'user'}" data-msg-id="${m.id}">
-            ${isInternal ? `<div class="sender-name">${senderLabel}</div>` : ''}
+          <div class="msg ${isMine ? 'admin' : 'user'}" data-msg-id="${escapeHtml(m.id)}">
+            ${isInternal ? `<div class="sender-name">${escapeHtml(senderLabel)}</div>` : ''}
             <div class="bubble">
-              ${m.image_url ? `<img src="${m.image_url}" onclick="window.open('${m.image_url}','_blank')" />` : ''}
+              ${safeImgUrl(m.image_url) ? `<img src="${escapeHtml(safeImgUrl(m.image_url))}" onclick="window.open(${jsStr(safeImgUrl(m.image_url))},'_blank')" />` : ''}
               ${m.content ? `<div class="bubble-text">${escapeHtml(m.content)}</div>` : ''}
             </div>
             <div class="time">
               <span>${isInternal ? '' : senderLabel + ' · '}${new Date(m.created_at).toTimeString().slice(0,5)}</span>
               ${m.content ? `<button type="button" class="msg-copy-btn" onclick="copyAdminBubbleText(this)">复制</button>` : ''}
-              ${canRecall ? `<button type="button" class="msg-copy-btn msg-recall-btn" data-created="${m.created_at}" style="color:#ef4444;" onclick="recallAdminMsg('${m.id}', '${m.created_at}')">撤回</button>` : ''}
+              ${canRecall ? `<button type="button" class="msg-copy-btn msg-recall-btn" data-created="${escapeHtml(m.created_at)}" style="color:#ef4444;" onclick="recallAdminMsg(${jsStr(m.id)}, ${jsStr(m.created_at)})">撤回</button>` : ''}
             </div>
           </div>
         `;
