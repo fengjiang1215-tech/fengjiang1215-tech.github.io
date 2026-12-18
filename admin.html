@@ -1588,12 +1588,10 @@
       </div>
       <h2>熊二 AI 店铺后台</h2>
       <p>登录客服工作台以管理会话、订单与实时库存</p>
-      <label class="login-field-label" for="adminEmailInput">管理员邮箱（店铺账号）</label>
-      <input type="email" id="adminEmailInput" placeholder="请输入管理员邮箱" autocomplete="username" />
       <label class="login-field-label" for="qqInput">客服 QQ 账号</label>
       <input type="text" id="qqInput" placeholder="请输入你的 QQ 账号（必填）" />
-      <label class="login-field-label" for="pwdInput">管理员账号密码</label>
-      <input type="password" id="pwdInput" placeholder="请输入管理员账号密码" autocomplete="current-password" />
+      <label class="login-field-label" for="pwdInput">客服密码</label>
+      <input type="password" id="pwdInput" placeholder="请输入店主设定的客服密码" autocomplete="current-password" />
       <button onclick="doLogin()">进入工作台</button>
     </div>
   </div>
@@ -1649,6 +1647,7 @@
       <div class="header-actions">
         <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切换深色/浅色主题">🌙 深色</button>
         <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔔 提示音：开</button>
+        <button class="theme-btn" onclick="changeStaffPassword()">修改客服密码</button>
         <button class="theme-btn" id="adminLogoutBtn" onclick="logoutAdmin()">退出登录</button>
         <button class="shop-status-btn" id="shopStatusBtn" onclick="openShopStatusConfirm()">🟢 营业中</button>
       </div>
@@ -1817,7 +1816,8 @@
   <script>
     const SUPABASE_URL = "https://halosmbgnsipuldmptmt.supabase.co";
     const SUPABASE_KEY = 'sb_publishable_W0sO1164i8XdZDTEZDaJEg_IRBnuE_g'; // publishable key（公开钥匙，非密钥）
-    // 安全改造：已删除明文后台密码，改用 Supabase Auth 管理员账号登录（见 supabase-security.sql 的 is_admin()）
+    // 安全改造：客服共用账号登录（QQ 自填 + 店主设定密码，服务器校验，源码无密码）
+    const STAFF_ACCOUNT_EMAIL = "kefu@fengjiang.cv"; // 固定客服账号邮箱，非秘密，页面不显示
     const IS_LOCAL_PREVIEW = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:";
     const DEV_PREFIX = IS_LOCAL_PREVIEW ? "dev_" : "";
     const INTERNAL_SID = `${DEV_PREFIX}staff_internal_group`;
@@ -2994,12 +2994,11 @@
         alert(`⚠️ 登录失败次数过多，请 ${sec} 秒后再试！`);
         return;
       }
-      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const email = STAFF_ACCOUNT_EMAIL;
       const qq = document.getElementById("qqInput").value.trim();
       const pwd = document.getElementById("pwdInput").value;
-      if (!email) { alert("请先输入管理员邮箱！"); return; }
       if (!qq) { alert("请先输入你的 QQ 账号！"); return; }
-      if (!pwd) { alert("请先输入管理员账号密码！"); return; }
+      if (!pwd) { alert("请先输入客服密码！"); return; }
       let data = {};
       try {
         const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
@@ -3017,14 +3016,14 @@
           alert("⚠️ 连续输错密码 5 次，已安全锁定登录 60 秒！");
         } else {
           localStorage.setItem("xionger_admin_login_fails", String(fails));
-          alert(`邮箱或密码错误！（还可重试 ${5 - fails} 次）`);
+          alert(`客服密码错误！（还可重试 ${5 - fails} 次）`);
         }
         return;
       }
       saveAdminSession(data, email);
       if (!(await checkIsAdmin())) {
         clearAdminSession();
-        alert("该账号不是管理员账号，已拒绝进入后台。");
+        alert("客服账号未开通管理员权限，请联系店主。");
         return;
       }
       localStorage.removeItem("xionger_admin_login_fails");
@@ -3335,10 +3334,27 @@
       }, { passive: true });
     })();
 
+    async function changeStaffPassword() {
+      const np = prompt("请输入新的客服密码（至少 6 位）。改完后所有客服都要用新密码登录：");
+      if (!np) return;
+      if (np.length < 6) { alert("密码至少 6 位！"); return; }
+      const np2 = prompt("请再输入一次新密码确认：");
+      if (np !== np2) { alert("两次输入不一致，未修改。"); return; }
+      await ensureAdminSession();
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${ADMIN_ACCESS_TOKEN}` },
+          body: JSON.stringify({ password: np })
+        });
+        if (!res.ok) throw new Error("failed");
+        alert("✅ 客服密码已修改，请通知其他客服用新密码登录。");
+      } catch { alert("修改失败，请退出重新登录后再试。"); }
+    }
+
     (async function restoreAdminLogin() {
-      const savedEmail = localStorage.getItem("xionger_admin_email") || "";
-      const emailEl = document.getElementById("adminEmailInput");
-      if (emailEl && savedEmail) emailEl.value = savedEmail;
+      const qqEl = document.getElementById("qqInput");
+      if (qqEl && staffQQ) qqEl.value = staffQQ;
       if (staffQQ && (await ensureAdminSession()) && (await checkIsAdmin())) {
         enterDashboard();
       } else if (ADMIN_ACCESS_TOKEN) {
